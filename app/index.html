@@ -151,6 +151,7 @@ const BUILTIN={
 /* card = [hanzi, pinyin, english, sentenceZh, sentencePinyin, sentenceEn, category, id] */
 
 /* ---------- helpers ---------- */
+const APP_URL='https://avikbik.github.io/hanyu-studio/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -946,7 +947,8 @@ function saveView(){
     if(DISKMSG)dp+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(DISKMSG)}</p>`;
     dp+='</div>';
   }
-  return off+dp+`<div class="panel"><h2>Save for offline</h2><p class="sub">Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.</p>
+  const phone=PWA?'':`<div class="panel"><h2>Phone app</h2><p class="sub">Hànyǔ Studio is also published as an app you can install on your phone. Open the link in Safari or Chrome, then choose Add to Home Screen. It works offline. Your decks don’t move over by themselves: use Download backup below, then Restore from backup in the app.</p><div class="row left" style="margin-top:0"><a class="btn primary" href="${APP_URL}" target="_blank" rel="noopener">Open the phone app</a></div></div>`;
+  return phone+off+dp+`<div class="panel"><h2>Save for offline</h2><p class="sub">Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.</p>
   <p style="margin:0"><span class="chip" style="background:${DIRTY?'var(--t3)':'var(--jade)'}">${DIRTY?'Unsaved changes':'All changes saved'}</span></p>
   <p class="sub" style="margin:10px 0 0">In this session: ${d} uploaded deck${d===1?'':'s'} (${cards} words), ${n} written sentence${n===1?'':'s'}. When this page opened it found: ${esc(LOADINFO)}.</p>
   <div class="row left"><button class="btn primary" data-a="savenow"${SAVEBUSY?' disabled':''}>Save now</button></div>

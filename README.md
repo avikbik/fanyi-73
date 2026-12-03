@@ -26,3 +26,10 @@ npm ci && npm run build
 ```
 
 The site is written to `_site/`.
+
+## One source, two versions
+
+`app/index.html` is the single source for both versions of Hànyǔ Studio:
+
+- **Hosted app** (GitHub Pages): `npm run build` writes `_site/`; the workflow publishes it on every push to `main`.
+- **Claude artifact** ([CH 73 Easy Chinese](https://claude.ai/artifact/HKP4r4MGoBfMDYYkUzVKFX)): `npm run artifact` writes `dist/artifact.html`, the same page without the hosted-app setup, so Claude features come from the artifact itself. Publish that file to the artifact after a change.
