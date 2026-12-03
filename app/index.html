@@ -105,10 +105,11 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
   <div class="stat" id="stat"></div>
 </header>
 <div class="tabs" role="tablist">
-  <button role="tab" id="tab-cards" aria-selected="true">Flashcards</button>
-  <button role="tab" id="tab-prac" aria-selected="false">Pronunciation</button>
+  <button role="tab" id="tab-cards" aria-selected="true">Cards</button>
+  <button role="tab" id="tab-prac" aria-selected="false">Speak</button>
   <button role="tab" id="tab-lib" aria-selected="false">Library</button>
   <button role="tab" id="tab-save" aria-selected="false">Save</button>
+  <button role="tab" id="tab-acct" aria-selected="false">Account</button>
 </div>
 <div id="decks"></div>
 <div id="view"><p class="hint">Loading…</p></div>
@@ -153,7 +154,6 @@ const BUILTIN={
 /* card = [hanzi, pinyin, english, sentenceZh, sentencePinyin, sentenceEn, category, id] */
 
 /* ---------- helpers ---------- */
-const APP_URL='https://avikbik.github.io/hanyu-studio/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -171,7 +171,7 @@ const midFS=s=>{const n=[...s].length;return n<=4?'':`font-size:${Math.max(1.4,M
 /* ---------- saved state (IndexedDB, with localStorage as fallback) ---------- */
 function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false}}
 const PWA=!!window.__PWA;
-let UID=null,UNAME='';const SUF=()=>PWA&&UID?'-'+UID:'',LSK=()=>'hanyu-v2'+SUF();
+let UID=null,UNAME='';const SUF=()=>UID?'-'+UID:'',LSK=()=>'hanyu-v2'+SUF();
 let DESK=null,DISK='unknown',DISKMSG='',INST='unavailable',DISKDIR='~/Documents/Hanyu Studio',LIBX=0,LOADINFO='nothing found',DIRTY=false,SAVEMSG='',SAVEBUSY=false,LASTOK=0,S=defaults(),ready=false,idbOK=true,saveT=0,askedPersist=false,storageWarn=false;
 let dbp=null;
 const idb=()=>dbp||(dbp=new Promise((res,rej)=>{
@@ -234,11 +234,15 @@ async function hashPw(pw,salt){
   return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:150000,hash:'SHA-256'},k,256));
 }
 function authView(){
+  if(ready){S.ui.tab='acct';return render()}
   document.body.classList.add('authing');$('decks').innerHTML='';$('stat').innerHTML='';
+  view.innerHTML=authHTML(true);
+}
+function authHTML(full){
   const us=getUsers();if(!us.length&&AUTH.mode==='in')AUTH.mode='up';
-  let h=`<div class="panel"><div class="logo hz">汉语</div><h2 style="text-align:center;margin:4px 0 2px">CH 73 Easy Chinese</h2>`;
+  let h=full?`<div class="panel"><div class="logo hz">汉语</div><h2 style="text-align:center;margin:4px 0 2px">CH 73 Easy Chinese</h2>`:`<div class="panel"><h2>${AUTH.mode==='up'?'Create an account':AUTH.mode==='in'?'Sign in':'Forgot password'}</h2>`;
   if(AUTH.mode==='in'){
-    h+=`<p class="sub" style="text-align:center">Sign in to open your decks.</p>`;
+    h+=`<p class="sub"${full?' style="text-align:center"':''}>Sign in to open your decks.</p>`;
     if(us.length>1)h+=`<div class="acct">${us.map(u=>`<button type="button" data-a="auth-pick" data-n="${esc(u.name)}">${esc(u.name)}</button>`).join('')}</div>`;
     h+=`<form id="authForm" data-m="in"><label class="field">Name<input type="text" id="auName" autocomplete="username" value="${esc(AUTH.name||(us.length===1?us[0].name:''))}" maxlength="30"></label>
     <label class="field">Password<input type="password" id="auPw" autocomplete="current-password"></label>
@@ -247,7 +251,7 @@ function authView(){
     <div class="row left"><button class="btn primary" type="submit"${AUTH.busy?' disabled':''}>${AUTH.busy?'Signing in…':'Sign in'}</button></div></form>
     <p class="sub" style="margin:14px 0 0;text-align:center"><button class="link" data-a="auth-up">Create an account</button> · <button class="link" data-a="auth-forgot">Forgot password?</button></p>`;
   }else if(AUTH.mode==='up'){
-    h+=`<p class="sub" style="text-align:center">Create an account. ${us.length?'Each account keeps its own decks and progress.':'Your decks and progress will be saved under it.'}</p>
+    h+=`<p class="sub"${full?' style="text-align:center"':''}>${full?'Create an account. ':''}${us.length?'Each account keeps its own decks and progress.':'Your decks and progress will be saved under it.'}</p>
     <form id="authForm" data-m="up"><label class="field">Name<input type="text" id="auName" autocomplete="username" value="${esc(AUTH.name)}" maxlength="30"></label>
     <label class="field">Password (at least 4 characters)<input type="password" id="auPw" autocomplete="new-password"></label>
     <label class="field">Repeat password<input type="password" id="auPw2" autocomplete="new-password"></label>
@@ -259,13 +263,27 @@ function authView(){
     <div class="acct">${us.map(u=>`<button type="button" data-a="auth-erase" data-n="${esc(u.name)}">${AUTH.confirm===u.name?'Tap again to erase ':'Erase '}${esc(u.name)}</button>`).join('')}</div>
     <p class="sub" style="margin:10px 0 0"><button class="link" data-a="auth-in">Back to sign in</button></p>`;
   }
-  view.innerHTML=h+`<p class="sub" style="margin:16px 0 0;text-align:center">Accounts live on this device only. This keeps your study space separate; it doesn’t encrypt the data.</p></div>`;
+  return h+`<p class="sub" style="margin:16px 0 0;text-align:center">Accounts live on this device only. This keeps your study space separate; it doesn’t encrypt the data.</p></div>`;
+}
+function accountView(){
+  let h='';
+  if(UID){
+    h+=`<div class="panel"><h2>Account</h2><p style="margin:0">Signed in as <b>${esc(UNAME)}</b></p>
+    <p class="sub" style="margin:6px 0 0">Your decks, progress and settings are kept under this account on this device.</p>
+    <div class="row left"><button class="btn primary" data-a="logout">Sign out</button><button class="btn" data-a="auth-in">Switch account</button><button class="btn" data-a="auth-up">New account</button></div></div>`;
+    if(AUTH.open)h+=authHTML(false);
+  }else{
+    h+=`<div class="panel"><h2>Account</h2><p class="sub" style="margin:0">You’re studying as a guest. Sign in, or create an account, to keep your own decks and progress separate from anyone else using this device.</p></div>`+authHTML(false);
+  }
+  return h;
 }
 async function finishLogin(u,keep){
+  if(ready){try{await flush()}catch(e){}if(LIB.gen){LIB.gen.stopped=true;LIB.gen.ctl.abort()}stopRec();ready=false;SAMPLE=null}
   UID=u.id;UNAME=u.name;
   try{localStorage.removeItem('hanyu-session');sessionStorage.removeItem('hanyu-session');(keep?localStorage:sessionStorage).setItem('hanyu-session',u.id)}catch(e){}
   document.body.classList.remove('authing');AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};
-  S=defaults();await boot();
+  S=defaults();LIB.file=null;LIB.found=null;AI={msg:'',busy:false,err:''};await boot();
+  if(S.ui.tab==='acct'){S.ui.tab='cards';save();render()}
 }
 async function doAuth(form){
   const m=form.dataset.m,name=($('auName').value||'').trim(),pw=$('auPw').value||'',pw2=$('auPw2')?$('auPw2').value:'',keep=$('auKeep')?$('auKeep').checked:true;
@@ -295,15 +313,19 @@ async function doAuth(form){
 async function logout(){
   try{await flush()}catch(e){}
   if(LIB.gen){LIB.gen.stopped=true;LIB.gen.ctl.abort()}
-  ready=false;UID=null;UNAME='';S=defaults();SAMPLE=null;AI={msg:'',busy:false,err:''};
+  stopRec();ready=false;UID=null;UNAME='';S=defaults();SAMPLE=null;AI={msg:'',busy:false,err:''};
   try{localStorage.removeItem('hanyu-session');sessionStorage.removeItem('hanyu-session')}catch(e){}
-  LIB.file=null;LIB.found=null;AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};authView();
+  LIB.file=null;LIB.found=null;AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};
+  if(PWA)return authView();
+  await boot();S.ui.tab='acct';render();
 }
 function eraseAccount(name){
   if(AUTH.confirm!==name){AUTH.confirm=name;return authView()}
   const us=getUsers(),u=us.find(x=>x.name===name);AUTH.confirm=false;
   if(u){setUsers(us.filter(x=>x!==u));try{localStorage.removeItem('hanyu-v2-'+u.id);const r=indexedDB.open('hanyu-studio',1);r.onsuccess=()=>{try{r.result.transaction('kv','readwrite').objectStore('kv').delete('state-'+u.id)}catch(e){}}}catch(e){}}
-  AUTH.mode=getUsers().length?'in':'up';authView();
+  AUTH.mode=getUsers().length?'in':'up';
+  if(u&&u.id===UID)return logout();
+  authView();
 }
 /* ---------- desktop app: files on this computer ---------- */
 const DFILE=()=>DISKDIR+'/hanyu-studio-data.json';
@@ -949,8 +971,7 @@ function saveView(){
     if(DISKMSG)dp+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(DISKMSG)}</p>`;
     dp+='</div>';
   }
-  const phone=PWA?'':`<div class="panel"><h2>Phone app</h2><p class="sub">Hànyǔ Studio is also published as an app you can install on your phone. Open the link in Safari or Chrome, then choose Add to Home Screen. It works offline. Your decks don’t move over by themselves: use Download backup below, then Restore from backup in the app.</p><div class="row left" style="margin-top:0"><a class="btn primary" href="${APP_URL}" target="_blank" rel="noopener">Open the phone app</a></div></div>`;
-  return phone+off+dp+`<div class="panel"><h2>Save for offline</h2><p class="sub">Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.</p>
+  return off+dp+`<div class="panel"><h2>Save for offline</h2><p class="sub">Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.</p>
   <p style="margin:0"><span class="chip" style="background:${DIRTY?'var(--t3)':'var(--jade)'}">${DIRTY?'Unsaved changes':'All changes saved'}</span></p>
   <p class="sub" style="margin:10px 0 0">In this session: ${d} uploaded deck${d===1?'':'s'} (${cards} words), ${n} written sentence${n===1?'':'s'}. When this page opened it found: ${esc(LOADINFO)}.</p>
   <div class="row left"><button class="btn primary" data-a="savenow"${SAVEBUSY?' disabled':''}>Save now</button></div>
@@ -961,13 +982,13 @@ function saveView(){
 }
 /* ---------- render + events ---------- */
 function stats(){
-  const so=PWA&&UID?`<br><button class="link" data-a="logout" style="font-size:.8rem">${esc(UNAME)} · Sign out</button>`:'';
+  const so=UID?`<br><button class="link" data-a="goacct" style="font-size:.8rem">${esc(UNAME)}</button>`:`<br><button class="link" data-a="goacct" style="font-size:.8rem">Sign in</button>`;
   const cs=curDeck().cards,k=cs.filter(c=>(S.boxes[c[7]]||0)>=3).length;
   $('stat').innerHTML=(navigator.onLine?'':'<span class="chip">Offline</span>')+`${k} of ${cs.length} known`+so;
 }
 function renderBar(){
   const bar=$('decks'),t=S.ui.tab;
-  if(t==='lib'||t==='save'){bar.innerHTML='';return}
+  if(t==='lib'||t==='save'||t==='acct'){bar.innerHTML='';return}
   const ds=allDecks(),cs=cats();
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
@@ -980,24 +1001,25 @@ function render(){
   const dn=$('deckName');if(dn)LIB.name=dn.value;
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
-  for(const t of['cards','prac','lib','save'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
+  for(const t of['cards','prac','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
   renderBar();
   const t=S.ui.tab;
   let top=notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'';
-  if(t!=='lib'&&t!=='save'){
+  if(t==='cards'||t==='prac'){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Library tab to continue.</span></div>`;
   }
-  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='prac'?pracView():t==='save'?saveView():libView());
+  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='prac'?pracView():t==='save'?saveView():t==='acct'?accountView():libView());
 }
 const view=$('view');
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
-$('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=logout]'))logout()});
+$('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))setTab('acct')});
 function setTab(t){stopRec();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
 $('tab-cards').onclick=()=>setTab('cards');
 $('tab-prac').onclick=()=>setTab('prac');
 $('tab-lib').onclick=()=>setTab('lib');
 $('tab-save').onclick=()=>setTab('save');
+$('tab-acct').onclick=()=>{AUTH.open=false;AUTH.err='';setTab('acct')};
 $('decks').addEventListener('change',e=>{
   if(e.target.id==='deckSel'){stopRec();S.ui.deck=e.target.value;S.ui.cat='All'}
   else if(e.target.id==='catSel'){stopRec();S.ui.cat=e.target.value}
@@ -1053,8 +1075,8 @@ view.addEventListener('click',e=>{
   else if(a==='savenow')saveNow();
   else if(a==='getoffline')saveOffline();
   else if(a==='logout')logout();
-  else if(a==='auth-up'){AUTH={mode:'up',err:'',busy:false,name:'',confirm:false};authView()}
-  else if(a==='auth-in'){AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};authView()}
+  else if(a==='auth-up'){AUTH={mode:'up',err:'',busy:false,name:'',confirm:false,open:true};authView()}
+  else if(a==='auth-in'){AUTH={mode:'in',err:'',busy:false,name:'',confirm:false,open:true};authView()}
   else if(a==='auth-forgot'){AUTH.mode='reset';AUTH.err='';authView()}
   else if(a==='auth-pick'){AUTH.name=b.dataset.n;authView();const p=$('auPw');if(p)p.focus()}
   else if(a==='auth-erase')eraseAccount(b.dataset.n);
@@ -1101,12 +1123,10 @@ async function boot(){
   render();kick();
 }
 (async()=>{
-  if(PWA){
-    let sid=null;try{sid=localStorage.getItem('hanyu-session')||sessionStorage.getItem('hanyu-session')}catch(e){}
-    const u=getUsers().find(x=>x.id===sid);
-    if(!u){authView();return}
-    UID=u.id;UNAME=u.name;
-  }
+  let sid=null;try{sid=localStorage.getItem('hanyu-session')||sessionStorage.getItem('hanyu-session')}catch(e){}
+  const u=getUsers().find(x=>x.id===sid);
+  if(u){UID=u.id;UNAME=u.name}
+  else if(PWA){authView();return}
   await boot();
 })();
 </script>
