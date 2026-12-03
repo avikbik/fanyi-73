@@ -171,6 +171,38 @@ const midFS=s=>{const n=[...s].length;return n<=4?'':`font-size:${Math.max(1.4,M
 /* ---------- saved state (IndexedDB, with localStorage as fallback) ---------- */
 function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false}}
 const PWA=!!window.__PWA;
+const APP_URL='https://avikbik.github.io/hanyu-studio/';
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let DEFER=null,INSTMSG='';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;refreshInstall()});
+addEventListener('appinstalled',()=>{DEFER=null;INSTMSG='Installed. Open Hànyǔ from your home screen from now on.';refreshInstall()});
+function refreshInstall(){if(ready&&S.ui.tab==='acct')render();else if(!ready&&PWA&&$('authForm'))authView()}
+async function installApp(){
+  if(!DEFER)return;
+  DEFER.prompt();
+  try{const r=await DEFER.userChoice;INSTMSG=r.outcome==='accepted'?'Installing. The Hànyǔ icon will appear on your home screen.':''}catch(e){}
+  DEFER=null;refreshInstall();
+}
+function installHTML(){
+  let h=`<div class="panel"><h2>App icon on your home screen</h2>`;
+  if(!PWA){
+    h+=`<p class="sub">Install Hànyǔ Studio on your phone so it opens from its own icon, without searching in the browser. Open the app link on your phone, then use the Install button on its sign-in page.</p>
+    <div class="row left" style="margin-top:0"><a class="btn primary" href="${APP_URL}" target="_blank" rel="noopener">Open the app to install it</a></div>`;
+  }else if(STANDALONE){
+    h+=`<p class="sub" style="margin:0">You’re using the installed app. Open it from the Hànyǔ icon on your home screen each time.</p>`;
+  }else if(DEFER){
+    h+=`<p class="sub">Add the Hànyǔ icon to your home screen. Next time, tap the icon, sign in, and carry on where you left off.</p>
+    <div class="row left" style="margin-top:0"><button class="btn primary" type="button" data-a="install-app">Install app</button></div>`;
+  }else if(IOS){
+    h+=`<p class="sub">In Safari: tap the <b>Share</b> button (the square with an arrow), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>. The Hànyǔ icon appears on your home screen.</p>`;
+  }else{
+    h+=`<p class="sub">In Chrome: tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>. The Hànyǔ icon appears on your home screen.</p>`;
+  }
+  if(PWA&&!STANDALONE)h+=`<p class="sub" style="margin:10px 0 0">After installing, open the app from the icon. ${IOS?'On iPhone the installed app keeps its own data, separate from Safari: sign in or create your account there, or move your decks with Download backup and Restore from backup.':'Your account and progress on this phone carry over.'}</p>`;
+  if(INSTMSG)h+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(INSTMSG)}</p>`;
+  return h+'</div>';
+}
 let UID=null,UNAME='';const SUF=()=>UID?'-'+UID:'',LSK=()=>'hanyu-v2'+SUF();
 let DESK=null,DISK='unknown',DISKMSG='',INST='unavailable',DISKDIR='~/Documents/Hanyu Studio',LIBX=0,LOADINFO='nothing found',DIRTY=false,SAVEMSG='',SAVEBUSY=false,LASTOK=0,S=defaults(),ready=false,idbOK=true,saveT=0,askedPersist=false,storageWarn=false;
 let dbp=null;
@@ -200,9 +232,10 @@ async function load(){
 const save=()=>{DIRTY=true;clearTimeout(saveT);saveT=setTimeout(flush,250)};
 async function flush(){
   clearTimeout(saveT);if(!ready)return;S.t=Date.now();let ok=false;
-  if(idbOK){try{await idbSet(S);ok=true}catch(e){idbOK=false}}
+  // local storage first: it is written at once, so a quick close of the app still keeps the latest place
   let ls=false;try{localStorage.setItem(LSK(),JSON.stringify(S));ls=true}catch(e){}
   if(ls)ok=true;
+  if(idbOK){try{await idbSet(S);ok=true}catch(e){idbOK=false}}
   if(ok){DIRTY=false;LASTOK=S.t}
   if(!ok&&!storageWarn){storageWarn=true;render()}
   if(ok)diskWrite();
@@ -236,17 +269,17 @@ async function hashPw(pw,salt){
 function authView(){
   if(ready){S.ui.tab='acct';return render()}
   document.body.classList.add('authing');$('decks').innerHTML='';$('stat').innerHTML='';
-  view.innerHTML=authHTML(true);
+  view.innerHTML=authHTML(true)+(PWA&&!STANDALONE?installHTML():'');
 }
 function authHTML(full){
   const us=getUsers();if(!us.length&&AUTH.mode==='in')AUTH.mode='up';
   let h=full?`<div class="panel"><div class="logo hz">汉语</div><h2 style="text-align:center;margin:4px 0 2px">CH 73 Easy Chinese</h2>`:`<div class="panel"><h2>${AUTH.mode==='up'?'Create an account':AUTH.mode==='in'?'Sign in':'Forgot password'}</h2>`;
   if(AUTH.mode==='in'){
-    h+=`<p class="sub"${full?' style="text-align:center"':''}>Sign in to open your decks.</p>`;
+    h+=`<p class="sub"${full?' style="text-align:center"':''}>Sign in to carry on where you left off.</p>`;
     if(us.length>1)h+=`<div class="acct">${us.map(u=>`<button type="button" data-a="auth-pick" data-n="${esc(u.name)}">${esc(u.name)}</button>`).join('')}</div>`;
     h+=`<form id="authForm" data-m="in"><label class="field">Name<input type="text" id="auName" autocomplete="username" value="${esc(AUTH.name||(us.length===1?us[0].name:''))}" maxlength="30"></label>
     <label class="field">Password<input type="password" id="auPw" autocomplete="current-password"></label>
-    <label class="chk"><input type="checkbox" id="auKeep" checked> Keep me signed in on this device</label>
+    <label class="chk"><input type="checkbox" id="auKeep"> Keep me signed in (skip this page next time)</label>
     ${AUTH.err?`<p class="err" role="alert">${esc(AUTH.err)}</p>`:''}
     <div class="row left"><button class="btn primary" type="submit"${AUTH.busy?' disabled':''}>${AUTH.busy?'Signing in…':'Sign in'}</button></div></form>
     <p class="sub" style="margin:14px 0 0;text-align:center"><button class="link" data-a="auth-up">Create an account</button> · <button class="link" data-a="auth-forgot">Forgot password?</button></p>`;
@@ -267,6 +300,7 @@ function authHTML(full){
 }
 function accountView(){
   let h='';
+  const inst=STANDALONE?'':installHTML();
   if(UID){
     h+=`<div class="panel"><h2>Account</h2><p style="margin:0">Signed in as <b>${esc(UNAME)}</b></p>
     <p class="sub" style="margin:6px 0 0">Your decks, progress and settings are kept under this account on this device.</p>
@@ -275,7 +309,7 @@ function accountView(){
   }else{
     h+=`<div class="panel"><h2>Account</h2><p class="sub" style="margin:0">You’re studying as a guest. Sign in, or create an account, to keep your own decks and progress separate from anyone else using this device.</p></div>`+authHTML(false);
   }
-  return h;
+  return h+inst;
 }
 async function finishLogin(u,keep){
   if(ready){try{await flush()}catch(e){}if(LIB.gen){LIB.gen.stopped=true;LIB.gen.ctl.abort()}stopRec();ready=false;SAMPLE=null}
@@ -286,7 +320,7 @@ async function finishLogin(u,keep){
   if(S.ui.tab==='acct'){S.ui.tab='cards';save();render()}
 }
 async function doAuth(form){
-  const m=form.dataset.m,name=($('auName').value||'').trim(),pw=$('auPw').value||'',pw2=$('auPw2')?$('auPw2').value:'',keep=$('auKeep')?$('auKeep').checked:true;
+  const m=form.dataset.m,name=($('auName').value||'').trim(),pw=$('auPw').value||'',pw2=$('auPw2')?$('auPw2').value:'',keep=$('auKeep')?$('auKeep').checked:false;
   AUTH.name=name;AUTH.err='';
   if(!name){AUTH.err='Enter a name.';return authView()}
   if(!window.crypto||!crypto.subtle){AUTH.err='This browser can’t protect passwords here. Open the app from its https address.';return authView()}
@@ -303,7 +337,7 @@ async function doAuth(form){
         try{const r=localStorage.getItem('hanyu-v2');if(r)localStorage.setItem('hanyu-v2-'+u.id,r)}catch(e){}
       }
       us.push(u);if(!setUsers(us))throw'This browser blocked saving the account.';
-      AUTH.busy=false;return finishLogin(u,true);
+      AUTH.busy=false;return finishLogin(u,false);
     }
     const u=us.find(x=>x.name.toLowerCase()===name.toLowerCase());
     if(!u||await hashPw(pw,u.salt)!==u.hash)throw'That name and password don’t match.';
@@ -957,7 +991,7 @@ function libView(){
 
 function saveView(){
   const d=Object.keys(S.decks).length,n=Object.keys(S.sent).length,cards=Object.values(S.decks).reduce((a,x)=>a+x.cards.length,0);
-  const off=PWA?`<div class="panel"><h2>Install on your phone</h2><p class="sub">Open this page in Chrome or Safari, then choose Add to Home Screen (Safari: Share, then Add to Home Screen). It opens like an app and works with no internet. Open it once online first so it can save itself.</p></div>`:`<div class="panel"><h2>Offline app</h2><p class="sub">${window.__SEED?'You are using the offline copy. It opens with no internet and keeps your words and progress in this browser. Adding words from a PDF or Word file needs Claude, so do that in the online app, then download a fresh offline file.':'Download one file that holds the whole app plus every deck and sentence you have now. Open it from your device like a normal web page, with or without internet. After you add new words online, download it again to include them.'}</p>
+  const off=PWA?'':`<div class="panel"><h2>Offline app</h2><p class="sub">${window.__SEED?'You are using the offline copy. It opens with no internet and keeps your words and progress in this browser. Adding words from a PDF or Word file needs Claude, so do that in the online app, then download a fresh offline file.':'Download one file that holds the whole app plus every deck and sentence you have now. Open it from your device like a normal web page, with or without internet. After you add new words online, download it again to include them.'}</p>
   ${window.__SEED?'':`<div class="row left" style="margin-top:0"><button class="btn primary" data-a="getoffline">Download offline app</button></div>`}
   ${LIB.omsg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(LIB.omsg)}</p>`:''}</div>`;
   let dp='';
@@ -1084,6 +1118,7 @@ view.addEventListener('click',e=>{
   else if(a==='allowdisk')allowDisk();
   else if(a==='managedisk')manageDisk();
   else if(a==='gosave')setTab('save');
+  else if(a==='install-app')installApp();
   else if(a==='ai-save')aiSave();
   else if(a==='ai-remove')aiRemove();
 });
