@@ -289,7 +289,8 @@ async function doAuth(form){
 }
 async function logout(){
   try{await flush()}catch(e){}
-  ready=false;UID=null;UNAME='';S=defaults();
+  if(LIB.gen){LIB.gen.stopped=true;LIB.gen.ctl.abort()}
+  ready=false;UID=null;UNAME='';S=defaults();SAMPLE=null;AI={msg:'',busy:false,err:''};
   try{localStorage.removeItem('hanyu-session');sessionStorage.removeItem('hanyu-session')}catch(e){}
   LIB.file=null;LIB.found=null;AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};authView();
 }
@@ -423,6 +424,60 @@ if('speechSynthesis' in window)speechSynthesis.getVoices();
 
 /* ---------- Claude (sample capability) ---------- */
 let SAMPLE=null,DL=null,capsChecked=false;
+/* ---------- hosted app: Claude through the learner's own API key ---------- */
+const AIK=()=>'hanyu-ai'+SUF();
+let AI={msg:'',busy:false,err:''};
+function aiCfg(){try{return JSON.parse(localStorage.getItem(AIK())||'null')}catch(e){return null}}
+async function connectAI(){
+  if(!PWA)return;
+  const c=aiCfg();if(!c||!c.key){SAMPLE=null;return}
+  try{
+    if(!window.HanyuClaude)await loadScript(['vendor/claude.js']);
+    SAMPLE=HanyuClaude.makeSampler({apiKey:c.key,model:c.model});
+  }catch(e){SAMPLE=null;AI.err='Couldn’t load the Claude connection. Connect to the internet and reload the app.'}
+}
+function queueAllMissing(){
+  for(const id of Object.keys(S.decks))if(!S.pending.includes(id)&&S.decks[id].cards.some(c=>!sentOf(c)))S.pending.push(id);
+}
+async function aiSave(){
+  const k=($('aiKey').value||'').trim(),m=$('aiModel').value;
+  if(!/^sk-ant-/.test(k)){AI.err='That doesn’t look like an Anthropic API key. It starts with sk-ant-.';AI.msg='';return render()}
+  AI.busy=true;AI.err='';AI.msg='Checking the key…';render();
+  try{
+    if(!window.HanyuClaude)await loadScript(['vendor/claude.js']);
+    const smp=HanyuClaude.makeSampler({apiKey:k,model:m});
+    await smp.test();
+    localStorage.setItem(AIK(),JSON.stringify({key:k,model:m}));
+    SAMPLE=smp;LIB.genErr=null;queueAllMissing();save();
+    AI.key='';AI.msg='Connected. Example sentences are now written in the background for every word that has none.';
+  }catch(e){AI.msg='';AI.err=errText(e)||'The key couldn’t be checked.'}
+  AI.busy=false;render();kick();
+}
+function aiRemove(){
+  try{localStorage.removeItem(AIK())}catch(e){}
+  if(LIB.gen){LIB.gen.stopped=true;LIB.gen.ctl.abort()}
+  SAMPLE=null;AI={msg:'Claude disconnected. The key was removed from this device.',busy:false,err:''};render();
+}
+function aiPanel(){
+  if(!PWA)return'';
+  const c=aiCfg(),models=window.HanyuClaude?HanyuClaude.MODELS:[{id:'claude-opus-5-5',label:'Claude Opus 5.5 (best sentences)'},{id:'claude-haiku-5-5',label:'Claude Haiku 5.5 (cheapest)'}];
+  let h=`<div class="panel"><h2>Claude connection</h2>`;
+  if(SAMPLE&&c){
+    const ml=(models.find(x=>x.id===SAMPLE.model)||{}).label||SAMPLE.model;
+    h+=`<p style="margin:0"><span class="chip" style="background:var(--jade)">Connected</span>${esc(ml)}</p>
+    <p class="sub" style="margin:8px 0 0">Claude finds the words in uploaded files and writes an example sentence for every new word in the background. Each request is billed to your Anthropic account.</p>
+    <div class="row left"><button class="btn" data-a="ai-remove">Disconnect and remove key</button></div>`;
+  }else{
+    h+=`<p class="sub">Connect your own Anthropic API key so Claude can write example sentences for new words in the background and read uploaded files more accurately. Get a key at console.anthropic.com under API keys. Usage is billed to that account.</p>
+    <label class="field">API key<input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(AI.key||'')}"></label>
+    <label class="field">Model<select id="aiModel">${models.map(x=>`<option value="${x.id}"${x.id===AI.model?' selected':''}>${esc(x.label)}</option>`).join('')}</select></label>
+    <div class="row left"><button class="btn primary" data-a="ai-save"${AI.busy?' disabled':''}>${AI.busy?'Checking…':'Connect'}</button></div>
+    <p class="sub" style="margin:10px 0 0">The key is saved only on this device, for this account, and is sent only to Anthropic. Anyone who can open this account on this device can use it.</p>`;
+  }
+  if(AI.msg)h+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(AI.msg)}</p>`;
+  if(AI.err)h+=`<p class="err" role="alert">${esc(AI.err)}</p>`;
+  return h+'</div>';
+}
 async function ask(prompt,signal){
   if(!SAMPLE)throw{code:'not_available'};
   for(let t=0;;t++){
@@ -436,6 +491,13 @@ function errText(e){
   if(code==='not_granted')return'Claude access was declined for this page. Allow it in the page’s permissions, then try again.';
   if(code==='not_available'||code==='sampling_disabled'||code==='capability_disabled'||code==='not_declared')return'Claude isn’t available in this view.';
   if(code==='rate_limited')return e.reason==='usage_limit'?'You’ve reached your Claude usage limit. Try again later.':'Too many requests right now. Wait a minute, then try again.';
+  if(code==='bad_key')return'Claude rejected the API key. Check it in the Library tab’s Claude connection.';
+  if(code==='forbidden')return'This API key isn’t allowed to do that. '+(e.message||'');
+  if(code==='no_model')return'That Claude model isn’t available to your API key. Choose the other model in the Library tab.';
+  if(code==='bad_request')return/credit|billing|balance/i.test(e.message||'')?'Your Anthropic account is out of credit. Add credit at console.anthropic.com, then try again.':'Claude couldn’t handle that request. '+(e.message||'');
+  if(code==='refused')return'Claude declined to write this one. Try again or skip it.';
+  if(code==='network')return'Couldn’t reach Claude. Check your internet connection and try again.';
+  if(code==='server')return'Claude is busy right now. Try again in a minute.';
   if(code==='session_expired')return'Your session expired. Reload the page and sign in again.';
   if(code==='invalid_json'||code==='empty_completion')return'Claude’s reply couldn’t be read. Try again.';
   if(!navigator.onLine)return'You’re offline. Connect to the internet and try again.';
@@ -663,9 +725,10 @@ async function restoreBackup(f){
     for(const k in d.boxes||{})S.boxes[k]=Math.max(S.boxes[k]||0,d.boxes[k]);
     for(const k in d.best||{})S.best[k]=Math.max(S.best[k]==null?0:S.best[k],d.best[k]);
     for(const k in d.nav||{})if(!S.nav[k])S.nav[k]=d.nav[k];
+    if(SAMPLE)queueAllMissing();
     save();LIB.bmsg=`Backup restored. It now holds ${Object.keys(S.decks).length} uploaded deck${Object.keys(S.decks).length===1?'':'s'}.`;
   }catch(e){LIB.bmsg='That file isn’t a Hànyǔ Studio backup.'}
-  render();
+  render();kick();
 }
 
 /* ---------- flashcards ---------- */
@@ -834,8 +897,8 @@ function libView(){
   let h='';
   if(!online)h+=`<div class="banner warn"><span>You’re offline. ${PWA?'Everything you saved still works. Reading a PDF or Word file for the first time needs a connection once.':'Saved decks, sentences and progress still work. Uploading files and writing sentences need a connection.'}</span></div>`;
   {const n=Object.keys(S.sent||{}).length,u=Object.keys(S.decks||{}).length;h+=`<div class="banner"><span>Built-in sentences are bundled in the app and always work offline. Saved on this device: ${u} uploaded deck${u===1?'':'s'}, ${n} written sentence${n===1?'':'s'}. If this shows 0 after you upload, open the Save tab.</span></div>`}
-  h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a PDF or Word (.docx) file. ${PWA?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
-  if(capsChecked&&!SAMPLE)h+=`<p class="sub">Claude isn’t connected here, so words are read straight from the tables in your file and no example sentences are written. To add sentences, upload the file in the Claude version of the app, press Download backup on its Save tab, then choose Restore from backup here.</p>`;
+  h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a PDF or Word (.docx) file. ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
+  if(capsChecked&&!SAMPLE)h+=`<p class="sub">Claude isn’t connected, so words are read straight from the tables in your file and no example sentences are written. Connect Claude below to have sentences written automatically.</p>`;
   if(LIB.found){
     h+=`<p style="margin:0"><b>${LIB.found.length} entries found.</b> Check the first few, name the deck, then save it.</p>
     <ul class="preview">${LIB.found.slice(0,5).map(r=>`<li><span class="hz">${esc(r.h)}</span><span>${esc(r.p)}</span><span class="dmeta">${esc(r.e)}</span></li>`).join('')}</ul>
@@ -849,7 +912,7 @@ function libView(){
     ${LIB.file?`<div class="row left"><button class="btn primary" data-a="import"${(SAMPLE?can:true)?'':' disabled'}>${SAMPLE?'Find words with Claude':'Read words from file'}</button></div>`:''}`;
   }
   if(LIB.err)h+=`<p class="err" role="alert">${esc(LIB.err)}</p>`;
-  h+=`</div><div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device.</p>`;
+  h+=`</div>`+aiPanel()+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device.</p>`;
   for(const id of Object.keys(ds)){
     const d=ds[id],have=d.cards.filter(sentOf).length,miss=d.cards.length-have,g=LIB.gen&&LIB.gen.deckId===id?LIB.gen:null;
     h+=`<div class="drow"><div class="dname">${esc(d.name)}</div><div class="dmeta">${d.cards.length} cards, ${have} with example sentences</div>`;
@@ -909,6 +972,7 @@ function renderBar(){
 function render(){
   if(!ready)return;
   const dn=$('deckName');if(dn)LIB.name=dn.value;
+  const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
   for(const t of['cards','prac','lib','save'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
   renderBar();
@@ -992,6 +1056,8 @@ view.addEventListener('click',e=>{
   else if(a==='allowdisk')allowDisk();
   else if(a==='managedisk')manageDisk();
   else if(a==='gosave')setTab('save');
+  else if(a==='ai-save')aiSave();
+  else if(a==='ai-remove')aiRemove();
 });
 document.addEventListener('keydown',e=>{
   const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -1020,9 +1086,10 @@ async function boot(){
     booted=true;
     try{if(window.claude&&window.claude.use){[SAMPLE,DL,TTS,DICT,DESK]=await Promise.all(['sample','downloads','tts','dictation','desktop'].map(n=>claude.use(n).catch(()=>null)))}}catch(e){}
     if(DICT)try{wireDict()}catch(e){DICT=null}
-    capsChecked=true;
     if(DESK&&DESK.install){try{INST=await DESK.install.state()}catch(e){}}
   }
+  if(PWA){await connectAI();if(SAMPLE)queueAllMissing()}
+  capsChecked=true;
   await diskLoad();
   if(!S.auto){S.auto=true;for(const id of['ir','pat'])if(!S.pending.includes(id)&&BUILTIN[id].cards.some(c=>!sentOf(c)))S.pending.push(id);save()}
   render();kick();

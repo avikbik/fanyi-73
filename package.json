@@ -1,0 +1,13 @@
+{
+  "name": "hanyu-studio",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
