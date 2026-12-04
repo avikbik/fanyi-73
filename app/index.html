@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="theme-color" content="#1d3f9e">
-<meta name="description" content="Hànyǔ Studio: Chinese flashcards, pronunciation practice and your own decks, offline.">
+<meta name="description" content="Hànyǔ 73: Chinese flashcards, pronunciation practice and your own decks, offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Hànyǔ">
+<meta name="apple-mobile-web-app-title" content="Hànyǔ 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
 <script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>CH 73 Easy Chinese</title>
@@ -101,7 +101,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 </style>
 <main>
 <header>
-  <h1><span class="hz">汉语</span>Hànyǔ Studio</h1>
+  <h1><span class="hz">汉语</span>Hànyǔ 73</h1>
   <div class="stat" id="stat"></div>
 </header>
 <div class="tabs" role="tablist">
@@ -178,28 +178,28 @@ const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let DEFER=null,INSTMSG='';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;refreshInstall()});
-addEventListener('appinstalled',()=>{DEFER=null;INSTMSG='Installed. Open Hànyǔ from your home screen from now on.';refreshInstall()});
+addEventListener('appinstalled',()=>{DEFER=null;INSTMSG='Installed. Open Hànyǔ 73 from your home screen from now on.';refreshInstall()});
 function refreshInstall(){if(ready&&S.ui.tab==='acct')render();else if(!ready&&PWA&&$('authForm'))authView()}
 async function installApp(){
   if(!DEFER)return;
   DEFER.prompt();
-  try{const r=await DEFER.userChoice;INSTMSG=r.outcome==='accepted'?'Installing. The Hànyǔ icon will appear on your home screen.':''}catch(e){}
+  try{const r=await DEFER.userChoice;INSTMSG=r.outcome==='accepted'?'Installing. The Hànyǔ 73 icon will appear on your home screen.':''}catch(e){}
   DEFER=null;refreshInstall();
 }
 function installHTML(){
   let h=`<div class="panel"><h2>App icon on your home screen</h2>`;
   if(!PWA){
-    h+=`<p class="sub">Install Hànyǔ Studio on your phone so it opens from its own icon, without searching in the browser. Open the app link on your phone, then use the Install button on its sign-in page.</p>
+    h+=`<p class="sub">Install Hànyǔ 73 on your phone so it opens from its own icon, without searching in the browser. Open the app link on your phone, then use the Install button on its sign-in page.</p>
     <div class="row left" style="margin-top:0"><a class="btn primary" href="${APP_URL}" target="_blank" rel="noopener">Open the app to install it</a></div>`;
   }else if(STANDALONE){
-    h+=`<p class="sub" style="margin:0">You’re using the installed app. Open it from the Hànyǔ icon on your home screen each time.</p>`;
+    h+=`<p class="sub" style="margin:0">You’re using the installed app. Open it from the Hànyǔ 73 icon on your home screen each time.</p>`;
   }else if(DEFER){
-    h+=`<p class="sub">Add the Hànyǔ icon to your home screen. Next time, tap the icon, sign in, and carry on where you left off.</p>
+    h+=`<p class="sub">Add the Hànyǔ 73 icon to your home screen. Next time, tap the icon, sign in, and carry on where you left off.</p>
     <div class="row left" style="margin-top:0"><button class="btn primary" type="button" data-a="install-app">Install app</button></div>`;
   }else if(IOS){
-    h+=`<p class="sub">In Safari: tap the <b>Share</b> button (the square with an arrow), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>. The Hànyǔ icon appears on your home screen.</p>`;
+    h+=`<p class="sub">In Safari: tap the <b>Share</b> button (the square with an arrow), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>. The Hànyǔ 73 icon appears on your home screen.</p>`;
   }else{
-    h+=`<p class="sub">In Chrome: tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>. The Hànyǔ icon appears on your home screen.</p>`;
+    h+=`<p class="sub">In Chrome: tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>. The Hànyǔ 73 icon appears on your home screen.</p>`;
   }
   if(PWA&&!STANDALONE)h+=`<p class="sub" style="margin:10px 0 0">After installing, open the app from the icon. ${IOS?'On iPhone the installed app keeps its own data, separate from Safari: sign in or create your account there, or move your decks with Download backup and Restore from backup.':'Your account and progress on this phone carry over.'}</p>`;
   if(INSTMSG)h+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(INSTMSG)}</p>`;
@@ -399,7 +399,7 @@ async function manageDisk(){try{await DESK.permissions.manage()}catch(e){}await 
 async function instClick(){
   try{
     if(INST==='installed'&&DESK.install.open){await DESK.install.open()}
-    else{const r=await DESK.install.request();DISKMSG=r==='installed'?'Installing. When it finishes, open Hànyǔ Studio from your Start menu, Dock or desktop.':r==='cancelled'?'':'Installing isn’t available here.'}
+    else{const r=await DESK.install.request();DISKMSG=r==='installed'?'Installing. When it finishes, open Hànyǔ 73 from your Start menu, Dock or desktop.':r==='cancelled'?'':'Installing isn’t available here.'}
   }catch(e){DISKMSG='Couldn’t start the install.'}
   try{INST=await DESK.install.state()}catch(e){}
   render();
@@ -790,7 +790,7 @@ async function restoreBackup(f){
     for(const k in d.nav||{})if(!S.nav[k])S.nav[k]=d.nav[k];
     if(SAMPLE)queueAllMissing();
     save();LIB.bmsg=`Backup restored. It now holds ${Object.keys(S.decks).length} uploaded deck${Object.keys(S.decks).length===1?'':'s'}.`;
-  }catch(e){LIB.bmsg='That file isn’t a Hànyǔ Studio backup.'}
+  }catch(e){LIB.bmsg='That file isn’t a Hànyǔ 73 backup.'}
   render();kick();
 }
 

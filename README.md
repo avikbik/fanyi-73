@@ -1,4 +1,4 @@
-# Hànyǔ Studio
+# Hànyǔ 73
 
 Chinese flashcards, pronunciation practice and your own vocabulary decks. It installs to your home screen and works offline.
 
@@ -29,7 +29,7 @@ The site is written to `_site/`.
 
 ## One source, two versions
 
-`app/index.html` is the single source for both versions of Hànyǔ Studio:
+`app/index.html` is the single source for both versions of Hànyǔ 73:
 
 - **Hosted app** (GitHub Pages): `npm run build` writes `_site/`; the workflow publishes it on every push to `main`.
 - **Claude artifact** ([CH 73 Easy Chinese](https://claude.ai/artifact/HKP4r4MGoBfMDYYkUzVKFX)): `npm run artifact` writes `dist/artifact.html`, the same page without the hosted-app setup, so Claude features come from the artifact itself. Publish that file to the artifact after a change.
