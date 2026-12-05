@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><script src="pleco.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -728,6 +728,13 @@ async function importFile(){
   LIB.busy=true;LIB.err='';LIB.found=null;LIB.ctl=new AbortController();setStatus('Reading the file…');
   try{
     const buf=await f.arrayBuffer(),ext=f.name.split('.').pop().toLowerCase();
+    if(['txt','csv','tsv'].includes(ext)){
+      const u8=new Uint8Array(buf),u16=u8[0]===0xff&&u8[1]===0xfe;
+      const t=new TextDecoder(u16?'utf-16le':'utf-8').decode(buf);
+      const rows=Pleco.parseList(t,f.name);
+      if(!rows.length)throw new Error('No words were found. Each line needs Chinese characters, and can add pinyin and a meaning separated by tabs (Pleco format) or commas (CSV).');
+      LIB.found=rows;LIB.name=f.name.replace(/\.[^.]+$/,'');LIB.busy=false;LIB.status='';return render();
+    }
     const text=ext==='pdf'?await readPdf(buf):await readDocx(buf);
     if(!text.trim())throw new Error('No selectable text was found. If this PDF is a scan or a photo, export it as text first, or paste the words into a Word file.');
     const chunks=chunkText(text);
@@ -813,11 +820,25 @@ function offlineHTML(){
   const m=document.querySelector('main').cloneNode(true);
   m.querySelector('#view').innerHTML='<p class="hint">Loading…</p>';m.querySelector('#decks').innerHTML='';m.querySelector('#stat').innerHTML='';
   const seed=JSON.stringify(S).replace(/</g,'\\u003c'),code=sc.textContent.replace(/<\/script/gi,'<\\/script');
-  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(document.title)+'</title>\n<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">\n<style>'+st.textContent+'</style></head><body>\n'+m.outerHTML+'\n<script>window.__SEED='+seed+';<\/script>\n<script>'+code+'<\/script>\n</body></html>\n';
+  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+esc(document.title)+'</title>\n<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">\n<style>'+st.textContent+'</style></head><body>\n'+m.outerHTML+'\n<script>window.__SEED='+seed+';<\/script>\n<script>'+Pleco.src.replace(/<\/script/gi,'<\\/script')+'<\/script>\n<script>'+code+'<\/script>\n</body></html>\n';
 }
 async function saveOffline(){
   try{await flush();await fileOut('fanyi-73-offline.html',offlineHTML(),'text/html');LIB.omsg='Offline app file ready. Open the downloaded file in your browser; it works with no internet and keeps your words.'}
   catch(e){LIB.omsg=e&&e.code==='declined'?'':'The offline file couldn’t be created here.'}
+  render();
+}
+const DICT_URL='https://thefluencyformula.com/free/dictionary';
+function copyWord(w,web){
+  // The word goes to the clipboard first, so Pleco's clipboard reader or the dictionary's search box can use it
+  // even when the lookup link itself can't pass the word along.
+  try{navigator.clipboard&&navigator.clipboard.writeText(w).catch(()=>{})}catch(e){}
+  if(web)flash(`Copied ${w}. Paste it into the dictionary’s search box.`);
+}
+async function plecoOut(id){
+  const d=allDecks()[id];if(!d)return;
+  const name=(d.name||'deck').replace(/[\\/:*?"<>|]+/g,' ').trim()||'deck';
+  try{await fileOut(name+' (Pleco).txt',Pleco.exportDeck(d.name,d.cards),'text/plain;charset=utf-8');LIB.pmsg=`Saved ${d.cards.length} cards from ${d.name} as a Pleco file.`}
+  catch(e){LIB.pmsg=e&&e.code==='declined'?'':'The Pleco file couldn’t be saved here.'}
   render();
 }
 async function exportBackup(){
@@ -876,7 +897,7 @@ function cardsView(){
     const can=SAMPLE&&navigator.onLine,busy=one.id===c[7];
     h+=`<p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p><p class="en">${esc(c[2])}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}
     ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p><p class="se">${esc(st[2])}</p></div>`:''}
-    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
+    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0]))}">Pleco</a><a class="btn" data-a="lookup-web" href="${DICT_URL}" target="_blank" rel="noopener">Dictionary</a>${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
     ${one.err&&!one.id?`<p class="err" role="alert">${esc(one.err)}</p>`:''}
     <div class="row"><button class="btn again" data-a="again">Again</button><button class="btn good" data-a="good">Got it</button></div>`;
   }
@@ -1006,7 +1027,7 @@ function libView(){
   let h='';
   if(!online)h+=`<div class="banner warn"><span>You’re offline. ${PWA?'Everything you saved still works. Reading a PDF or Word file for the first time needs a connection once.':'Saved decks, sentences and progress still work. Uploading files and writing sentences need a connection.'}</span></div>`;
   {const n=Object.keys(S.sent||{}).length,u=Object.keys(S.decks||{}).length;h+=`<div class="banner"><span>Built-in sentences are bundled in the app and always work offline. Saved on this device: ${u} uploaded deck${u===1?'':'s'}, ${n} written sentence${n===1?'':'s'}. If this shows 0 after you upload, open the Save tab.</span></div>`}
-  h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a PDF or Word (.docx) file. ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
+  h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a Pleco flashcard export (.txt), a word list (.txt or .csv), or a PDF or Word (.docx) file. Pleco and word lists are read on this device, even offline. For PDF and Word: ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
   if(capsChecked&&!SAMPLE)h+=`<p class="sub">Claude isn’t connected, so words are read straight from the tables in your file and no example sentences are written. Connect Claude below to have sentences written automatically.</p>`;
   if(LIB.found){
     h+=`<p style="margin:0"><b>${LIB.found.length} entries found.</b> Check the first few, name the deck, then save it.</p>
@@ -1017,17 +1038,17 @@ function libView(){
   }else if(LIB.busy){
     h+=`<p class="sub" role="status">${esc(LIB.status)}</p><div class="row left"><button class="btn" data-a="cancelimp">Stop</button></div>`;
   }else{
-    h+=`<div class="row left" style="margin-top:0"><label class="btn"><input class="sr" type="file" id="fileIn" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">Choose PDF or Word file</label>${LIB.file?`<span class="dmeta" style="align-self:center">${esc(LIB.file.name)}</span>`:''}</div>
-    ${LIB.file?`<div class="row left"><button class="btn primary" data-a="import"${(SAMPLE?can:true)?'':' disabled'}>${SAMPLE?'Find words with Claude':'Read words from file'}</button></div>`:''}`;
+    h+=`<div class="row left" style="margin-top:0"><label class="btn"><input class="sr" type="file" id="fileIn" accept=".pdf,.docx,.doc,.txt,.csv,.tsv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/csv">Choose a file</label>${LIB.file?`<span class="dmeta" style="align-self:center">${esc(LIB.file.name)}</span>`:''}</div>
+    ${LIB.file?`<div class="row left"><button class="btn primary" data-a="import"${(SAMPLE&&!/\.(txt|csv|tsv)$/i.test(LIB.file.name)?can:true)?'':' disabled'}>${SAMPLE&&!/\.(txt|csv|tsv)$/i.test(LIB.file.name)?'Find words with Claude':'Read words from file'}</button></div>`:''}`;
   }
   if(LIB.err)h+=`<p class="err" role="alert">${esc(LIB.err)}</p>`;
-  h+=`</div>`+aiPanel()+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device.</p>`;
+  h+=`</div>`+aiPanel()+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device. <b>Pleco file</b> downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.</p>${LIB.pmsg?`<p class="sub" role="status">${esc(LIB.pmsg)}</p>`:''}`;
   for(const id of Object.keys(ds)){
     const d=ds[id],have=d.cards.filter(sentOf).length,miss=d.cards.length-have,g=LIB.gen&&LIB.gen.deckId===id?LIB.gen:null;
     h+=`<div class="drow"><div class="dname">${esc(d.name)}</div><div class="dmeta">${d.cards.length} cards, ${have} with example sentences</div>`;
     if(g)h+=`<div class="meter" role="progressbar" aria-valuenow="${g.done}" aria-valuemin="0" aria-valuemax="${g.total}"><div style="width:${Math.round(100*g.done/g.total)}%"></div></div><p class="dmeta" role="status" style="margin:4px 0 0">Writing sentences: ${g.done} of ${g.total}</p>`;
     if(LIB.genErr&&LIB.genErr.deckId===id)h+=`<p class="err" role="alert">${esc(LIB.genErr.text)} Sentences written so far are saved.</p>`;
-    h+=`<div class="dbtns"><button class="btn" data-a="study" data-d="${esc(id)}">Study</button>`;
+    h+=`<div class="dbtns"><button class="btn" data-a="study" data-d="${esc(id)}">Study</button><button class="btn" data-a="pleco-out" data-d="${esc(id)}">Pleco file</button>`;
     if(g)h+=`<button class="btn" data-a="stopgen">Stop</button>`;
     else if(miss)h+=`<button class="btn" data-a="gen" data-d="${esc(id)}"${can&&!LIB.gen?'':' disabled'}>Write sentences for ${miss}</button>`;
     if(!d.builtin)h+=LIB.confirmDel===id?`<button class="btn again" data-a="del-yes" data-d="${esc(id)}">Delete deck</button><button class="btn" data-a="del-no">Keep</button>`:`<button class="btn" data-a="del" data-d="${esc(id)}">Delete</button>`;
@@ -1118,7 +1139,7 @@ view.addEventListener('change',e=>{
     const ext=f.name.split('.').pop().toLowerCase();
     LIB.found=null;
     if(ext==='doc'){LIB.file=null;LIB.err='Old .doc files aren’t supported. Open it in Word, save it as .docx, then upload that.'}
-    else if(ext!=='pdf'&&ext!=='docx'){LIB.file=null;LIB.err='Choose a PDF or a Word (.docx) file.'}
+    else if(!['pdf','docx','txt','csv','tsv'].includes(ext)){LIB.file=null;LIB.err='Choose a Pleco or word-list file (.txt, .csv), a PDF, or a Word (.docx) file.'}
     else{LIB.file=f;LIB.err=''}
     render();
   }else if(e.target.id==='restoreIn'){restoreBackup(f)}
@@ -1127,6 +1148,8 @@ view.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,tab=S.ui.tab,mode=tab==='prac'?'prac':'cards';
   if(a!=='restart')resumed=false;
+  if(a==='lookup-pleco'||a==='lookup-web'){const c=curCard();if(c)copyWord(Pleco.lookupWord(c[0]),a==='lookup-web');return}
+  if(a==='pleco-out'){plecoOut(b.dataset.d);return}
   if(a==='flip'){flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}

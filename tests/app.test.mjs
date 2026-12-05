@@ -176,3 +176,46 @@ test('Hànyǔ 73 and Fānyì 73 side by side: copy accounts, Hànyǔ 73 unchange
   assert.deepEqual(h2.errors, []);
   await ctx.close();
 });
+
+test('Pleco: import a Pleco file, export it again, and look up words', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page, errors } = await open(ctx, FANYI());
+  await signUp(page, 'Pleco', 'pass1234');
+  // Import a Pleco export (with traditional characters and a category)
+  const dir = mkdtempSync(join(tmpdir(), 'fy-'));
+  const f = join(dir, 'My Pleco cards.txt');
+  writeFileSync(f, '//HSK/Greetings\n你好\tni3hao3\thello\n我们[我們]\two3men5\twe\n//HSK/Colours\n绿色\tlu:4se4\tgreen\n');
+  await page.click('#tab-lib');
+  await page.setInputFiles('#fileIn', f);
+  await page.click('[data-a="import"]');
+  await page.waitForSelector('[data-a="save-deck"]');
+  assert.match(await page.textContent('#view'), /3 entries found/);
+  await page.click('[data-a="save-deck"]');
+  const deck = await page.evaluate(() => Object.entries(S.decks).find(([, d]) => d.name === 'My Pleco cards'));
+  assert.ok(deck, 'deck saved');
+  const [id, d] = deck;
+  assert.deepEqual(d.cards.map(c => [c[0], c[1], c[2], c[6]]), [
+    ['你好', 'nǐhǎo', 'hello', 'Greetings'],
+    ['我们', 'wǒmen', 'we (traditional: 我們)', 'Greetings'],
+    ['绿色', 'lǜsè', 'green', 'Colours'],
+  ]);
+  // Export the deck back to a Pleco file
+  await page.click('#tab-lib');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`[data-a="pleco-out"][data-d="${id}"]`)]);
+  assert.equal(dl.suggestedFilename(), 'My Pleco cards (Pleco).txt');
+  assert.equal(readFileSync(await dl.path(), 'utf8'),
+    '//My Pleco cards/Greetings\n你好\tni3hao3\thello\n我们\two3men\twe (traditional: 我們)\n//My Pleco cards/Colours\n绿色\tlu:4se4\tgreen\n');
+  // A built-in deck exports too
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-a="pleco-out"][data-d="npcr"]')]);
+  const npcr = readFileSync(await dl2.path(), 'utf8').split('\n');
+  assert.ok(npcr.length > 1300);
+  assert.equal(npcr[0], '//NPCR vocabulary (Lessons 1–38)/Lesson 1');
+  // Study the new deck: the flipped card offers Pleco and the online dictionary
+  await page.click(`[data-a="study"][data-d="${id}"]`);
+  await page.click('[data-a="flip"]');
+  const href = await page.getAttribute('[data-a="lookup-pleco"]', 'href');
+  assert.match(href, /^plecoapi:\/\/x-callback-url\/s\?q=%E/);
+  assert.equal(await page.getAttribute('[data-a="lookup-web"]', 'href'), 'https://thefluencyformula.com/free/dictionary');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
