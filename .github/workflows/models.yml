@@ -1,0 +1,28 @@
+name: Fetch voice packs
+
+# Downloads the model files listed in tools/models.json into app/models/ and commits them to the same branch.
+# Runs when tools/models.json or the fetch script changes on a claude/* branch, or by hand.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/models.json', 'tools/fetch-models.py']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download packs
+        run: python3 tools/fetch-models.py
+      - name: Commit packs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/models
+          git diff --cached --quiet && exit 0
+          git commit -m "Update voice packs from tools/models.json"
+          git push
