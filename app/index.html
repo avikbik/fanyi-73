@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><script src="pleco.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +98,17 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 .preview{margin:10px 0 0;padding:0;list-style:none;font-size:.9rem}
 .preview li{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 0;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.anabox{width:100%;min-height:110px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;resize:vertical}
+.anaout{white-space:pre-wrap;line-height:2.4;font-size:1.25rem;margin-top:6px}
+.tok{border:0;background:transparent;color:inherit;padding:0 2px;margin:0 1px;border-radius:6px;font:inherit;cursor:pointer;line-height:1.3}
+.tok rt{font-size:.55em;color:var(--mute);font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+.tok.known{background:color-mix(in srgb,var(--jade) 20%,transparent)}
+.tok.learning{background:color-mix(in srgb,var(--t3) 25%,transparent)}
+.tok.new{background:color-mix(in srgb,var(--t4) 16%,transparent)}
+.tok.sel{outline:2px solid var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--mute);margin:8px 0 0}
+.legend span{padding:1px 8px;border-radius:6px;color:var(--ink)}
+.defs{margin:6px 0 0;padding-left:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}.defs li{margin:3px 0}
 </style>
 <main>
 <header>
@@ -107,6 +118,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 <div class="tabs" role="tablist">
   <button role="tab" id="tab-cards" aria-selected="true">Cards</button>
   <button role="tab" id="tab-prac" aria-selected="false">Speak</button>
+  <button role="tab" id="tab-ana" aria-selected="false">Words</button>
   <button role="tab" id="tab-lib" aria-selected="false">Library</button>
   <button role="tab" id="tab-save" aria-selected="false">Save</button>
   <button role="tab" id="tab-acct" aria-selected="false">Account</button>
@@ -828,6 +840,85 @@ async function saveOffline(){
   render();
 }
 const ANDROID=/android/i.test(navigator.userAgent);
+/* ---------- analyse: words, pinyin and what you already know ---------- */
+let ANA={text:'',res:null,sel:null,msg:'',deck:''};
+let CED={map:null,state:'none',info:'',err:''};
+function dictGet(){return idb().then(db=>new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get('dict-cedict');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})).catch(()=>null)}
+function dictSet(v){return idb().then(db=>new Promise(res=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'dict-cedict');t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})).catch(()=>false)}
+async function loadDict(retry){
+  if(CED.state==='loading'||(CED.state==='ready'&&!retry))return;
+  CED.state='loading';CED.err='';if(S.ui.tab==='ana')render();
+  try{
+    const have=await dictGet();
+    let want=null;
+    try{const r=await fetch('dict/index.json',{cache:'no-cache'});if(r.ok)want=await r.json()}catch(e){}
+    let text=have&&(!want||have.name===want.file)?have.text:null;
+    if(!text){
+      if(!want)throw new Error(navigator.onLine?'The dictionary isn’t available here.':'Connect to the internet once to download the dictionary.');
+      CED.info=`Downloading the dictionary (${(want.bytes/1048576).toFixed(1)} MB, once)…`;if(S.ui.tab==='ana')render();
+      const r=await fetch('dict/'+want.file);if(!r.ok)throw new Error('The dictionary download failed. Try again.');
+      text=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      await dictSet({name:want.file,text});
+    }
+    CED.map=Analyse.parseDict(text);CED.state='ready';
+    const head=text.slice(0,text.indexOf('\n'));CED.info=head.replace(/^#/,'').split(' ').slice(0,2).join(' ')+`, ${((text.match(/\n/g)||[]).length-1).toLocaleString()} entries, saved for offline use`;
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  }catch(e){CED.state='error';CED.err=e&&e.message||'The dictionary couldn’t be loaded.'}
+  if(ANA.res)runAna(true);else if(S.ui.tab==='ana')render();
+}
+function runAna(keepSel){
+  const idx=Analyse.deckIndex(allDecks(),S.boxes);
+  ANA.res=ANA.text.trim()?Analyse.analyse(ANA.text,CED.map,idx):null;
+  if(!keepSel)ANA.sel=null;
+  render();
+}
+function anaAdd(list){
+  if(!ANA.res||!list.length)return;
+  let id=ANA.deck;
+  if(!id||!S.decks[id]){
+    id=Object.keys(S.decks).find(k=>S.decks[k].name==='Words from Analyse')||('d'+Date.now().toString(36));
+    if(!S.decks[id])S.decks[id]={name:'Words from Analyse',added:Date.now(),cards:[]};
+  }
+  const d=S.decks[id],have=new Set(d.cards.map(c=>c[0]));let n=0;
+  for(const i of list){
+    const t=ANA.res.tokens[i];if(!t||!t.han||have.has(t.w))continue;have.add(t.w);
+    const de=t.dict&&t.dict[0];
+    d.cards.push([t.w,de?de.p:t.p,de?de.e:t.e,'','','','From Analyse',`${id}-a${Date.now().toString(36)}${n}`]);n++;
+  }
+  ANA.deck=id;save();
+  ANA.msg=n?`Added ${n} word${n===1?'':'s'} to ${d.name}.`:`Already in ${d.name}.`;
+  runAna(true);
+}
+function anaView(){
+  let h=`<div class="panel"><h2>Analyse Chinese text</h2><p class="sub">Paste or type Chinese. Each word gets its pinyin and is coloured by what you know from your decks.</p>
+  <textarea id="anaText" class="anabox" lang="zh-CN" placeholder="例如：我想学习国际关系。">${esc(ANA.text)}</textarea>
+  <div class="row left"><button class="btn primary" data-a="ana-go">Analyse</button>${ANA.text?'<button class="btn" data-a="ana-clear">Clear</button>':''}</div>
+  <p class="sub" role="status" style="margin:8px 0 0">${CED.state==='ready'?'Dictionary: '+esc(CED.info):CED.state==='loading'?esc(CED.info||'Opening the dictionary…'):CED.state==='error'?`<span class="err">${esc(CED.err)}</span> Your own decks are still used. <button class="link" data-a="ana-dict">Try again</button>`:'Dictionary not loaded yet. Your own decks are used.'}</p></div>`;
+  const r=ANA.res;
+  if(r){
+    const c=r.counts,tot=c.known+c.learning+c.new;
+    h+=`<div class="panel"><p style="margin:0"><b>${tot} different word${tot===1?'':'s'}:</b> ${c.known} known, ${c.learning} learning, ${c.new} new</p>
+    <div class="legend"><span class="tok known">Known</span><span class="tok learning">Learning</span><span class="tok new">New</span><span>Tap a word for its meaning</span></div>
+    <div class="anaout hz">${r.tokens.map((t,i)=>t.han?`<button class="tok ${t.status}${ANA.sel===i?' sel':''}" data-a="ana-tok" data-i="${i}"><ruby>${esc(t.w)}<rt>${esc(t.p)}</rt></ruby></button>`:esc(t.w)).join('')}</div>`;
+    const t=ANA.sel!=null&&r.tokens[ANA.sel];
+    const mine=Object.keys(S.decks).map(k=>`<option value="${esc(k)}"${k===ANA.deck?' selected':''}>${esc(S.decks[k].name)}</option>`).join('');
+    const pick=`<select id="anaDeck" aria-label="Deck to add to"><option value="">New deck: Words from Analyse</option>${mine}</select>`;
+    if(t){
+      const defs=[];
+      if(t.decks.length)defs.push(`<li><b>Your decks</b> (${esc(t.decks.join(', '))}): ${esc(t.e)}</li>`);
+      for(const x of (t.dict||[]).slice(0,4))defs.push(`<li><span class="hz">${esc(x.t?x.s+' ['+x.t+']':x.s)}</span> <i>${esc(x.p)}</i>: ${esc(x.e)}</li>`);
+      if(!defs.length)defs.push('<li>No meaning found. Look it up in Pleco.</li>');
+      h+=`<div class="ex" id="anaDetail"><p class="mid hz" style="margin:0">${esc(t.w)}</p><p class="py">${pyHTML(t.p)}</p>
+      <p class="sub" style="margin:0">${t.status==='known'?'Known: marked as known in your flashcards.':t.status==='learning'?'Learning: in your decks, not yet marked as known.':'New: not in any of your decks.'}</p>
+      <ul class="defs">${defs.join('')}</ul>
+      <div class="row left"><button class="btn" data-a="ana-say">Listen</button><a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(t.w,ANDROID))}">Pleco</a>${t.status==='new'?'<button class="btn primary" data-a="ana-add">Add to deck</button>':''}</div></div>`;
+    }
+    if(c.new||t&&t.status==='new')h+=`<div class="row left" style="align-items:center">${pick}${c.new?`<button class="btn" data-a="ana-addall">Add all ${c.new} new word${c.new===1?'':'s'}</button>`:''}</div>`;
+    if(ANA.msg)h+=`<p class="sub" role="status" style="margin:8px 0 0">${esc(ANA.msg)}</p>`;
+    h+='</div>';
+  }
+  return h+`<p class="sub" style="text-align:center">Dictionary: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a>, CC BY-SA 4.0.</p>`;
+}
 async function plecoOut(id){
   const d=allDecks()[id];if(!d)return;
   const name=(d.name||'deck').replace(/[\\/:*?"<>|]+/g,' ').trim()||'deck';
@@ -1085,7 +1176,7 @@ function stats(){
 }
 function renderBar(){
   const bar=$('decks'),t=S.ui.tab;
-  if(t==='lib'||t==='save'||t==='acct'){bar.innerHTML='';return}
+  if(t==='lib'||t==='save'||t==='acct'||t==='ana'){bar.innerHTML='';return}
   const ds=allDecks(),cs=cats();
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
@@ -1096,9 +1187,10 @@ function renderBar(){
 function render(){
   if(!ready)return;
   const dn=$('deckName');if(dn)LIB.name=dn.value;
+  const at=$('anaText');if(at)ANA.text=at.value;const ad=$('anaDeck');if(ad)ANA.deck=ad.value;
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
-  for(const t of['cards','prac','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
+  for(const t of['cards','prac','ana','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
   renderBar();
   const t=S.ui.tab;
   let top=notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'';
@@ -1106,7 +1198,7 @@ function render(){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Library tab to continue.</span></div>`;
   }
-  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='prac'?pracView():t==='save'?saveView():t==='acct'?accountView():libView());
+  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='prac'?pracView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
 }
 const view=$('view');
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
@@ -1114,6 +1206,7 @@ $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))se
 function setTab(t){stopRec();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
 $('tab-cards').onclick=()=>setTab('cards');
 $('tab-prac').onclick=()=>setTab('prac');
+$('tab-ana').onclick=()=>{setTab('ana');loadDict()};
 $('tab-lib').onclick=()=>setTab('lib');
 $('tab-save').onclick=()=>setTab('save');
 $('tab-acct').onclick=()=>{AUTH.open=false;AUTH.err='';setTab('acct')};
@@ -1143,6 +1236,13 @@ view.addEventListener('click',e=>{
   const a=b.dataset.a,tab=S.ui.tab,mode=tab==='prac'?'prac':'cards';
   if(a!=='restart')resumed=false;
   if(a==='pleco-out'){plecoOut(b.dataset.d);return}
+  if(a==='ana-go'){const at=$('anaText');ANA.text=at?at.value:ANA.text;ANA.sel=null;ANA.msg='';runAna();return}
+  if(a==='ana-clear'){ANA.text='';ANA.res=null;ANA.sel=null;ANA.msg='';render();return}
+  if(a==='ana-tok'){ANA.sel=+b.dataset.i;ANA.msg='';render();const d=$('anaDetail');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(a==='ana-say'){const t=ANA.res&&ANA.res.tokens[ANA.sel];if(t)say(t.w);return}
+  if(a==='ana-add'){anaAdd([ANA.sel]);return}
+  if(a==='ana-addall'){anaAdd(ANA.res.tokens.map((t,i)=>t.han&&t.status==='new'?i:-1).filter(i=>i>=0));return}
+  if(a==='ana-dict'){loadDict(true);return}
   if(a==='flip'){flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}
@@ -1220,7 +1320,7 @@ async function boot(){
   capsChecked=true;
   await diskLoad();
   if(!S.auto){S.auto=true;for(const id of['ir','pat'])if(!S.pending.includes(id)&&BUILTIN[id].cards.some(c=>!sentOf(c)))S.pending.push(id);save()}
-  render();kick();
+  render();kick();if(S.ui.tab==='ana')loadDict();
 }
 (async()=>{
   let sid=null;try{sid=localStorage.getItem('fanyi-session')||sessionStorage.getItem('fanyi-session')}catch(e){}

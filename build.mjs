@@ -1,11 +1,15 @@
 // Builds the site into _site/: copies app/ and bundles the Claude connection.
 import { build } from 'esbuild';
+import { buildDict } from './tools/build-dict.mjs';
 import { cpSync, rmSync, readFileSync, writeFileSync, writeFileSync as w } from 'node:fs';
 
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
 cpSync('app', out, { recursive: true });
 w(`${out}/.nojekyll`, '');
+// Offline dictionary (CC-CEDICT), downloaded by the app the first time Analyse is opened.
+const dict = buildDict(`${out}/dict`);
+w(`${out}/dict/index.json`, JSON.stringify({ file: dict.name, version: dict.version, entries: dict.entries, bytes: dict.bytes }));
 await build({
   entryPoints: ['src/claude.js'],
   bundle: true,

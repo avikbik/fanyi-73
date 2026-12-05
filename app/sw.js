@@ -1,7 +1,7 @@
 // Fānyì 73 shares avikbik.github.io with Hànyǔ 73, so every cache it owns starts with 'fanyi-'
 // and it only ever deletes its own old app caches. Downloaded voice packs will live in 'fanyi-models'.
 const P='fanyi-app-',V=P+'__BUILD__';
-const CORE=['./','index.html','pleco.js','vendor/claude.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+const CORE=['./','index.html','pleco.js','analyse.js','vendor/claude.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 const EXT=/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

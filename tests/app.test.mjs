@@ -219,3 +219,49 @@ test('Pleco: import a Pleco file, export it again, and look up words', async () 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('Analyse: pinyin, known/learning/new from your decks, add words, works offline', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page, errors } = await open(ctx, FANYI());
+  await signUp(page, 'Reader', 'pass1234');
+  // Mark 国际关系 (International relations deck) as known
+  await page.evaluate(() => { const c = BUILTIN.ir.cards.find(c => c[0] === '国际关系'); S.boxes[c[7]] = 3; save(); });
+  await page.click('#tab-ana');
+  await page.waitForFunction(() => CED.state === 'ready', null, { timeout: 60000 });
+  assert.match(await page.textContent('#view'), /CC-CEDICT 1\.3\.\d+, [\d,]+ entries/);
+  await page.fill('#anaText', '我想学习国际关系。我很喜欢冰淇淋！');
+  await page.click('[data-a="ana-go"]');
+  const toks = await page.evaluate(() => ANA.res.tokens.filter(t => t.han).map(t => [t.w, t.status, t.p]));
+  const byWord = Object.fromEntries(toks.map(t => [t[0], t]));
+  assert.equal(byWord['国际关系'][1], 'known');
+  assert.equal(byWord['学习'][1], 'learning');   // in the Starter or NPCR deck, not yet known
+  assert.equal(byWord['冰淇淋'][1], 'new');
+  assert.equal(byWord['冰淇淋'][2], 'bīngqílín');
+  // Pinyin is shown over the words
+  assert.equal(await page.textContent('.tok.known rt'), byWord['国际关系'][2]);
+  // Tap the new word: meaning from the dictionary, Pleco link, add to a new deck
+  const i = await page.evaluate(() => ANA.res.tokens.findIndex(t => t.w === '冰淇淋'));
+  await page.click(`[data-a="ana-tok"][data-i="${i}"]`);
+  assert.match(await page.textContent('#anaDetail'), /ice cream/);
+  assert.match(await page.getAttribute('#anaDetail [data-a="lookup-pleco"]', 'href'), /^intent:\/\//);
+  await page.click('[data-a="ana-add"]');
+  const deck = await page.evaluate(() => Object.values(S.decks).find(d => d.name === 'Words from Analyse'));
+  assert.deepEqual(deck.cards.map(c => [c[0], c[1], c[6]]), [['冰淇淋', 'bīng qí lín', 'From Analyse']]);
+  assert.equal(await page.evaluate(() => ANA.res.tokens.find(t => t.w === '冰淇淋').status), 'learning');
+  // Add all remaining new words to the same deck
+  const newLeft = await page.evaluate(() => ANA.res.counts.new);
+  if (newLeft) { await page.click('[data-a="ana-addall"]'); assert.equal(await page.evaluate(() => ANA.res.counts.new), 0); }
+  await page.evaluate(() => flush());
+  // Offline: the dictionary comes from the device
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+  await page.click('#tab-ana');
+  await page.waitForFunction(() => CED.state === 'ready' || CED.state === 'error', null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => CED.state), 'ready');
+  await page.fill('#anaText', '关系');
+  await page.click('[data-a="ana-go"]');
+  assert.match(await page.textContent('.anaout'), /guān/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
