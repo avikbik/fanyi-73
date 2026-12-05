@@ -1,0 +1,41 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build Fānyì 73
+        run: |
+          npm ci
+          npm run build
+          npm run artifact
+      # Hànyǔ 73 is only read here, to test both apps side by side on one address.
+      - uses: actions/checkout@v4
+        with:
+          repository: avikbik/hanyu-studio
+          path: hanyu-studio
+      - name: Build Hànyǔ 73 for the side-by-side test
+        working-directory: hanyu-studio
+        run: |
+          npm ci
+          npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run tests
+        env:
+          HANYU_SITE: hanyu-studio/_site
+        run: npm test

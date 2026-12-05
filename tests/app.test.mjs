@@ -1,0 +1,178 @@
+// Browser tests for Fānyì 73: the copied Hànyǔ 73 features, storage kept apart from
+// Hànyǔ 73 on the shared github.io address, and copying accounts over from Hànyǔ 73.
+// Run: npm run build && npm test   (set HANYU_SITE to a built Hànyǔ 73 _site folder for the side-by-side tests)
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { chromium, devices } from 'playwright';
+import { serve } from './serve.mjs';
+
+const SITE = resolve('_site');
+const HANYU = process.env.HANYU_SITE && existsSync(join(process.env.HANYU_SITE, 'index.html')) ? resolve(process.env.HANYU_SITE) : null;
+const roots = { '/fanyi-73/': SITE };
+if (HANYU) roots['/hanyu-studio/'] = HANYU;
+
+let srv, browser;
+before(async () => {
+  assert.ok(existsSync(join(SITE, 'index.html')), 'run npm run build first');
+  srv = await serve(roots);
+  browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+});
+after(async () => { await browser?.close(); srv?.close(); });
+
+const FANYI = () => srv.url + '/fanyi-73/';
+const HANYU_URL = () => srv.url + '/hanyu-studio/';
+
+async function open(ctx, url) {
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(url);
+  await page.waitForSelector('#view');
+  return { page, errors };
+}
+async function signUp(page, name, pw) {
+  if (!(await page.$('#auPw2'))) await page.click('[data-a="auth-up"]');
+  await page.fill('#auName', name); await page.fill('#auPw', pw); await page.fill('#auPw2', pw);
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+}
+async function signIn(page, name, pw) {
+  await page.fill('#auName', name); await page.fill('#auPw', pw);
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+}
+function backupFile(deckName) {
+  const dir = mkdtempSync(join(tmpdir(), 'fy-'));
+  const f = join(dir, 'backup.json');
+  writeFileSync(f, JSON.stringify({ app: 'hanyu-studio', data: { v: 2, t: 1, decks: { dtest: { name: deckName, added: 1, cards: [['你好', 'nǐ hǎo', 'hello', '', '', '', 'Test', 'dtest-0'], ['翻译', 'fānyì', 'to translate', '', '', '', 'Test', 'dtest-1']] } }, sent: {}, boxes: { 'dtest-0': 3 }, best: {}, nav: {} } }));
+  return f;
+}
+async function restore(page, file) {
+  await page.click('#tab-save');
+  await page.setInputFiles('#restoreIn', file);
+  await page.waitForFunction(() => Object.keys(S.decks).length > 0);
+  await page.evaluate(() => flush());
+}
+async function snapshotHanyu(page) {
+  return page.evaluate(async () => {
+    const ls = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('hanyu')) ls[k] = localStorage.getItem(k); }
+    const names = (await indexedDB.databases()).map(d => d.name);
+    let idb = null;
+    if (names.includes('hanyu-studio')) {
+      idb = await new Promise(res => { const r = indexedDB.open('hanyu-studio'); r.onsuccess = () => {
+        const db = r.result, out = {}, t = db.transaction('kv'), s = t.objectStore('kv'), c = s.openCursor();
+        c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = JSON.stringify(cur.value); cur.continue(); } else { db.close(); res(out); } };
+      }; });
+    }
+    return { ls, idb, names };
+  });
+}
+
+for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, height: 800 } }], ['Android Chrome (Pixel 7)', devices['Pixel 7']]]) {
+  test(`copied features work on ${label}`, async () => {
+    const ctx = await browser.newContext(opts);
+    const { page, errors } = await open(ctx, FANYI());
+    assert.equal(await page.title(), 'Fānyì 73');
+    await signUp(page, 'Tester', 'pass1234');
+    assert.match(await page.textContent('header h1'), /Fānyì 73/);
+    // Cards: flip and rate
+    await page.click('#tab-cards');
+    await page.click('[data-a="flip"]');
+    await page.click('[data-a="good"]');
+    // Every tab opens
+    for (const t of ['prac', 'lib', 'save', 'acct', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); }
+    // Restore a Hànyǔ-format backup, then download a backup that Hànyǔ 73 can read
+    await restore(page, backupFile('Backup deck'));
+    assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-a="export"]')]);
+    assert.equal(dl.suggestedFilename(), 'fanyi-73-backup.json');
+    const saved = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+    assert.equal(saved.app, 'hanyu-studio');
+    assert.equal(saved.data.v, 2);
+    // Data survives a reload, under Fānyì's own storage names only
+    await page.reload();
+    await page.waitForFunction(() => typeof ready !== 'undefined' && ready); // same tab keeps the session
+    assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));
+    const keys = await page.evaluate(async () => ({ ls: Object.keys(localStorage), dbs: (await indexedDB.databases()).map(d => d.name) }));
+    assert.ok(keys.ls.every(k => !k.startsWith('hanyu')), 'no hanyu-* localStorage keys: ' + keys.ls);
+    assert.deepEqual(keys.dbs, ['fanyi-73']);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('offline worker uses its own cache names and leaves other caches alone', async () => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(FANYI());
+  await page.evaluate(async () => { await caches.open('hanyu-other'); await caches.open('fanyi-app-old'); });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(async () => (await caches.keys()).some(k => k.startsWith('fanyi-app-') && k !== 'fanyi-app-old'));
+  // A new worker removes only its own older app caches
+  const names = await page.evaluate(() => caches.keys());
+  assert.ok(names.includes('hanyu-other'), 'other app caches kept: ' + names);
+  assert.ok(names.every(k => k === 'hanyu-other' || k.startsWith('fanyi-app-')), names.join());
+  // Works offline after the first visit
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('#auName');
+  await ctx.close();
+});
+
+test('copying from Hànyǔ 73 does not create its database when it has none', async () => {
+  const ctx = await browser.newContext();
+  const { page } = await open(ctx, FANYI());
+  await page.evaluate(() => localStorage.setItem('hanyu-users', JSON.stringify([{ id: 'u1', name: 'Ghost', salt: 'AAAAAAAAAAAAAAAAAAAAAA==', hash: 'x' }])));
+  await page.reload(); await page.waitForSelector('[data-a="hanyu-import"]');
+  await page.click('[data-a="hanyu-import"]');
+  await page.waitForSelector('[role=status]');
+  const dbs = await page.evaluate(async () => (await indexedDB.databases()).map(d => d.name));
+  assert.ok(!dbs.includes('hanyu-studio'), dbs.join());
+  await ctx.close();
+});
+
+test('Hànyǔ 73 and Fānyì 73 side by side: copy accounts, Hànyǔ 73 unchanged', { skip: !HANYU && 'set HANYU_SITE to a built Hànyǔ 73 site' }, async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  // 1. Use Hànyǔ 73 as today: an account with its own deck and progress
+  const h = await open(ctx, HANYU_URL());
+  await signUp(h.page, 'Asha', 'pass1234');
+  await restore(h.page, backupFile('Asha deck'));
+  await h.page.click('#tab-cards'); await h.page.click('[data-a="flip"]'); await h.page.click('[data-a="good"]');
+  await h.page.evaluate(() => flush());
+  await h.page.close(); // Hànyǔ 73 saves once more as it closes
+  // 2. Open Fānyì 73 on the same address and copy the account over
+  const f = await open(ctx, FANYI());
+  const before = await snapshotHanyu(f.page);
+  assert.ok(before.idb && Object.keys(before.idb).length);
+  await f.page.waitForSelector('[data-a="hanyu-import"]');
+  assert.match(await f.page.textContent('#view'), /Asha/);
+  await f.page.click('[data-a="hanyu-import"]');
+  await f.page.waitForFunction(() => /Copied 1 account/.test(document.body.textContent));
+  await signIn(f.page, 'Asha', 'pass1234');
+  const fy = await f.page.evaluate(() => ({ decks: Object.values(S.decks).map(d => d.name), boxes: S.boxes }));
+  assert.ok(fy.decks.includes('Asha deck'));
+  assert.equal(fy.boxes['dtest-0'], 3);
+  // 3. Change things in Fānyì 73: Hànyǔ 73's data must not move
+  await restore(f.page, backupFile('Fanyi only deck'));
+  await f.page.click('#tab-cards'); await f.page.click('[data-a="flip"]'); await f.page.click('[data-a="good"]');
+  await f.page.evaluate(() => flush());
+  const afterSnap = await snapshotHanyu(f.page);
+  assert.deepEqual(afterSnap.ls, before.ls);
+  assert.deepEqual(afterSnap.idb, before.idb);
+  // The import offer goes away once copied
+  await f.page.evaluate(() => logout());
+  assert.equal(await f.page.$('[data-a="hanyu-import"]'), null);
+  await f.page.close();
+  // 4. Hànyǔ 73 still opens with its own data, without Fānyì's deck
+  const h2 = await open(ctx, HANYU_URL());
+  await signIn(h2.page, 'Asha', 'pass1234');
+  const hy = await h2.page.evaluate(() => Object.values(S.decks).map(d => d.name));
+  assert.deepEqual(hy, ['Asha deck']);
+  assert.deepEqual(h2.errors, []);
+  await ctx.close();
+});
