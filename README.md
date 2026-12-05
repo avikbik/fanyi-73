@@ -1,4 +1,30 @@
-# Hànyǔ 73
+# Fānyì 73
+
+Fānyì 73 is a new app built from [Hànyǔ 73](https://github.com/avikbik/hanyu-studio). It will add a continuous, offline Chinese⇄English voice interpreter. It keeps all of Hànyǔ 73's flashcards, practice and decks. Hànyǔ 73 itself is never changed by this project.
+
+Status: phase 0 (a renamed copy with its own storage, tests and a "Copy from Hànyǔ 73" option). The development plan is shared in the project thread.
+
+## Living next to Hànyǔ 73
+
+Both apps are served from `avikbik.github.io`, so they share one browser storage area. Fānyì 73 keeps its data apart:
+
+- Its storage names begin with `fanyi-`: the browser database `fanyi-73` and localStorage keys `fanyi-*`. Hànyǔ 73 uses `hanyu-studio` and `hanyu-*`.
+- Its offline worker uses caches named `fanyi-app-…` and only ever deletes its own old ones.
+- On the sign-in page, **Copy from Hànyǔ 73** copies accounts (same names and passwords), decks and progress from Hànyǔ 73 on the same device. It only reads Hànyǔ 73's data and never writes to it.
+- Backups keep the Hànyǔ 73 format, so a backup from either app restores in the other.
+
+## Tests
+
+```bash
+npm ci && npm run build
+HANYU_SITE=/path/to/hanyu-studio/_site npm test   # HANYU_SITE is optional; it enables the side-by-side test
+```
+
+The tests run in Chromium at desktop size and as an Android phone. GitHub Actions runs them on every pull request (`.github/workflows/test.yml`).
+
+---
+
+The notes below come from Hànyǔ 73 and still apply.
 
 Chinese flashcards, pronunciation practice and your own vocabulary decks. It installs to your home screen and works offline.
 
@@ -32,4 +58,4 @@ The site is written to `_site/`.
 `app/index.html` is the single source for both versions of Hànyǔ 73:
 
 - **Hosted app** (GitHub Pages): `npm run build` writes `_site/`; the workflow publishes it on every push to `main`.
-- **Claude artifact** ([CH 73 Easy Chinese](https://claude.ai/artifact/HKP4r4MGoBfMDYYkUzVKFX)): `npm run artifact` writes `dist/artifact.html`, the same page without the hosted-app setup, so Claude features come from the artifact itself. Publish that file to the artifact after a change.
+- **Claude artifact**: `npm run artifact` still builds `dist/artifact.html`, but Fānyì 73 has no artifact of its own yet. Never publish it to Hànyǔ 73's artifact.

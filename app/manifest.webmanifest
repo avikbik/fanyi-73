@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Hànyǔ 73",
-  "short_name": "Hànyǔ 73",
-  "description": "Chinese flashcards, pronunciation practice and your own decks, offline.",
+  "name": "Fānyì 73",
+  "short_name": "Fānyì 73",
+  "description": "Offline Chinese–English interpreter, flashcards and your own decks.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f3f6fb",
-  "theme_color": "#1d3f9e",
+  "theme_color": "#16876f",
   "icons": [
     {
       "src": "icons/icon-192.png",
