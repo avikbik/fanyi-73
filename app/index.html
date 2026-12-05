@@ -108,6 +108,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 .tok.sel{outline:2px solid var(--blue)}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--mute);margin:8px 0 0}
 .legend span{padding:1px 8px;border-radius:6px;color:var(--ink)}
+.llines{margin-top:8px}.lline{padding:8px 0;border-top:1px solid var(--line)}.lline .hz{font-size:1.15rem}.lout{font-weight:600;margin-top:2px}.lpart{min-height:1.4em;color:var(--mute,#888);margin:6px 0 0;font-size:1.15rem}
 .vtest{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0 0;max-height:320px;overflow:auto}
 .defs{margin:6px 0 0;padding-left:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}.defs li{margin:3px 0}
 </style>
@@ -931,7 +932,54 @@ function voiceHTML(){
   ${ok?'':'<p class="sub" style="margin:8px 0 0">Download all packs first.</p>'}
   ${VP.mic?`<p class="mid hz" id="vpHeard" style="font-size:1.3rem;margin:10px 0 0">${esc(VP.mic.text||'Listening… say something in Chinese or English.')}</p>`:''}
   ${VP.log.length?`<pre class="vtest" id="vpLog">${esc(VP.log.join('\n'))}</pre>`:''}</div>`;
+  if(ok)h+=liveHTML();
   return h;
+}
+// Live interpreter (phase 4): continuous listening, each sentence translated when you pause.
+let LIV={on:false,busy:false,mode:'auto',status:'',partial:'',lines:[],err:''},IP=null;
+const LMODES=[['auto','Auto'],['zh-en','中文 → EN'],['en-zh','EN → 中文']];
+function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
+function liveHTML(){
+  return`<div class="panel" id="livePanel"><h2>Try the live interpreter</h2><p class="sub">Speak in Chinese or English. Your words appear as you speak; when you pause, the sentence is translated. Everything stays on this phone and works with no internet.</p>
+  <div class="row left" style="margin-top:0" role="group" aria-label="Direction">${LMODES.map(([k,t])=>`<button class="btn${LIV.mode===k?' primary':''}" data-a="live-mode" data-m="${k}" aria-pressed="${LIV.mode===k}">${t}</button>`).join('')}</div>
+  <div class="row left"><button class="btn primary" data-a="live-go"${LIV.busy?' disabled':''}>${LIV.on?'Stop':LIV.busy?'Loading…':'Start listening'}</button>${LIV.lines.length?'<button class="btn" data-a="live-copy">Copy</button><button class="btn" data-a="live-clear">Clear</button>':''}</div>
+  <p class="sub" id="livStatus" role="status" style="margin:8px 0 0">${esc(LIV.err||LIV.status)}</p>
+  <div class="llines" id="livLines">${LIV.lines.map(liveLine).join('')}</div>
+  <p class="hz lpart" id="livPart">${esc(LIV.partial)}</p>
+  <div class="row left"><input type="text" id="livType" enterkeyhint="go" placeholder="Or type a sentence to translate" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-a="live-type">Translate</button></div></div>`;
+}
+function liveEvent(ev){
+  if(ev.type==='status'){LIV.status=ev.text;const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
+  else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
+  else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
+  else if(ev.type==='line'){
+    if(!LIV.lines.includes(ev.line))LIV.lines.push(ev.line);
+    const box=$('livLines');if(!box)return;
+    const old=$('ll'+ev.line.n),div=document.createElement('div');div.innerHTML=liveLine(ev.line);
+    if(old)old.replaceWith(div.firstChild);else box.appendChild(div.firstChild);
+    box.lastChild&&box.lastChild.scrollIntoView({block:'nearest'});
+  }
+}
+async function liveSetup(){
+  if(!IP){await loadScript(['voice/pipeline.js']);IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent})}
+  return IP;
+}
+async function liveGo(){
+  if(LIV.busy)return;
+  if(LIV.on){LIV.busy=true;render();try{await IP.stop()}catch(e){}LIV.on=false;LIV.busy=false;render();return}
+  LIV.busy=true;LIV.err='';render();
+  try{const ip=await liveSetup();ip.setMode(LIV.mode);await ip.start();LIV.on=true}
+  catch(e){LIV.err=e&&e.name==='NotAllowedError'?'Allow the microphone to use the interpreter.':(e&&e.message||'The interpreter couldn’t start.')}
+  LIV.busy=false;render();
+}
+async function liveType(){
+  const i=$('livType'),t=i&&i.value.trim();if(!t)return;i.value='';
+  try{const ip=await liveSetup();ip.setMode(LIV.mode);ip.heard(t)}catch(e){LIV.err=e&&e.message||String(e);render()}
+}
+function liveCopy(){
+  const done=LIV.lines.filter(l=>l.state==='done'),avg=done.length?done.reduce((a,l)=>a+l.ms,0)/done.length/1000:0;
+  const txt=LIV.lines.map(l=>`${l.src}\n→ ${l.out||'(not translated)'}${l.state==='done'?`  [${l.dir}, ${(l.ms/1000).toFixed(1)} s${l.waited>300?`, waited ${(l.waited/1000).toFixed(1)} s`:''}]`:''}`).join('\n\n')+(done.length?`\n\nAverage translation time: ${avg.toFixed(1)} s (${done.length} sentences)`:'');
+  try{navigator.clipboard.writeText(txt)}catch(e){}flash('Copied. Paste it into a message.');
 }
 let ASRW=null,MTW=null;
 function worker(kind){
@@ -967,10 +1015,10 @@ async function voiceMic(){
     await ask1(a,{type:'init'},'ready');
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
     const ctx=new AudioContext({sampleRate:16000}),src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1);
-    const mic={text:'',lines:[],t0:performance.now(),stop(){node.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close();a.removeEventListener('message',on);a.postMessage({type:'flush'});vlog('Voice test: '+(mic.lines.join(' / ')||'(nothing recognised)'))}};
+    const mic={text:'',lines:[],t0:performance.now(),stop(){node.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close();a.removeEventListener('message',on);ask1(a,{type:'flush'},'flushed').then(d=>{if(d.text.trim())mic.lines.push(d.text)},()=>{}).then(()=>vlog('Voice test: '+(mic.lines.join(' / ')||'(nothing recognised)')))}};
     const on=e=>{const d=e.data;if(d.type==='partial'){mic.text=mic.lines.concat(d.text).join(' ');const h=$('vpHeard');if(h)h.textContent=mic.text}else if(d.type==='final'){mic.lines.push(d.text)}};
     a.addEventListener('message',on);
-    node.onaudioprocess=e=>{a.postMessage({type:'audio',samples:new Float32Array(e.inputBuffer.getChannelData(0))})};
+    node.onaudioprocess=e=>{a.postMessage({type:'audio',rate:ctx.sampleRate,samples:new Float32Array(e.inputBuffer.getChannelData(0))})};
     src.connect(node);node.connect(ctx.destination);
     VP.mic=mic;render();
   }catch(e){flash(e&&e.name==='NotAllowedError'?'Allow the microphone to test with your voice.':'The voice test couldn’t start: '+(e&&e.message||e))}
@@ -1335,6 +1383,11 @@ view.addEventListener('click',e=>{
   if(a==='vp-stop'){VP.ctl&&VP.ctl.abort();return}
   if(a==='vp-test'){voiceTest();return}
   if(a==='vp-mic'){voiceMic();return}
+  if(a==='live-go'){liveGo();return}
+  if(a==='live-mode'){LIV.mode=b.dataset.m;if(IP)IP.setMode(LIV.mode);render();return}
+  if(a==='live-type'){liveType();return}
+  if(a==='live-copy'){liveCopy();return}
+  if(a==='live-clear'){LIV.lines=[];if(IP)IP.lines=[];render();return}
   if(a==='vp-copy'){try{navigator.clipboard.writeText(VP.log.join('\n'))}catch(e){}flash('Test results copied. Paste them into a message.');return}
   if(a==='flip'){flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
@@ -1381,6 +1434,7 @@ view.addEventListener('click',e=>{
   else if(a==='ai-remove')aiRemove();
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='livType'){e.preventDefault();liveType();return}
   const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
   const t=S.ui.tab;
   if(t==='cards'){

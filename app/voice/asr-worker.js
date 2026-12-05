@@ -1,6 +1,7 @@
 /* Offline speech recognition worker for Fānyì 73 (sherpa-onnx streaming Zipformer, Chinese + English).
-   Messages in:  {type:'init'} · {type:'audio', samples:Float32Array (16 kHz)} · {type:'flush'} · {type:'test', url}
-   Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text} · {type:'test', ...} · {type:'error', message} */
+   Messages in:  {type:'init'} · {type:'audio', samples:Float32Array, rate?} · {type:'flush'} · {type:'test', url}
+   Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text} (a pause ended the sentence)
+                 · {type:'flushed', text} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message} */
 'use strict';
 // The Emscripten glue was built for Node and asks for its "path" module; this is a small browser version of it.
 const pathShim = (() => {
@@ -36,7 +37,7 @@ async function init() {
     modelConfig: { transducer: { encoder: '/asr/' + FILES[0], decoder: '/asr/' + FILES[1], joiner: '/asr/' + FILES[2] },
       tokens: '/asr/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0, modelType: 'zipformer' },
     decodingMethod: 'greedy_search', enableEndpoint: 1,
-    rule1MinTrailingSilence: 2.0, rule2MinTrailingSilence: 0.8, rule3MinUtteranceLength: 20 });
+    rule1MinTrailingSilence: 2.0, rule2MinTrailingSilence: 0.8, rule3MinUtteranceLength: 15 });
   stream = rec.createStream();
   return performance.now() - t0;
 }
@@ -65,8 +66,13 @@ onmessage = async (e) => {
   const m = e.data;
   try {
     if (m.type === 'init') postMessage({ type: 'ready', ms: await init() });
-    else if (m.type === 'audio') { stream.acceptWaveform(16000, m.samples); pump(); }
-    else if (m.type === 'flush') { stream.acceptWaveform(16000, new Float32Array(16000)); pump(); const t = rec.getResult(stream).text; if (t.trim()) postMessage({ type: 'final', text: t }); rec.reset(stream); last = ''; }
+    else if (m.type === 'audio') { stream.acceptWaveform(m.rate || 16000, m.samples); pump(); }
+    else if (m.type === 'flush') {
+      // Half a second of silence lets the recogniser finish the last word, without ending it as a pause would.
+      stream.acceptWaveform(16000, new Float32Array(8000)); while (rec.isReady(stream)) rec.decode(stream);
+      const text = rec.getResult(stream).text; rec.reset(stream); last = '';
+      postMessage({ type: 'flushed', text });
+    }
     else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url)) });
   } catch (err) { postMessage({ type: 'error', message: String(err && err.message || err) }); }
 };
