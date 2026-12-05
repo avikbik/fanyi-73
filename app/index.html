@@ -960,9 +960,10 @@ function liveEvent(ev){
     box.lastChild&&box.lastChild.scrollIntoView({block:'nearest'});
   }
 }
-async function liveSetup(){
-  if(!IP){await loadScript(['voice/pipeline.js']);IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent})}
-  return IP;
+let IPP=null;
+function liveSetup(){
+  // One interpreter only, even if two taps arrive while it is still loading.
+  return IPP||(IPP=loadScript(['voice/pipeline.js']).then(()=>IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent})).catch(e=>{IPP=null;throw e}));
 }
 async function liveGo(){
   if(LIV.busy)return;
