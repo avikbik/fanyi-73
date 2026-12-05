@@ -128,8 +128,10 @@
   /** Word for a dictionary lookup: the characters only, with pattern dots and brackets removed. */
   const lookupWord = h => [...String(h || '')].filter(ch => HAN.test(ch)).join('');
   // On Android an intent link names the Pleco app directly, so Chrome can open it without asking which app to use.
+  // launchFlags 0x10000000 (FLAG_ACTIVITY_NEW_TASK) opens Pleco as its own full app, not as a single-word screen on top
+  // of Fānyì 73, so other words can be searched there too.
   const plecoURL = (h, android) => android
-    ? 'intent://x-callback-url/s?q=' + encodeURIComponent(lookupWord(h)) + '#Intent;scheme=plecoapi;package=com.pleco.chinesesystem;end'
+    ? 'intent://x-callback-url/s?q=' + encodeURIComponent(lookupWord(h)) + '#Intent;scheme=plecoapi;package=com.pleco.chinesesystem;launchFlags=0x10000000;end'
     : 'plecoapi://x-callback-url/s?q=' + encodeURIComponent(lookupWord(h));
 
   // src lets the downloadable offline copy of the app carry this helper inside its one file.
