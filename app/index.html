@@ -108,6 +108,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 .tok.sel{outline:2px solid var(--blue)}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--mute);margin:8px 0 0}
 .legend span{padding:1px 8px;border-radius:6px;color:var(--ink)}
+.vtest{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0 0;max-height:320px;overflow:auto}
 .defs{margin:6px 0 0;padding-left:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}.defs li{margin:3px 0}
 </style>
 <main>
@@ -889,6 +890,91 @@ function anaAdd(list){
   ANA.msg=n?`Added ${n} word${n===1?'':'s'} to ${d.name}.`:`Already in ${d.name}.`;
   runAna(true);
 }
+/* ---------- voice packs and device test ---------- */
+let VP={ready:false,list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
+const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
+async function voiceInit(){
+  if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
+  try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
+  catch(e){VP.err='The voice pack manager couldn’t load. Connect to the internet once and reopen the app.'}
+  VP.loading=false;if(S.ui.tab==='lib')render();
+}
+async function voiceRefresh(){VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();if(S.ui.tab==='lib')render()}
+async function voiceGet(ids){
+  if(VP.busy)return;VP.err='';VP.ctl=new AbortController();
+  try{
+    for(const id of ids){
+      const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?p.bytes:0;render();
+      let t=0;await VoicePacks.download(id,(d,tot)=>{VP.done=d;VP.total=tot;const now=Date.now();if(now-t>300){t=now;const m=$('vpMeter');if(m)m.style.width=Math.round(100*d/tot)+'%';const l=$('vpLabel');if(l)l.textContent=`Downloading: ${mb(d)} of ${mb(tot)}`}},VP.ctl.signal);
+      await voiceRefresh();
+    }
+  }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. Packs already finished are kept.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
+  VP.busy=null;VP.ctl=null;await voiceRefresh();
+}
+async function voiceDel(id){await VoicePacks.remove(id);await voiceRefresh()}
+function voiceHTML(){
+  if(!PWA)return'';
+  if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
+  const all=VP.list.reduce((a,p)=>a+p.bytes,0),left=VP.list.filter(p=>!p.current),need=left.reduce((a,p)=>a+p.bytes,0);
+  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter needs these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition and translation work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
+  for(const p of VP.list){
+    const busy=VP.busy===p.id;
+    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
+    if(busy)h+=`<div class="meter"><div id="vpMeter" style="width:${VP.total?Math.round(100*VP.done/VP.total):0}%"></div></div><p class="dmeta" id="vpLabel" role="status" style="margin:4px 0 0">Downloading: ${mb(VP.done)} of ${mb(VP.total)}</p>`;
+    h+=`<div class="dbtns">${busy?'<button class="btn" data-a="vp-stop">Stop</button>':p.current?'':`<button class="btn" data-a="vp-get" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>${p.installed?'Update':'Download'}</button>`}${p.installed&&!busy?`<button class="btn" data-a="vp-del" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;
+  }
+  if(left.length&&!VP.busy)h+=`<div class="row left"><button class="btn primary" data-a="vp-all">Download all (${mb(need)})</button></div>`;
+  if(VP.err)h+=`<p class="err" role="alert">${esc(VP.err)}</p>`;
+  const ok=VP.list.length&&!left.length;
+  h+=`</div><div class="panel"><h2>Test on this device</h2><p class="sub">Measures how fast offline speech recognition and translation run on this phone, with no internet. Send me the results so the interpreter can be tuned for it.</p>
+  <div class="row left" style="margin-top:0"><button class="btn primary" data-a="vp-test"${ok&&!VP.testing?'':' disabled'}>${VP.testing?'Testing…':'Run the speed test'}</button><button class="btn" data-a="vp-mic"${ok&&!VP.testing?'':' disabled'}>${VP.mic?'Stop listening':'Test with my voice'}</button>${VP.log.length?'<button class="btn" data-a="vp-copy">Copy results</button>':''}</div>
+  ${ok?'':'<p class="sub" style="margin:8px 0 0">Download all packs first.</p>'}
+  ${VP.mic?`<p class="mid hz" id="vpHeard" style="font-size:1.3rem;margin:10px 0 0">${esc(VP.mic.text||'Listening… say something in Chinese or English.')}</p>`:''}
+  ${VP.log.length?`<pre class="vtest" id="vpLog">${esc(VP.log.join('\n'))}</pre>`:''}</div>`;
+  return h;
+}
+let ASRW=null,MTW=null;
+function worker(kind){
+  if(kind==='asr')return ASRW||(ASRW=new Worker('voice/asr-worker.js'));
+  return MTW||(MTW=new Worker('voice/mt-worker.mjs',{type:'module'}));
+}
+function ask1(w,msg,want){return new Promise((res,rej)=>{const h=e=>{const d=e.data;if(d.type==='error'&&(!msg.id||d.id===msg.id)){w.removeEventListener('message',h);rej(new Error(d.message))}else if(d.type===want&&(!msg.id||d.id===msg.id)){w.removeEventListener('message',h);res(d)}};w.addEventListener('message',h);w.postMessage(msg)})}
+function vlog(t){VP.log.push(t);const e=$('vpLog');if(e){e.textContent=VP.log.join('\n');e.scrollTop=e.scrollHeight}else render()}
+async function voiceTest(){
+  if(VP.testing)return;VP.testing=true;VP.log=[];render();
+  const n=navigator,ms=x=>Math.round(x)+' ms';
+  vlog(`Fānyì 73 device test, ${new Date().toISOString()}\n${n.userAgent}\nCPU threads: ${n.hardwareConcurrency||'?'}, memory: ${n.deviceMemory?n.deviceMemory+' GB':'?'}, online: ${n.onLine}`);
+  try{
+    const a=worker('asr');
+    vlog('Speech: starting…');const r1=await ask1(a,{type:'init'},'ready');vlog(`Speech: ready in ${ms(r1.ms)}`);
+    const t=await ask1(a,{type:'test',url:new URL('voice/test-zh-en.wav',location.href).href},'test');
+    vlog(`Speech: ${t.seconds.toFixed(1)} s of audio recognised in ${ms(t.ms)} (${(t.seconds*1000/t.ms).toFixed(1)}× faster than real time)\n  heard: ${t.text}`);
+    const m=worker('mt');
+    for(const [dir,text] of [['zh-en','我想学习国际关系，因为这对我的工作很重要。'],['en-zh','I would like to study international relations because it is important for my work.']]){
+      vlog(`Translation ${dir}: starting…`);const r=await ask1(m,{type:'init',dir},'ready');vlog(`Translation ${dir}: ready in ${ms(r.ms)}`);
+      for(let i=0;i<2;i++){const x=await ask1(m,{type:'translate',id:dir+i,dir,text},'result');vlog(`Translation ${dir} run ${i+1}: ${ms(x.ms)}\n  ${text}\n  → ${x.text}`)}
+    }
+    const st=await VoicePacks.storage();if(st)vlog(`Storage used: ${mb(st.used)}`);
+    if(performance.memory)vlog(`Page memory: ${mb(performance.memory.usedJSHeapSize)}`);
+    vlog('Done.');
+  }catch(e){vlog('Failed: '+(e&&e.message||e))}
+  VP.testing=false;render();
+}
+async function voiceMic(){
+  if(VP.mic){const m=VP.mic;VP.mic=null;m.stop();render();return}
+  const a=worker('asr');
+  try{
+    await ask1(a,{type:'init'},'ready');
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+    const ctx=new AudioContext({sampleRate:16000}),src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1);
+    const mic={text:'',lines:[],t0:performance.now(),stop(){node.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close();a.removeEventListener('message',on);a.postMessage({type:'flush'});vlog('Voice test: '+(mic.lines.join(' / ')||'(nothing recognised)'))}};
+    const on=e=>{const d=e.data;if(d.type==='partial'){mic.text=mic.lines.concat(d.text).join(' ');const h=$('vpHeard');if(h)h.textContent=mic.text}else if(d.type==='final'){mic.lines.push(d.text)}};
+    a.addEventListener('message',on);
+    node.onaudioprocess=e=>{a.postMessage({type:'audio',samples:new Float32Array(e.inputBuffer.getChannelData(0))})};
+    src.connect(node);node.connect(ctx.destination);
+    VP.mic=mic;render();
+  }catch(e){flash(e&&e.name==='NotAllowedError'?'Allow the microphone to test with your voice.':'The voice test couldn’t start: '+(e&&e.message||e))}
+}
 function anaView(){
   let h=`<div class="panel"><h2>Analyse Chinese text</h2><p class="sub">Paste or type Chinese. Each word gets its pinyin and is coloured by what you know from your decks.</p>
   <textarea id="anaText" class="anabox" lang="zh-CN" placeholder="例如：我想学习国际关系。">${esc(ANA.text)}</textarea>
@@ -1127,7 +1213,7 @@ function libView(){
     ${LIB.file?`<div class="row left"><button class="btn primary" data-a="import"${(SAMPLE&&!/\.(txt|csv|tsv)$/i.test(LIB.file.name)?can:true)?'':' disabled'}>${SAMPLE&&!/\.(txt|csv|tsv)$/i.test(LIB.file.name)?'Find words with Claude':'Read words from file'}</button></div>`:''}`;
   }
   if(LIB.err)h+=`<p class="err" role="alert">${esc(LIB.err)}</p>`;
-  h+=`</div>`+aiPanel()+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device. <b>Pleco file</b> downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.</p>${LIB.pmsg?`<p class="sub" role="status">${esc(LIB.pmsg)}</p>`:''}`;
+  h+=`</div>`+aiPanel()+voiceHTML()+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device. <b>Pleco file</b> downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.</p>${LIB.pmsg?`<p class="sub" role="status">${esc(LIB.pmsg)}</p>`:''}`;
   for(const id of Object.keys(ds)){
     const d=ds[id],have=d.cards.filter(sentOf).length,miss=d.cards.length-have,g=LIB.gen&&LIB.gen.deckId===id?LIB.gen:null;
     h+=`<div class="drow"><div class="dname">${esc(d.name)}</div><div class="dmeta">${d.cards.length} cards, ${have} with example sentences</div>`;
@@ -1243,6 +1329,13 @@ view.addEventListener('click',e=>{
   if(a==='ana-add'){anaAdd([ANA.sel]);return}
   if(a==='ana-addall'){anaAdd(ANA.res.tokens.map((t,i)=>t.han&&t.status==='new'?i:-1).filter(i=>i>=0));return}
   if(a==='ana-dict'){loadDict(true);return}
+  if(a==='vp-get'){voiceGet([b.dataset.p]);return}
+  if(a==='vp-all'){voiceGet(VP.list.filter(p=>!p.current).map(p=>p.id));return}
+  if(a==='vp-del'){voiceDel(b.dataset.p);return}
+  if(a==='vp-stop'){VP.ctl&&VP.ctl.abort();return}
+  if(a==='vp-test'){voiceTest();return}
+  if(a==='vp-mic'){voiceMic();return}
+  if(a==='vp-copy'){try{navigator.clipboard.writeText(VP.log.join('\n'))}catch(e){}flash('Test results copied. Paste them into a message.');return}
   if(a==='flip'){flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}

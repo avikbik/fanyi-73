@@ -99,7 +99,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));
     const keys = await page.evaluate(async () => ({ ls: Object.keys(localStorage), dbs: (await indexedDB.databases()).map(d => d.name) }));
     assert.ok(keys.ls.every(k => !k.startsWith('hanyu')), 'no hanyu-* localStorage keys: ' + keys.ls);
-    assert.deepEqual(keys.dbs, ['fanyi-73']);
+    assert.ok(keys.dbs.length > 0 && keys.dbs.every(n => n.startsWith('fanyi-73')), 'only fanyi-73* databases: ' + keys.dbs);
     assert.deepEqual(errors, []);
     await ctx.close();
   });

@@ -56,12 +56,5 @@ for p in cfg['packs']:
                               'source': p.get('hf') or p['archive'], 'revision': p['revision'],
                               'bytes': sum(x['bytes'] for x in files), 'files': files})
 shutil.rmtree(tmp)
-# A listing of every ONNX variant on Hugging Face, with sizes, to help choose smaller files later.
-listing = {}
-for p in cfg['packs']:
-    if 'hf' in p:
-        tree = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{p['hf']}/tree/main/onnx"))
-        listing[p['hf']] = sorted([(t['path'], t.get('size') or (t.get('lfs') or {}).get('size')) for t in tree if t['type'] == 'file'])
-json.dump(listing, open(os.path.join(OUT, 'hf-variants.json'), 'w'), indent=1)
 json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 print(json.dumps([(p['id'], p['bytes']) for p in manifest['packs']]))
