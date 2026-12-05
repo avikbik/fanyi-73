@@ -2,7 +2,7 @@
 
 Fānyì 73 is a new app built from [Hànyǔ 73](https://github.com/avikbik/hanyu-studio). It will add a continuous, offline Chinese⇄English voice interpreter. It keeps all of Hànyǔ 73's flashcards, practice and decks. Hànyǔ 73 itself is never changed by this project.
 
-Status: phase 1 (Pleco export, import and lookup), built on phase 0 (a renamed copy with its own storage, tests and a "Copy from Hànyǔ 73" option). The development plan is shared in the project thread.
+Status: phase 2 (Words: vocabulary analysis with pinyin), after phase 1 (Pleco export, import and lookup) and phase 0 (a renamed copy with its own storage, tests and a "Copy from Hànyǔ 73" option). The development plan is shared in the project thread.
 
 ## Living next to Hànyǔ 73
 
@@ -19,6 +19,13 @@ Both apps are served from `avikbik.github.io`, so they share one browser storage
 - **Import:** Library → Add words from a file accepts Pleco exports and word lists (.txt tab-separated, or .csv). They are read on the device, even offline.
 - **Look up:** the back of each card has a **Pleco** button. On Android it uses an intent link that names the Pleco app (`com.pleco.chinesesystem`), elsewhere `plecoapi://x-callback-url/s?q=…`.
 - The reader and writer live in `app/pleco.js` and are tested in `tests/pleco.test.mjs`.
+
+## Words (vocabulary analysis)
+
+The **Words** tab splits pasted or typed Chinese into words, shows pinyin over each one, and colours it **known** (box 3 or higher in your flashcards), **learning** (in one of your decks) or **new**. Tap a word for its meanings, to listen, to open it in Pleco, or to add it to a deck. **Add all new words** collects them in one deck.
+
+- Dictionary: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0), taken from the pinned `cedict-json` package. `npm run build` writes it to `dict/` as a 3.9 MB gzip file through `tools/build-dict.mjs`. The app downloads it the first time the tab opens and keeps it in its own browser database, so it works offline from then on.
+- Logic lives in `app/analyse.js` (longest-match word splitting, deck index, status) and is tested in `tests/analyse.test.mjs`.
 
 ## Tests
 
