@@ -1,0 +1,125 @@
+{
+  "packs": [
+    {
+      "id": "asr-zh-en",
+      "name": "Speech recognition (Chinese + English)",
+      "license": "Apache-2.0",
+      "credit": "k2-fsa sherpa-onnx streaming Zipformer, small bilingual zh-en (2023-02-16)",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2",
+      "revision": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2",
+      "bytes": 49752335,
+      "files": [
+        {
+          "name": "encoder-epoch-99-avg-1.int8.onnx",
+          "bytes": 42980793,
+          "sha256": "db6f51551762e40e549166fe041ea3e45464370b595e9ad23f06478ec3794fbb"
+        },
+        {
+          "name": "decoder-epoch-99-avg-1.int8.onnx",
+          "bytes": 3486740,
+          "sha256": "4b618d383af304cfae281dbf0a53e8bf442c2f0502256cd5694bd6567ebdd834"
+        },
+        {
+          "name": "joiner-epoch-99-avg-1.int8.onnx",
+          "bytes": 3228485,
+          "sha256": "bdda356d6f9b8c2d7cee9ee0e26075fa537490f7fd06520be408d287073667b9"
+        },
+        {
+          "name": "tokens.txt",
+          "bytes": 56317,
+          "sha256": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3"
+        }
+      ]
+    },
+    {
+      "id": "mt-zh-en",
+      "name": "Translation Chinese → English",
+      "license": "CC-BY-4.0",
+      "credit": "Helsinki-NLP OPUS-MT zh-en, ONNX by onnx-community",
+      "source": "onnx-community/opus-mt-zh-en",
+      "revision": "8e3032ebeebbacda779fe95efa64c03b962f83f3",
+      "bytes": 252549184,
+      "files": [
+        {
+          "name": "config.json",
+          "bytes": 1406,
+          "sha256": "dd198d147095f9be040811bbd780ab7c77ae191a5d50cde990a4ac198a76f69b"
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 288,
+          "sha256": "d6ba7815bb008754e5bcddb2d41d4c57e9fcd9742ac40ba1570cbf3f0414102d"
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 6381339,
+          "sha256": "b306d0301cf280bfd647d7067b5ade2a97b987e6d678df110703c002433643ff"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 849,
+          "sha256": "a8149732ed12666d6d6cdcbeb80fec4766a35f3f624165fe872b2e79be9f7891"
+        },
+        {
+          "name": "onnx/encoder_model_quantized.onnx",
+          "bytes": 52875078,
+          "sha256": "86b0dc5a1d5d8062583800654864aae1311fce2172bba80910d02020d3693577"
+        },
+        {
+          "name": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 193290224,
+          "sha256": "714881fafd326c8cb56bc6e3e542d1d106a5acf90e6abb71e20423ebf1b47875",
+          "parts": [
+            "onnx/decoder_model_merged_quantized.onnx.part0",
+            "onnx/decoder_model_merged_quantized.onnx.part1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mt-en-zh",
+      "name": "Translation English → Chinese",
+      "license": "CC-BY-4.0",
+      "credit": "Helsinki-NLP OPUS-MT en-zh, ONNX by onnx-community",
+      "source": "onnx-community/opus-mt-en-zh",
+      "revision": "4dc37afc6deb160f4c9048260d48019ee497658e",
+      "bytes": 252548911,
+      "files": [
+        {
+          "name": "config.json",
+          "bytes": 1520,
+          "sha256": "ed3129cecc03a7e8301def052c0f41a7ed709656dcfd68755b428ce4a0a60edc"
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 288,
+          "sha256": "9af519fb778df0d27579991a3cc759e9ce1dacbd635d9e26833b010ddf67bd11"
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 6380952,
+          "sha256": "d0c7da27056e8f42adce9e76d8e792e5daa64e15f5acd2e7aabf0121877dd4c1"
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 849,
+          "sha256": "73b9b41c98292e8d9e516ae8737dfd2e0377e67b3a2c0303e985e112ad61cd87"
+        },
+        {
+          "name": "onnx/encoder_model_quantized.onnx",
+          "bytes": 52875078,
+          "sha256": "cb02c542d2ab3010766031f3ce04e9041ffb6bd2df15caa7c41f3aead7cfe6dc"
+        },
+        {
+          "name": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 193290224,
+          "sha256": "c6fe901b5bae6235237f07ac0dfb421bf2a14aaaa02d4024bd1965be5b1d215e",
+          "parts": [
+            "onnx/decoder_model_merged_quantized.onnx.part0",
+            "onnx/decoder_model_merged_quantized.onnx.part1"
+          ]
+        }
+      ]
+    }
+  ]
+}

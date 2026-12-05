@@ -27,6 +27,27 @@ The **Words** tab splits pasted or typed Chinese into words, shows pinyin over e
 - Dictionary: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0), taken from the pinned `cedict-json` package. `npm run build` writes it to `dict/` as a 3.9 MB gzip file through `tools/build-dict.mjs`. The app downloads it the first time the tab opens and keeps it in its own browser database, so it works offline from then on.
 - Logic lives in `app/analyse.js` (longest-match word splitting, deck index, status) and is tested in `tests/analyse.test.mjs`.
 
+## Voice packs (offline speech and translation)
+
+In **Library → Voice packs** you download the files that let Fānyì 73 listen and translate with no internet.
+They are stored on the device (IndexedDB database `fanyi-73-models`), so Hànyǔ 73's updates can't remove them.
+Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 600 MB in all.
+
+| Pack | Size | What it is | Licence |
+| --- | --- | --- | --- |
+| Voice engine | 42 MB | sherpa-onnx and onnxruntime-web WebAssembly | Apache-2.0, MIT |
+| Speech recognition | 50 MB | sherpa-onnx streaming Zipformer, small bilingual zh-en | Apache-2.0 |
+| Translation Chinese → English | 252 MB | Helsinki-NLP OPUS-MT zh-en (ONNX, 8-bit) | CC-BY-4.0 |
+| Translation English → Chinese | 252 MB | Helsinki-NLP OPUS-MT en-zh (ONNX, 8-bit) | CC-BY-4.0 |
+
+The model files are copies kept in this repository under `app/models/`, served from GitHub Pages.
+`tools/models.json` lists them; the **Voice packs** workflow (`.github/workflows/models.yml`) runs
+`tools/fetch-models.py` to download them, split files over 95 MB into parts (GitHub's limit is 100 MB),
+and write `app/models/manifest.json`. `tools/build-voice.mjs` copies the engines from npm at build time.
+
+**Test on this device** runs a speed test (recognise a recorded Chinese/English clip, then translate a
+sentence both ways) and **Test with my voice** listens to the microphone. Both work in airplane mode.
+
 ## Tests
 
 ```bash

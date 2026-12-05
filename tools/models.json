@@ -1,0 +1,34 @@
+{
+  "note": "Voice and translation packs for Fānyì 73. The fetch-models workflow downloads these files into app/models/ and writes app/models/manifest.json with sizes and SHA-256 checksums. Edit this file to change a pack; the workflow runs when it changes.",
+  "packs": [
+    {
+      "id": "asr-zh-en",
+      "name": "Speech recognition (Chinese + English)",
+      "license": "Apache-2.0",
+      "credit": "k2-fsa sherpa-onnx streaming Zipformer, small bilingual zh-en (2023-02-16)",
+      "archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2",
+      "files": [
+        "encoder-epoch-99-avg-1.int8.onnx",
+        "decoder-epoch-99-avg-1.int8.onnx",
+        "joiner-epoch-99-avg-1.int8.onnx",
+        "tokens.txt"
+      ]
+    },
+    {
+      "id": "mt-zh-en",
+      "name": "Translation Chinese → English",
+      "license": "CC-BY-4.0",
+      "credit": "Helsinki-NLP OPUS-MT zh-en, ONNX by onnx-community",
+      "hf": "onnx-community/opus-mt-zh-en",
+      "files": ["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"]
+    },
+    {
+      "id": "mt-en-zh",
+      "name": "Translation English → Chinese",
+      "license": "CC-BY-4.0",
+      "credit": "Helsinki-NLP OPUS-MT en-zh, ONNX by onnx-community",
+      "hf": "onnx-community/opus-mt-en-zh",
+      "files": ["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"]
+    }
+  ]
+}
