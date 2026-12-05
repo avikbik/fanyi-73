@@ -53,7 +53,7 @@
    */
   class Interpreter {
     constructor({ asr, mt, mode = 'auto', on = () => {} }) {
-      Object.assign(this, { asr, mt, mode, on, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {} });
+      Object.assign(this, { asr, mt, mode, on, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
       this._msg = (e) => this._asrEvent(e.data);
     }
     async prepare(dirs) {
@@ -77,7 +77,7 @@
         line.waited = Date.now() - line.at;
         try {
           if (!this.ready[dir]) { await request(this.mt, { type: 'init', dir }, 'ready'); this.ready[dir] = true; }
-          const r = await request(this.mt, { type: 'translate', id: 'l' + line.n, dir, text: src }, 'result');
+          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n, dir, text: src }, 'result');
           Object.assign(line, { out: r.text, ms: r.ms, state: 'done' });
         } catch (e) { Object.assign(line, { out: '', state: 'failed', error: String(e && e.message || e) }); }
         this.on({ type: 'line', line });
