@@ -2,7 +2,7 @@
 
 Fānyì 73 is a new app built from [Hànyǔ 73](https://github.com/avikbik/hanyu-studio). It will add a continuous, offline Chinese⇄English voice interpreter. It keeps all of Hànyǔ 73's flashcards, practice and decks. Hànyǔ 73 itself is never changed by this project.
 
-Status: phase 0 (a renamed copy with its own storage, tests and a "Copy from Hànyǔ 73" option). The development plan is shared in the project thread.
+Status: phase 1 (Pleco export, import and lookup), built on phase 0 (a renamed copy with its own storage, tests and a "Copy from Hànyǔ 73" option). The development plan is shared in the project thread.
 
 ## Living next to Hànyǔ 73
 
@@ -12,6 +12,13 @@ Both apps are served from `avikbik.github.io`, so they share one browser storage
 - Its offline worker uses caches named `fanyi-app-…` and only ever deletes its own old ones.
 - On the sign-in page, **Copy from Hànyǔ 73** copies accounts (same names and passwords), decks and progress from Hànyǔ 73 on the same device. It only reads Hànyǔ 73's data and never writes to it.
 - Backups keep the Hànyǔ 73 format, so a backup from either app restores in the other.
+
+## Pleco
+
+- **Export:** Library → Your decks → **Pleco file** saves any deck (built-in or your own) as a Pleco import file: `hanzi<TAB>pinyin with tone numbers<TAB>meaning`, with `//Deck/Category` lines. In Pleco: Flashcards → Import Cards.
+- **Import:** Library → Add words from a file accepts Pleco exports and word lists (.txt tab-separated, or .csv). They are read on the device, even offline.
+- **Look up:** the back of each card has **Pleco** (opens `plecoapi://x-callback-url/s?q=…`) and **Dictionary** (The Fluency Formula's free online dictionary). Both copy the word to the clipboard first.
+- The reader and writer live in `app/pleco.js` and are tested in `tests/pleco.test.mjs`.
 
 ## Tests
 
