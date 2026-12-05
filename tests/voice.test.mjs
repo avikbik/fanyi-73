@@ -38,7 +38,9 @@ let srv, browser;
 before(async () => {
   assert.ok(existsSync(join(SITE, 'index.html')), 'run npm run build first');
   srv = await serve({ '/fanyi-73/': SITE });
-  browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  // The test clip plays as the microphone, so the live interpreter can be tested without a person speaking.
+  const args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + resolve('app/voice/test-zh-en.wav')];
+  browser = await chromium.launch({ args, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 });
 after(async () => { await browser?.close(); srv?.close(); });
 
@@ -77,6 +79,31 @@ test('download all packs, run the speed test, then run it again offline', { time
   log = await runTest();
   assert.match(log, /Done/, log);
   assert.match(log, /国际关系/, log);
+
+  // Packs are stored once: nothing under models/ is copied into the app's offline cache.
+  const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat());
+  assert.ok(cached.length > 5 && !cached.some(u => u.includes('/models/')), cached.filter(u => u.includes('/models/')).join(' '));
+
+  // Live interpreter, still offline: a typed sentence each way, then the test clip as the microphone.
+  await page.waitForSelector('[data-a="live-go"]');
+  await page.fill('#livType', '我想学习国际关系');
+  await page.click('[data-a="live-type"]');
+  await page.fill('#livType', 'Where is the train station?');
+  await page.press('#livType', 'Enter');
+  await page.waitForFunction(() => LIV.lines.length === 2 && LIV.lines.every(l => l.state === 'done'), null, { timeout: 120000 });
+  const typed = await page.evaluate(() => LIV.lines.map(l => [l.dir, l.out]));
+  assert.equal(typed[0][0], 'zh-en'); assert.match(typed[0][1], /international relations/i);
+  assert.equal(typed[1][0], 'en-zh'); assert.match(typed[1][1], /火车站|车站/);
+  await page.click('[data-a="live-go"]');
+  await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });
+  await page.waitForFunction(() => LIV.lines.length >= 3 && LIV.lines.every(l => l.state !== 'translating'), null, { timeout: 120000 });
+  await page.click('[data-a="live-go"]');
+  await page.waitForFunction(() => !LIV.on && !LIV.busy, null, { timeout: 60000 });
+  const heard = await page.evaluate(() => LIV.lines.slice(2).map(l => [l.lang, l.src, l.out, l.state]));
+  assert.ok(heard.length >= 1, 'something was heard');
+  assert.ok(heard.every(l => l[3] === 'done' && l[2]), JSON.stringify(heard));
+  console.log('live interpreter heard:', JSON.stringify(heard));
+  if (process.env.SHOT) await page.locator('#livePanel').screenshot({ path: process.env.SHOT });
   assert.deepEqual(errors, []);
   await ctx.close();
 });

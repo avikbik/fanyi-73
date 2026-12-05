@@ -48,6 +48,13 @@ and write `app/models/manifest.json`. `tools/build-voice.mjs` copies the engines
 **Test on this device** runs a speed test (recognise a recorded Chinese/English clip, then translate a
 sentence both ways) and **Test with my voice** listens to the microphone. Both work in airplane mode.
 
+### Live interpreter (test version)
+
+Below the device test, **Try the live interpreter** listens continuously (`app/voice/pipeline.js`). Words appear while
+you speak; a pause of about 0.8 s ends the sentence, which is then translated. Translations run one at a time in
+order while listening continues. **Auto** picks the direction per sentence from the language heard. You can also
+type a sentence. Phase 5 moves this into its own Interpret tab.
+
 ## Tests
 
 ```bash
