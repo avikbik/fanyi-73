@@ -214,8 +214,8 @@ test('Pleco: import a Pleco file, export it again, and look up words', async () 
   await page.click(`[data-a="study"][data-d="${id}"]`);
   await page.click('[data-a="flip"]');
   const href = await page.getAttribute('[data-a="lookup-pleco"]', 'href');
-  assert.match(href, /^plecoapi:\/\/x-callback-url\/s\?q=%E/);
-  assert.equal(await page.getAttribute('[data-a="lookup-web"]', 'href'), 'https://thefluencyformula.com/free/dictionary');
+  assert.match(href, /^intent:\/\/x-callback-url\/s\?q=%E.*#Intent;scheme=plecoapi;package=com\.pleco\.chinesesystem;launchFlags=0x10000000;end$/);
+  assert.equal(await page.$('[data-a="lookup-web"]'), null, 'no Dictionary button');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -68,4 +68,5 @@ test('lines without pinyin or meaning are kept, duplicates dropped', () => {
 test('Pleco lookup link', () => {
   assert.equal(P.lookupWord('如果……，……'), '如果');
   assert.equal(P.plecoURL('你好'), 'plecoapi://x-callback-url/s?q=%E4%BD%A0%E5%A5%BD');
+  assert.equal(P.plecoURL('你好', true), 'intent://x-callback-url/s?q=%E4%BD%A0%E5%A5%BD#Intent;scheme=plecoapi;package=com.pleco.chinesesystem;launchFlags=0x10000000;end');
 });

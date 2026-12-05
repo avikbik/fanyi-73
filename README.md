@@ -17,7 +17,7 @@ Both apps are served from `avikbik.github.io`, so they share one browser storage
 
 - **Export:** Library → Your decks → **Pleco file** saves any deck (built-in or your own) as a Pleco import file: `hanzi<TAB>pinyin with tone numbers<TAB>meaning`, with `//Deck/Category` lines. In Pleco: Flashcards → Import Cards.
 - **Import:** Library → Add words from a file accepts Pleco exports and word lists (.txt tab-separated, or .csv). They are read on the device, even offline.
-- **Look up:** the back of each card has **Pleco** (opens `plecoapi://x-callback-url/s?q=…`) and **Dictionary** (The Fluency Formula's free online dictionary). Both copy the word to the clipboard first.
+- **Look up:** the back of each card has a **Pleco** button. On Android it uses an intent link that names the Pleco app (`com.pleco.chinesesystem`), elsewhere `plecoapi://x-callback-url/s?q=…`.
 - The reader and writer live in `app/pleco.js` and are tested in `tests/pleco.test.mjs`.
 
 ## Tests

@@ -827,13 +827,7 @@ async function saveOffline(){
   catch(e){LIB.omsg=e&&e.code==='declined'?'':'The offline file couldn’t be created here.'}
   render();
 }
-const DICT_URL='https://thefluencyformula.com/free/dictionary';
-function copyWord(w,web){
-  // The word goes to the clipboard first, so Pleco's clipboard reader or the dictionary's search box can use it
-  // even when the lookup link itself can't pass the word along.
-  try{navigator.clipboard&&navigator.clipboard.writeText(w).catch(()=>{})}catch(e){}
-  if(web)flash(`Copied ${w}. Paste it into the dictionary’s search box.`);
-}
+const ANDROID=/android/i.test(navigator.userAgent);
 async function plecoOut(id){
   const d=allDecks()[id];if(!d)return;
   const name=(d.name||'deck').replace(/[\\/:*?"<>|]+/g,' ').trim()||'deck';
@@ -897,7 +891,7 @@ function cardsView(){
     const can=SAMPLE&&navigator.onLine,busy=one.id===c[7];
     h+=`<p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p><p class="en">${esc(c[2])}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}
     ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p><p class="se">${esc(st[2])}</p></div>`:''}
-    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0]))}">Pleco</a><a class="btn" data-a="lookup-web" href="${DICT_URL}" target="_blank" rel="noopener">Dictionary</a>${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
+    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0],ANDROID))}">Pleco</a>${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
     ${one.err&&!one.id?`<p class="err" role="alert">${esc(one.err)}</p>`:''}
     <div class="row"><button class="btn again" data-a="again">Again</button><button class="btn good" data-a="good">Got it</button></div>`;
   }
@@ -1148,7 +1142,6 @@ view.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,tab=S.ui.tab,mode=tab==='prac'?'prac':'cards';
   if(a!=='restart')resumed=false;
-  if(a==='lookup-pleco'||a==='lookup-web'){const c=curCard();if(c)copyWord(Pleco.lookupWord(c[0]),a==='lookup-web');return}
   if(a==='pleco-out'){plecoOut(b.dataset.d);return}
   if(a==='flip'){flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
