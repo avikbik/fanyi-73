@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
-<style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+<style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
 <script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
@@ -119,7 +119,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 </header>
 <div class="tabs" role="tablist">
   <button role="tab" id="tab-cards" aria-selected="true">Cards</button>
-  <button role="tab" id="tab-prac" aria-selected="false">Speak</button>
+  <button role="tab" id="tab-int" aria-selected="false">Interpreter</button>
   <button role="tab" id="tab-ana" aria-selected="false">Words</button>
   <button role="tab" id="tab-lib" aria-selected="false">Library</button>
   <button role="tab" id="tab-save" aria-selected="false">Save</button>
@@ -470,6 +470,7 @@ const curDeck=()=>allDecks()[S.ui.deck]||BUILTIN.starter;
 const sentOf=c=>S.sent[c[7]]||(c[3]?[c[3],c[4],c[5]]:null);
 function cats(){return[...new Set(curDeck().cards.map(c=>c[6]).filter(Boolean))]}
 function fixUI(){
+  if(S.ui.tab==='prac')S.ui.tab='int';
   if(!allDecks()[S.ui.deck])S.ui.deck='starter';
   const cs=cats();if(S.ui.cat!=='All'&&!cs.includes(S.ui.cat))S.ui.cat='All';
 }
@@ -898,9 +899,9 @@ async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
   try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
   catch(e){VP.err='The voice pack manager couldn’t load. Connect to the internet once and reopen the app.'}
-  VP.loading=false;if(S.ui.tab==='lib')render();
+  VP.loading=false;if(S.ui.tab==='lib'||S.ui.tab==='int')render();
 }
-async function voiceRefresh(){await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();if(S.ui.tab==='lib')render()}
+async function voiceRefresh(){await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();if(S.ui.tab==='lib'||S.ui.tab==='int')render()}
 async function voiceGet(ids){
   if(VP.busy)return;VP.err='';VP.ctl=new AbortController();
   try{
@@ -932,15 +933,21 @@ function voiceHTML(){
   ${ok?'':'<p class="sub" style="margin:8px 0 0">Download all packs first.</p>'}
   ${VP.mic?`<p class="mid hz" id="vpHeard" style="font-size:1.3rem;margin:10px 0 0">${esc(VP.mic.text||'Listening… say something in Chinese or English.')}</p>`:''}
   ${VP.log.length?`<pre class="vtest" id="vpLog">${esc(VP.log.join('\n'))}</pre>`:''}</div>`;
-  if(ok)h+=liveHTML();
   return h;
 }
 // Live interpreter (phase 4): continuous listening, each sentence translated when you pause.
 let LIV={on:false,busy:false,mode:'auto',status:'',partial:'',lines:[],err:''},IP=null;
 const LMODES=[['auto','Auto'],['zh-en','中文 → EN'],['en-zh','EN → 中文']];
 function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
+function intView(){
+  if(!PWA)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The offline interpreter works in the installed app or the web version at avikbik.github.io/fanyi-73, not in this preview.</p></div>`;
+  if(!VP.ready){voiceInit();return`<div class="panel"><h2>Interpreter</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
+  const left=VP.list.filter(p=>!p.current);
+  if(!VP.list.length||left.length)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The interpreter needs its voice packs on this phone first${left.length&&left.length<VP.list.length?` (${left.length} still to download)`:''}. Download them once over Wi-Fi in Library → Voice packs; after that it works with no internet.</p><div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
+  return liveHTML();
+}
 function liveHTML(){
-  return`<div class="panel" id="livePanel"><h2>Try the live interpreter</h2><p class="sub">Speak in Chinese or English. Your words appear as you speak; when you pause, the sentence is translated. Everything stays on this phone and works with no internet.</p>
+  return`<div class="panel" id="livePanel"><h2>Live interpreter</h2><p class="sub">Speak in Chinese or English. Your words appear as you speak; when you pause, the sentence is translated. Everything stays on this phone and works with no internet.</p>
   <div class="row left" style="margin-top:0" role="group" aria-label="Direction">${LMODES.map(([k,t])=>`<button class="btn${LIV.mode===k?' primary':''}" data-a="live-mode" data-m="${k}" aria-pressed="${LIV.mode===k}">${t}</button>`).join('')}</div>
   <div class="row left"><button class="btn primary" data-a="live-go"${LIV.busy?' disabled':''}>${LIV.on?'Stop':LIV.busy?'Loading…':'Start listening'}</button>${LIV.lines.length?'<button class="btn" data-a="live-copy">Copy</button><button class="btn" data-a="live-clear">Clear</button>':''}</div>
   <p class="sub" id="livStatus" role="status" style="margin:8px 0 0">${esc(LIV.err||LIV.status)}</p>
@@ -1311,7 +1318,7 @@ function stats(){
 }
 function renderBar(){
   const bar=$('decks'),t=S.ui.tab;
-  if(t==='lib'||t==='save'||t==='acct'||t==='ana'){bar.innerHTML='';return}
+  if(t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'){bar.innerHTML='';return}
   const ds=allDecks(),cs=cats();
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
@@ -1325,7 +1332,7 @@ function render(){
   const at=$('anaText');if(at)ANA.text=at.value;const ad=$('anaDeck');if(ad)ANA.deck=ad.value;
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
-  for(const t of['cards','prac','ana','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
+  for(const t of['cards','int','ana','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
   renderBar();
   const t=S.ui.tab;
   let top=notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'';
@@ -1333,14 +1340,14 @@ function render(){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Library tab to continue.</span></div>`;
   }
-  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='prac'?pracView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
+  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
 }
 const view=$('view');
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
 $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))setTab('acct')});
-function setTab(t){stopRec();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
+function setTab(t){stopRec();if(t!=='int'&&LIV.on)liveGo();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
 $('tab-cards').onclick=()=>setTab('cards');
-$('tab-prac').onclick=()=>setTab('prac');
+$('tab-int').onclick=()=>setTab('int');
 $('tab-ana').onclick=()=>{setTab('ana');loadDict()};
 $('tab-lib').onclick=()=>setTab('lib');
 $('tab-save').onclick=()=>setTab('save');
@@ -1385,6 +1392,7 @@ view.addEventListener('click',e=>{
   if(a==='vp-test'){voiceTest();return}
   if(a==='vp-mic'){voiceMic();return}
   if(a==='live-go'){liveGo();return}
+  if(a==='go-lib'){setTab('lib');return}
   if(a==='live-mode'){LIV.mode=b.dataset.m;if(IP)IP.setMode(LIV.mode);render();return}
   if(a==='live-type'){liveType();return}
   if(a==='live-copy'){liveCopy();return}

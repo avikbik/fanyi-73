@@ -55,6 +55,10 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('#authForm button[type=submit]');
   await page.waitForFunction(() => ready);
   await page.click('#tab-lib');
+  // Before the packs are downloaded, the Interpreter tab points to them.
+  await page.click('#tab-int');
+  await page.waitForSelector('[data-a="go-lib"]', { timeout: 30000 });
+  await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
   await page.click('[data-a="vp-all"]');
   await page.waitForFunction(() => VP.list.length === 4 && VP.list.every(x => x.current) && !VP.busy, null, { timeout: 600000 });
@@ -85,6 +89,10 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.ok(cached.length > 5 && !cached.some(u => u.includes('/models/')), cached.filter(u => u.includes('/models/')).join(' '));
 
   // Live interpreter, still offline: a typed sentence each way, then the test clip as the microphone.
+  // The live interpreter is in its own Interpreter tab (the Speak tab is gone), not in Library.
+  assert.equal(await page.$('#tab-prac'), null);
+  assert.equal(await page.$('[data-a="live-go"]'), null, 'not in Library');
+  await page.click('#tab-int');
   await page.waitForSelector('[data-a="live-go"]');
   await page.fill('#livType', '我想学习国际关系');
   await page.click('[data-a="live-type"]');
