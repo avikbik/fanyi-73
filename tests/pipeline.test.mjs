@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { language, tidy, direction, Interpreter } = createRequire(import.meta.url)('../app/voice/pipeline.js');
+const { language, tidy, direction, short, join, Interpreter } = createRequire(import.meta.url)('../app/voice/pipeline.js');
 
 test('tells Chinese from English, including mixed sentences', () => {
   assert.equal(language('我想学习国际关系'), 'zh');
@@ -63,4 +63,28 @@ test('a failed translation is shown and the next one still runs', async () => {
   await ip.queue;
   assert.deepEqual(ip.lines.map(l => l.state), ['failed', 'done']);
   assert.equal(ip.lines[0].error, 'out of memory');
+});
+
+test('short pieces are recognised and joined into one sentence', () => {
+  assert.equal(short('四十多年来'), false);
+  assert.equal(short('当前'), true);
+  assert.equal(short('thank you'), true);
+  assert.equal(short('where is the station'), false);
+  assert.equal(join('当前', '国际形势变乱交织'), '当前国际形势变乱交织');
+  assert.equal(join('so', 'where is it'), 'so where is it');
+});
+
+test('a short piece waits for the next one and is translated with it', async () => {
+  const mt = fakeWorker((m, emit) => setTimeout(() => m.type === 'init' ? emit({ type: 'ready', dir: m.dir }) : emit({ type: 'result', id: m.id, text: 'T:' + m.text, ms: 1 }), 5));
+  const ip = new Interpreter({ asr: fakeWorker(() => {}), mt });
+  ip.live = true;
+  ip._asrEvent({ type: 'final', text: '当前' });
+  assert.equal(ip.lines.length, 0);
+  ip._asrEvent({ type: 'final', text: '国际形势变乱交织' });
+  await ip.queue;
+  assert.deepEqual(ip.lines.map(l => l.src), ['当前国际形势变乱交织。']);
+  ip._asrEvent({ type: 'final', text: '当前' });
+  await new Promise(r => setTimeout(r, 1700));
+  await ip.queue;
+  assert.deepEqual(ip.lines.map(l => l.src), ['当前国际形势变乱交织。', '当前。']);
 });

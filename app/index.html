@@ -900,7 +900,7 @@ async function voiceInit(){
   catch(e){VP.err='The voice pack manager couldn’t load. Connect to the internet once and reopen the app.'}
   VP.loading=false;if(S.ui.tab==='lib')render();
 }
-async function voiceRefresh(){VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();if(S.ui.tab==='lib')render()}
+async function voiceRefresh(){await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();if(S.ui.tab==='lib')render()}
 async function voiceGet(ids){
   if(VP.busy)return;VP.err='';VP.ctl=new AbortController();
   try{

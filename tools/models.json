@@ -2,17 +2,18 @@
   "note": "Voice and translation packs for Fānyì 73. The fetch-models workflow downloads these files into app/models/ and writes app/models/manifest.json with sizes and SHA-256 checksums. Edit this file to change a pack; the workflow runs when it changes.",
   "packs": [
     {
-      "id": "asr-zh-en",
+      "id": "asr-para",
       "name": "Speech recognition (Chinese + English)",
-      "license": "Apache-2.0",
-      "credit": "k2-fsa sherpa-onnx streaming Zipformer, small bilingual zh-en (2023-02-16)",
-      "archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2",
+      "license": "Apache-2.0 (Paraformer, per ModelScope), MIT (Silero VAD)",
+      "credit": "Paraformer small zh (2024-03-09) via k2-fsa sherpa-onnx, with Silero voice detector",
+      "archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2",
       "files": [
-        "encoder-epoch-99-avg-1.int8.onnx",
-        "decoder-epoch-99-avg-1.int8.onnx",
-        "joiner-epoch-99-avg-1.int8.onnx",
+        "model.int8.onnx",
         "tokens.txt"
-      ]
+      ],
+      "urls": {
+        "silero_vad.onnx": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
+      }
     },
     {
       "id": "mt-zh-en",
@@ -20,7 +21,14 @@
       "license": "CC-BY-4.0",
       "credit": "Helsinki-NLP OPUS-MT zh-en, ONNX by onnx-community",
       "hf": "onnx-community/opus-mt-zh-en",
-      "files": ["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"]
+      "files": [
+        "config.json",
+        "generation_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "onnx/encoder_model_quantized.onnx",
+        "onnx/decoder_model_merged_quantized.onnx"
+      ]
     },
     {
       "id": "mt-en-zh",
@@ -28,7 +36,14 @@
       "license": "CC-BY-4.0",
       "credit": "Helsinki-NLP OPUS-MT en-zh, ONNX by onnx-community",
       "hf": "onnx-community/opus-mt-en-zh",
-      "files": ["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"]
+      "files": [
+        "config.json",
+        "generation_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "onnx/encoder_model_quantized.onnx",
+        "onnx/decoder_model_merged_quantized.onnx"
+      ]
     }
   ]
 }

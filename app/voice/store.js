@@ -22,9 +22,10 @@
     getPack: (id) => db().then(d => req(d.transaction('packs').objectStore('packs').get(id))),
     allPacks: () => db().then(d => req(d.transaction('packs').objectStore('packs').getAll())),
     putPack: (id, info) => tx('packs', 'readwrite', s => { s.put(info, id); }),
-    deletePack: (id, names) => db().then(d => new Promise((res, rej) => {
+    deletePack: (id) => db().then(d => new Promise((res, rej) => {
       const t = d.transaction(['files', 'packs'], 'readwrite');
-      for (const n of names) t.objectStore('files').delete(id + '/' + n);
+      // Every file of the pack, including ones an older version of the pack had.
+      t.objectStore('files').delete(IDBKeyRange.bound(id + '/', id + '/\uffff'));
       t.objectStore('packs').delete(id);
       t.oncomplete = () => res(); t.onerror = () => rej(t.error);
     })),

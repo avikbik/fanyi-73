@@ -31,12 +31,12 @@ The **Words** tab splits pasted or typed Chinese into words, shows pinyin over e
 
 In **Library → Voice packs** you download the files that let Fānyì 73 listen and translate with no internet.
 They are stored on the device (IndexedDB database `fanyi-73-models`), so Hànyǔ 73's updates can't remove them.
-Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 600 MB in all.
+Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 630 MB in all.
 
 | Pack | Size | What it is | Licence |
 | --- | --- | --- | --- |
 | Voice engine | 42 MB | sherpa-onnx and onnxruntime-web WebAssembly | Apache-2.0, MIT |
-| Speech recognition | 50 MB | sherpa-onnx streaming Zipformer, small bilingual zh-en | Apache-2.0 |
+| Speech recognition | 83 MB | Paraformer small (Chinese + English) with the Silero voice detector, run by sherpa-onnx | Apache-2.0, MIT |
 | Translation Chinese → English | 252 MB | Helsinki-NLP OPUS-MT zh-en (ONNX, 8-bit) | CC-BY-4.0 |
 | Translation English → Chinese | 252 MB | Helsinki-NLP OPUS-MT en-zh (ONNX, 8-bit) | CC-BY-4.0 |
 
@@ -51,7 +51,8 @@ sentence both ways) and **Test with my voice** listens to the microphone. Both w
 ### Live interpreter (test version)
 
 Below the device test, **Try the live interpreter** listens continuously (`app/voice/pipeline.js`). Words appear while
-you speak; a pause of about 0.8 s ends the sentence, which is then translated. Translations run one at a time in
+you speak (refreshed about every 1.5 s); a pause of about 0.8 s ends the sentence, which is then translated. Very short
+pieces are held for 1.5 s and joined to the next one, so whole sentences are translated. Translations run one at a time in
 order while listening continues. **Auto** picks the direction per sentence from the language heard. You can also
 type a sentence. Phase 5 moves this into its own Interpret tab.
 

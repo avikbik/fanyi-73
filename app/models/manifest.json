@@ -1,33 +1,28 @@
 {
   "packs": [
     {
-      "id": "asr-zh-en",
+      "id": "asr-para",
       "name": "Speech recognition (Chinese + English)",
-      "license": "Apache-2.0",
-      "credit": "k2-fsa sherpa-onnx streaming Zipformer, small bilingual zh-en (2023-02-16)",
-      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2",
-      "revision": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2",
-      "bytes": 49752335,
+      "license": "Apache-2.0 (Paraformer, per ModelScope), MIT (Silero VAD)",
+      "credit": "Paraformer small zh (2024-03-09) via k2-fsa sherpa-onnx, with Silero voice detector",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2",
+      "revision": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2",
+      "bytes": 82547881,
       "files": [
         {
-          "name": "encoder-epoch-99-avg-1.int8.onnx",
-          "bytes": 42980793,
-          "sha256": "db6f51551762e40e549166fe041ea3e45464370b595e9ad23f06478ec3794fbb"
-        },
-        {
-          "name": "decoder-epoch-99-avg-1.int8.onnx",
-          "bytes": 3486740,
-          "sha256": "4b618d383af304cfae281dbf0a53e8bf442c2f0502256cd5694bd6567ebdd834"
-        },
-        {
-          "name": "joiner-epoch-99-avg-1.int8.onnx",
-          "bytes": 3228485,
-          "sha256": "bdda356d6f9b8c2d7cee9ee0e26075fa537490f7fd06520be408d287073667b9"
+          "name": "model.int8.onnx",
+          "bytes": 81828675,
+          "sha256": "3ef6c19369b912f7caf3cef8e545c5ccd1a33d9d7ec792a46668dc41c4b229ec"
         },
         {
           "name": "tokens.txt",
-          "bytes": 56317,
-          "sha256": "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3"
+          "bytes": 75352,
+          "sha256": "4b2d964e18b9cf139b473003b6698fb2ed9a2a5ec55b93daa677b28f578897aa"
+        },
+        {
+          "name": "silero_vad.onnx",
+          "bytes": 643854,
+          "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
         }
       ]
     },

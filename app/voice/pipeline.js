@@ -4,7 +4,7 @@
    Used by the page; the pure parts (language check, text clean-up) are also tested in Node. */
 (function (root) {
   'use strict';
-  const HAN = /[㐀-鿿豈-﫿]/g, LATIN = /[A-Za-z]/g;
+  const HAN = /[㐀-鿿豈-﫿]/g, LATIN = /[A-Za-z]/g, HAN1 = /[\u3400-\u9fff\uf900-\ufaff]/;
 
   /** 'zh' or 'en' for a recognised sentence: Chinese characters count double, since one character is about a word. */
   function language(text) {
@@ -29,6 +29,17 @@
       if (!/[。！？.!?]$/.test(t)) t += '。';
     }
     return t;
+  }
+
+  const HOLD_MS = 1500;
+  /** Under 5 Chinese characters or 4 English words: probably part of a longer sentence. */
+  function short(text) {
+    const han = (text.match(HAN) || []).length, words = text.replace(HAN, ' ').split(/\s+/).filter(w => /[A-Za-z]/.test(w)).length;
+    return han + words * 1.5 < 5;
+  }
+  function join(a, b) {
+    if (!a) return b; if (!b) return a;
+    return HAN1.test(a.slice(-1)) && HAN1.test(b[0]) ? a + b : a + ' ' + b;
   }
 
   /** Which translation a sentence needs: mode is 'auto', 'zh-en' or 'en-zh'. */
@@ -87,9 +98,17 @@
     _asrEvent(d) {
       if (!this.live) return;
       if (d.type === 'partial') this.on({ type: 'partial', text: d.text });
-      else if (d.type === 'final') { this.on({ type: 'partial', text: '' }); this.heard(d.text); }
+      else if (d.type === 'final') { this.on({ type: 'partial', text: '' }); this._final(d.text); }
       else if (d.type === 'error') this.on({ type: 'error', message: d.message });
     }
+    /** A very short piece ("四十多年来") is held briefly and joined to the next one, so whole sentences are translated. */
+    _final(text) {
+      clearTimeout(this._hold);
+      text = join(this._pending || '', text); this._pending = '';
+      if (short(text)) { this._pending = text; this.on({ type: 'partial', text }); this._hold = setTimeout(() => this._release(), HOLD_MS); }
+      else this.heard(text);
+    }
+    _release() { clearTimeout(this._hold); const t = this._pending; this._pending = ''; if (t) { this.on({ type: 'partial', text: '' }); this.heard(t); } }
     /** Starts the microphone. Resolves once listening. */
     async start() {
       await this.prepare();
@@ -111,12 +130,13 @@
       const last = await request(this.asr, { type: 'flush' }, 'flushed').catch(() => null);
       this.live = false; this.asr.removeEventListener('message', this._msg);
       this.on({ type: 'partial', text: '' });
-      if (last && last.text && last.text.trim()) this.heard(last.text);
+      if (last && last.text && last.text.trim()) this._final(last.text);
+      this._release();
       this.on({ type: 'status', text: 'Stopped' });
       await this.queue;
     }
   }
 
-  const api = { language, tidy, direction, Interpreter };
+  const api = { language, tidy, direction, short, join, Interpreter };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.VoicePipeline = api;
 })(typeof self !== 'undefined' ? self : this);
