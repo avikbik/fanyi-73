@@ -1,4 +1,6 @@
-/* Offline speech recognition worker for Fānyì 73 (sherpa-onnx streaming Zipformer, Chinese + English).
+/* Offline speech recognition worker for Fānyì 73: a voice detector (Silero VAD) cuts speech at pauses and
+   Paraformer (small, Chinese + English) recognises each piece. Both run in sherpa-onnx WebAssembly.
+   While someone is still speaking, the words so far are recognised about every 1.5 s and sent as 'partial'.
    Messages in:  {type:'init'} · {type:'audio', samples:Float32Array, rate?} · {type:'flush'} · {type:'test', url}
    Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text} (a pause ended the sentence)
                  · {type:'flushed', text} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message} */
@@ -15,64 +17,94 @@ const pathShim = (() => {
       relative: (from, to) => { const f = normalize(from).split('/').filter(Boolean), t = normalize(to).split('/').filter(Boolean); let i = 0; while (i < f.length && i < t.length && f[i] === t[i]) i++; return [...Array(f.length - i).fill('..'), ...t.slice(i)].join('/'); } } };
 })();
 self.require = (n) => { if (n === 'path') return pathShim; throw new Error('require(' + n + ') is not available here'); };
-importScripts('store.js', 'sherpa-asr-wasm.js', 'sherpa-onnx-asr.js');
+importScripts('store.js', 'sherpa-asr-wasm.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js');
 
-const FILES = ['encoder-epoch-99-avg-1.int8.onnx', 'decoder-epoch-99-avg-1.int8.onnx', 'joiner-epoch-99-avg-1.int8.onnx', 'tokens.txt'];
-let rec = null, stream = null, last = '';
+const PACK = 'asr-para', FILES = ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx'];
+const RATE = 16000, WIN = 512, PARTIAL_EVERY = 1.5 * RATE, MAX_PARTIAL = 10 * RATE;
+let M = null, rec = null, vad = null;
+let rest = new Float32Array(0);       // samples waiting to fill one VAD window
+let speech = [], speechLen = 0, sinceInterim = 0, wasSpeaking = false;
 
 async function init() {
   if (rec) return 0;
   const t0 = performance.now();
   const wasm = await VoiceStore.getFile('engine/sherpa-onnx.wasm');
   if (!wasm) throw new Error('Download the voice engine first.');
-  const M = await Module({ wasmBinary: await wasm.arrayBuffer(), print: () => {}, printErr: () => {} });
+  M = await Module({ wasmBinary: await wasm.arrayBuffer(), print: () => {}, printErr: () => {} });
   M.FS.mkdir('/asr');
   for (const f of FILES) {
-    const b = await VoiceStore.getFile('asr-zh-en/' + f);
+    const b = await VoiceStore.getFile(PACK + '/' + f);
     if (!b) throw new Error('Download the speech recognition pack first.');
     M.FS.writeFile('/asr/' + f, new Uint8Array(await b.arrayBuffer()));
   }
-  rec = createOnlineRecognizer(M, {
-    featConfig: { sampleRate: 16000, featureDim: 80 },
-    modelConfig: { transducer: { encoder: '/asr/' + FILES[0], decoder: '/asr/' + FILES[1], joiner: '/asr/' + FILES[2] },
-      tokens: '/asr/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0, modelType: 'zipformer' },
-    decodingMethod: 'greedy_search', enableEndpoint: 1,
-    rule1MinTrailingSilence: 2.0, rule2MinTrailingSilence: 0.8, rule3MinUtteranceLength: 15 });
-  stream = rec.createStream();
+  rec = new OfflineRecognizer({ featConfig: { sampleRate: RATE, featureDim: 80 },
+    modelConfig: { paraformer: { model: '/asr/model.int8.onnx' }, tokens: '/asr/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
+  vad = newVad();
   return performance.now() - t0;
 }
+// A pause of 0.8 s ends a sentence; a sentence is cut at 12 s at the latest.
+const newVad = () => createVad(M, { sileroVad: { model: '/asr/silero_vad.onnx', threshold: 0.5, minSilenceDuration: 0.8,
+  minSpeechDuration: 0.25, maxSpeechDuration: 12, windowSize: WIN }, sampleRate: RATE, numThreads: 1, provider: 'cpu', debug: 0, bufferSizeInSeconds: 30 });
 
-function pump() {
-  while (rec.isReady(stream)) rec.decode(stream);
-  const text = rec.getResult(stream).text;
-  if (text !== last) { last = text; postMessage({ type: 'partial', text }); }
-  if (rec.isEndpoint(stream)) {
-    if (text.trim()) postMessage({ type: 'final', text });
-    rec.reset(stream); last = '';
+function recognise(samples) {
+  const s = rec.createStream(); s.acceptWaveform(RATE, samples); rec.decode(s);
+  const t = rec.getResult(s).text; s.free(); return t.trim();
+}
+function resample(x, from) {
+  if (from === RATE) return x;
+  const n = Math.floor(x.length * RATE / from), y = new Float32Array(n), k = from / RATE;
+  for (let i = 0; i < n; i++) { const p = i * k, j = Math.floor(p), f = p - j; y[i] = x[j] * (1 - f) + (x[j + 1] ?? x[j]) * f; }
+  return y;
+}
+function joined() { const a = new Float32Array(speechLen); let o = 0; for (const c of speech) { a.set(c, o); o += c.length; } return a; }
+function finals() {
+  while (!vad.isEmpty()) {
+    const seg = vad.front(); vad.pop();
+    const text = recognise(seg.samples);
+    if (text) postMessage({ type: 'final', text });
+    speech = []; speechLen = 0; sinceInterim = 0;
   }
+}
+function feed(samples) {
+  const x = new Float32Array(rest.length + samples.length); x.set(rest); x.set(samples, rest.length);
+  let i = 0;
+  for (; i + WIN <= x.length; i += WIN) {
+    const w = x.subarray(i, i + WIN); vad.acceptWaveform(w);
+    const on = vad.isDetected();
+    if (on) { speech.push(w.slice()); speechLen += WIN; sinceInterim += WIN; }
+    if (on !== wasSpeaking) { wasSpeaking = on; if (!on) sinceInterim = 0; }
+    finals();
+  }
+  rest = x.slice(i);
+  // Words so far, while the sentence is still going on.
+  if (wasSpeaking && sinceInterim >= PARTIAL_EVERY && speechLen <= MAX_PARTIAL) {
+    sinceInterim = 0; const t = recognise(joined()); if (t) postMessage({ type: 'partial', text: t });
+  }
+}
+function flush() {
+  vad.flush(); let text = '';
+  while (!vad.isEmpty()) { const seg = vad.front(); vad.pop(); const t = recognise(seg.samples); if (t) text += (text ? ' ' : '') + t; }
+  vad.free(); vad = newVad(); rest = new Float32Array(0); speech = []; speechLen = 0; sinceInterim = 0; wasSpeaking = false;
+  return text;
 }
 
 async function test(url) {
   const buf = await (await fetch(url)).arrayBuffer();
   const pcm = new Int16Array(buf, 44), f32 = Float32Array.from(pcm, x => x / 32768);
-  const s = rec.createStream(), t0 = performance.now();
-  s.acceptWaveform(16000, f32); s.acceptWaveform(16000, new Float32Array(9600)); s.inputFinished();
-  while (rec.isReady(s)) rec.decode(s);
-  const ms = performance.now() - t0, text = rec.getResult(s).text; s.free();
-  return { seconds: f32.length / 16000, ms, text };
+  const t0 = performance.now(), out = [];
+  const v = newVad();
+  for (let i = 0; i + WIN <= f32.length; i += WIN) { v.acceptWaveform(f32.subarray(i, i + WIN)); while (!v.isEmpty()) { const g = v.front(); v.pop(); out.push(recognise(g.samples)); } }
+  v.flush(); while (!v.isEmpty()) { const g = v.front(); v.pop(); out.push(recognise(g.samples)); }
+  v.free();
+  return { seconds: f32.length / RATE, ms: performance.now() - t0, text: out.filter(Boolean).join(' / ') };
 }
 
 onmessage = async (e) => {
   const m = e.data;
   try {
     if (m.type === 'init') postMessage({ type: 'ready', ms: await init() });
-    else if (m.type === 'audio') { stream.acceptWaveform(m.rate || 16000, m.samples); pump(); }
-    else if (m.type === 'flush') {
-      // Half a second of silence lets the recogniser finish the last word, without ending it as a pause would.
-      stream.acceptWaveform(16000, new Float32Array(8000)); while (rec.isReady(stream)) rec.decode(stream);
-      const text = rec.getResult(stream).text; rec.reset(stream); last = '';
-      postMessage({ type: 'flushed', text });
-    }
+    else if (m.type === 'audio') feed(resample(m.samples, m.rate || RATE));
+    else if (m.type === 'flush') postMessage({ type: 'flushed', text: flush() });
     else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url)) });
   } catch (err) { postMessage({ type: 'error', message: String(err && err.message || err) }); }
 };

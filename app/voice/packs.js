@@ -54,14 +54,19 @@
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
 
-  async function remove(id) {
-    const m = await getManifest(), p = m.packs.find(x => x.id === id);
-    await S.deletePack(id, p ? p.files.map(f => f.name) : []);
+  async function remove(id) { await S.deletePack(id); }
+
+  /** Removes packs the app no longer uses (for example a replaced speech model), to free space. */
+  async function cleanup() {
+    const m = await getManifest(), ids = new Set(m.packs.map(p => p.id)), gone = [];
+    if (!m.packs.length) return gone;
+    for (const p of await S.allPacks()) if (!ids.has(p.id)) { await S.deletePack(p.id); gone.push(p.id); }
+    return gone;
   }
 
   async function storage() {
     try { const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; }
   }
 
-  root.VoicePacks = { getManifest, status, download, remove, storage };
+  root.VoicePacks = { getManifest, status, download, remove, cleanup, storage };
 })(typeof self !== 'undefined' ? self : this);

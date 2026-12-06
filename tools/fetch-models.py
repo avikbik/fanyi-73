@@ -32,6 +32,9 @@ for p in cfg['packs']:
                 if m.isfile() and name in p['files'] and m.name.count('/') == 1:
                     t.extract(m, tmp, filter='data'); src[name] = os.path.join(tmp, m.name)
         p['revision'] = p['archive']
+        # Single files from other addresses (for example the voice detector), added to the same pack.
+        for name, url in p.get('urls', {}).items():
+            d = os.path.join(tmp, p['id'] + '-' + name); get(url, d); src[name] = d; p['files'].append(name)
     else:
         rev = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{p['hf']}/revision/main"))['sha']
         p['revision'] = rev

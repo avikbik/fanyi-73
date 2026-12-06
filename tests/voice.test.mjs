@@ -20,7 +20,7 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 
 test('every voice pack file in the manifest is in the built site with the right size', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-zh-en', 'mt-zh-en', 'mt-en-zh']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'mt-zh-en', 'mt-en-zh']);
   for (const p of m.packs) {
     let total = 0;
     for (const f of p.files) {
