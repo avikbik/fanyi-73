@@ -899,9 +899,11 @@ async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
   try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
   catch(e){VP.err='The voice pack manager couldn’t load. Connect to the internet once and reopen the app.'}
-  VP.loading=false;if(S.ui.tab==='lib'||S.ui.tab==='int')render();
+  VP.loading=false;voiceRender();
 }
-async function voiceRefresh(){await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();if(S.ui.tab==='lib'||S.ui.tab==='int')render()}
+async function voiceRefresh(){await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();voiceRender()}
+// Background updates redraw only the voice panels, so a file being chosen elsewhere in Library isn't interrupted.
+function voiceRender(){const b=$('voiceBox');if(S.ui.tab==='lib'&&b)b.innerHTML=voiceHTML();else if(S.ui.tab==='int'||S.ui.tab==='lib')render()}
 async function voiceGet(ids){
   if(VP.busy)return;VP.err='';VP.ctl=new AbortController();
   try{
@@ -1269,7 +1271,7 @@ function libView(){
     ${LIB.file?`<div class="row left"><button class="btn primary" data-a="import"${(SAMPLE&&!/\.(txt|csv|tsv)$/i.test(LIB.file.name)?can:true)?'':' disabled'}>${SAMPLE&&!/\.(txt|csv|tsv)$/i.test(LIB.file.name)?'Find words with Claude':'Read words from file'}</button></div>`:''}`;
   }
   if(LIB.err)h+=`<p class="err" role="alert">${esc(LIB.err)}</p>`;
-  h+=`</div>`+aiPanel()+voiceHTML()+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device. <b>Pleco file</b> downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.</p>${LIB.pmsg?`<p class="sub" role="status">${esc(LIB.pmsg)}</p>`:''}`;
+  h+=`</div>`+aiPanel()+'<div id="voiceBox">'+voiceHTML()+'</div>'+`<div class="panel"><h2>Your decks</h2><p class="sub">Example sentences are written by Claude and saved on this device. <b>Pleco file</b> downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.</p>${LIB.pmsg?`<p class="sub" role="status">${esc(LIB.pmsg)}</p>`:''}`;
   for(const id of Object.keys(ds)){
     const d=ds[id],have=d.cards.filter(sentOf).length,miss=d.cards.length-have,g=LIB.gen&&LIB.gen.deckId===id?LIB.gen:null;
     h+=`<div class="drow"><div class="dname">${esc(d.name)}</div><div class="dmeta">${d.cards.length} cards, ${have} with example sentences</div>`;

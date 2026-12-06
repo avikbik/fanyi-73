@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const src = readFileSync('app/index.html', 'utf8');
 const start = '<!doctype html><html lang="en"><head><meta charset="utf-8">';
-const fix = '<style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>';
+const fix = '<style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>';
 const end = ".catch(()=>{}));</script>";
 const i = src.indexOf(end);
 if (!src.startsWith(start) || i < 0 || !src.includes(fix)) throw new Error('app/index.html head has changed; update build-artifact.mjs');
