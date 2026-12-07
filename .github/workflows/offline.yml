@@ -1,0 +1,78 @@
+name: Offline PC package
+
+# Builds the offline PC version (for a CD or USB stick): the whole app with its voice packs plus a starter
+# that serves it on the PC itself. Publishes Fanyi73-Offline.iso and .zip on the "offline-pc" release.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'offline-pc/**', 'build.mjs', 'tools/**', 'package.json', '.github/workflows/offline.yml']
+  pull_request:
+    paths: ['offline-pc/**', '.github/workflows/offline.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: offline-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-starter:
+    # Checks the Windows starter serves files correctly (types, redirect, 404, no access outside the site).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: offline-pc
+      - name: Start the Windows starter on a small test site
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force offline-pc/site/fanyi-73/voice | Out-Null
+          Set-Content offline-pc/site/fanyi-73/index.html '<!doctype html><title>ok</title>'
+          Set-Content offline-pc/site/fanyi-73/voice/w.mjs 'export{}'
+          [IO.File]::WriteAllBytes("$PWD/offline-pc/site/fanyi-73/x.wasm", [byte[]](0,97,115,109))
+          Set-Content offline-pc/secret.txt 'no'
+          $env:FANYI_NO_BROWSER = '1'
+          Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','offline-pc/tools/server.ps1' -WindowStyle Hidden
+          Start-Sleep 5
+          function Get($u) { try { Invoke-WebRequest $u -UseBasicParsing -MaximumRedirection 0 -ErrorAction Stop } catch { $_.Exception.Response } }
+          $r = Invoke-WebRequest http://localhost:7373/ -UseBasicParsing; if ($r.Content -notmatch 'ok') { throw 'redirect to app failed' }
+          $r = Invoke-WebRequest http://localhost:7373/fanyi-73/voice/w.mjs -UseBasicParsing; if ($r.Headers['Content-Type'] -ne 'text/javascript') { throw "mjs type: $($r.Headers['Content-Type'])" }
+          $r = Invoke-WebRequest http://localhost:7373/fanyi-73/x.wasm -UseBasicParsing; if ($r.Headers['Content-Type'] -ne 'application/wasm') { throw 'wasm type' }
+          $r = Get http://localhost:7373/fanyi-73/missing.js; if ([int]$r.StatusCode -ne 404) { throw "404 expected, got $([int]$r.StatusCode)" }
+          $r = Get 'http://localhost:7373/fanyi-73/..%2F..%2Fsecret.txt'; if ([int]$r.StatusCode -eq 200) { throw 'served a file outside the site' }
+          Write-Host 'Windows starter OK'
+
+  package:
+    needs: windows-starter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the app and the offline package
+        run: |
+          sudo apt-get install -y genisoimage >/dev/null
+          npm ci
+          npm run build
+          sh offline-pc/build.sh dist/offline
+          SIZE=$(stat -c %s dist/offline/Fanyi73-Offline.iso)
+          echo "CD image: $SIZE bytes"
+          test "$SIZE" -lt 737000000 || { echo "Too big for a 700 MB CD"; exit 1; }
+      - name: Check the Linux/Mac starter serves the app
+        run: |
+          cd dist/offline/Fanyi73-Offline && FANYI_NO_BROWSER=1 python3 tools/server.py & sleep 2
+          curl -fsS http://localhost:7373/fanyi-73/ | grep -q 'Bikash Thapa CH73'
+          curl -fsSI http://localhost:7373/fanyi-73/voice/mt-worker.mjs | grep -qi 'content-type: text/javascript'
+      - name: Publish on the "offline-pc" release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Offline Fanyi 73 for a PC, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Burn Fanyi73-Offline.iso to a CD (or unzip Fanyi73-Offline.zip to a USB stick or folder), then double-click 'Start Fanyi 73.bat'. See README.txt inside."
+          gh release view offline-pc >/dev/null 2>&1 || gh release create offline-pc --title "Fanyi 73 offline PC version" --notes "$NOTES" --target "$GITHUB_SHA"
+          gh release edit offline-pc --notes "$NOTES"
+          gh release upload offline-pc dist/offline/Fanyi73-Offline.iso dist/offline/Fanyi73-Offline.zip --clobber
