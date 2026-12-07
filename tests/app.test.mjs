@@ -85,6 +85,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await page.click('[data-a="good"]');
     // Every tab opens
     for (const t of ['int', 'ana', 'lib', 'save', 'acct', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); assert.equal((await page.textContent('footer.credit')).trim(), 'Created by Bikash Thapa CH73'); }
+    assert.equal((await page.textContent('#tab-lib')).trim(), 'Settings');
     // Restore a Hànyǔ-format backup, then download a backup that Hànyǔ 73 can read
     await restore(page, backupFile('Backup deck'));
     assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));

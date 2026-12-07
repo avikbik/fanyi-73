@@ -15,8 +15,8 @@ Both apps are served from `avikbik.github.io`, so they share one browser storage
 
 ## Pleco
 
-- **Export:** Library → Your decks → **Pleco file** saves any deck (built-in or your own) as a Pleco import file: `hanzi<TAB>pinyin with tone numbers<TAB>meaning`, with `//Deck/Category` lines. In Pleco: Flashcards → Import Cards.
-- **Import:** Library → Add words from a file accepts Pleco exports and word lists (.txt tab-separated, or .csv). They are read on the device, even offline.
+- **Export:** Settings → Your decks → **Pleco file** saves any deck (built-in or your own) as a Pleco import file: `hanzi<TAB>pinyin with tone numbers<TAB>meaning`, with `//Deck/Category` lines. In Pleco: Flashcards → Import Cards.
+- **Import:** Settings → Add words from a file accepts Pleco exports and word lists (.txt tab-separated, or .csv). They are read on the device, even offline.
 - **Look up:** the back of each card has a **Pleco** button. On Android it uses an intent link that names the Pleco app (`com.pleco.chinesesystem`), elsewhere `plecoapi://x-callback-url/s?q=…`.
 - The reader and writer live in `app/pleco.js` and are tested in `tests/pleco.test.mjs`.
 
@@ -29,7 +29,7 @@ The **Words** tab splits pasted or typed Chinese into words, shows pinyin over e
 
 ## Voice packs (offline speech and translation)
 
-In **Library → Voice packs** you download the files that let Fānyì 73 listen and translate with no internet.
+In **Settings → Voice packs** you download the files that let Fānyì 73 listen and translate with no internet.
 They are stored on the device (IndexedDB database `fanyi-73-models`), so Hànyǔ 73's updates can't remove them.
 Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 630 MB in all.
 
@@ -86,7 +86,7 @@ Open the Pages address in Safari or Chrome while online, then choose **Add to Ho
 
 ## Example sentences from Claude
 
-In **Library → Claude connection**, paste your own Anthropic API key (console.anthropic.com → API keys) and choose a model. Claude then reads uploaded PDF and Word files and writes an example sentence for every new word in the background. The key stays on that device for that account and is sent only to Anthropic; usage is billed to your Anthropic account.
+In **Settings → Claude connection**, paste your own Anthropic API key (console.anthropic.com → API keys) and choose a model. Claude then reads uploaded PDF and Word files and writes an example sentence for every new word in the background. The key stays on that device for that account and is sent only to Anthropic; usage is billed to your Anthropic account.
 
 ## Build locally
 

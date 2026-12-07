@@ -122,7 +122,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
   <button role="tab" id="tab-cards" aria-selected="true">Cards</button>
   <button role="tab" id="tab-int" aria-selected="false">Interpreter</button>
   <button role="tab" id="tab-ana" aria-selected="false">Words</button>
-  <button role="tab" id="tab-lib" aria-selected="false">Library</button>
+  <button role="tab" id="tab-lib" aria-selected="false">Settings</button>
   <button role="tab" id="tab-save" aria-selected="false">Save</button>
   <button role="tab" id="tab-acct" aria-selected="false">Account</button>
 </div>
@@ -617,9 +617,9 @@ function errText(e){
   if(code==='not_granted')return'Claude access was declined for this page. Allow it in the page’s permissions, then try again.';
   if(code==='not_available'||code==='sampling_disabled'||code==='capability_disabled'||code==='not_declared')return'Claude isn’t available in this view.';
   if(code==='rate_limited')return e.reason==='usage_limit'?'You’ve reached your Claude usage limit. Try again later.':'Too many requests right now. Wait a minute, then try again.';
-  if(code==='bad_key')return'Claude rejected the API key. Check it in the Library tab’s Claude connection.';
+  if(code==='bad_key')return'Claude rejected the API key. Check it in the Settings tab’s Claude connection.';
   if(code==='forbidden')return'This API key isn’t allowed to do that. '+(e.message||'');
-  if(code==='no_model')return'That Claude model isn’t available to your API key. Choose the other model in the Library tab.';
+  if(code==='no_model')return'That Claude model isn’t available to your API key. Choose the other model in the Settings tab.';
   if(code==='bad_request')return/credit|billing|balance/i.test(e.message||'')?'Your Anthropic account is out of credit. Add credit at console.anthropic.com, then try again.':'Claude couldn’t handle that request. '+(e.message||'');
   if(code==='refused')return'Claude declined to write this one. Try again or skip it.';
   if(code==='network')return'Couldn’t reach Claude. Check your internet connection and try again.';
@@ -947,7 +947,7 @@ function intView(){
   if(!PWA)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The offline interpreter works in the installed app or the web version at avikbik.github.io/fanyi-73, not in this preview.</p></div>`;
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Interpreter</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
   const left=VP.list.filter(p=>!p.current);
-  if(!VP.list.length||left.length)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The interpreter needs its voice packs on this phone first${left.length&&left.length<VP.list.length?` (${left.length} still to download)`:''}. Download them once over Wi-Fi in Library → Voice packs; after that it works with no internet.</p><div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
+  if(!VP.list.length||left.length)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The interpreter needs its voice packs on this phone first${left.length&&left.length<VP.list.length?` (${left.length} still to download)`:''}. Download them once over Wi-Fi in Settings → Voice packs; after that it works with no internet.</p><div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
   return liveHTML();
 }
 function liveHTML(){
@@ -1157,7 +1157,7 @@ function pracView(){
   ${st?`<div class="seg"><button data-a="mode-word" aria-pressed="${m==='word'}">Word</button><button data-a="mode-sent" aria-pressed="${m==='sentence'}">Sentence</button></div>`:''}
   ${m==='word'?`<div class="big hz" style="margin:4px 0;${bigFS(c[0])}">${esc(c[0])}</div><p class="py">${pyHTML(c[1])}</p><p class="en" style="margin-bottom:6px">${esc(c[2])}</p>`
   :`<p class="mid hz" style="font-size:1.9rem;line-height:1.4;margin:10px 0">${esc(st[0])}</p><p class="hint" style="margin:0">${pyHTML(st[1])}</p><p class="en" style="margin:4px 0 6px">${esc(st[2])}</p>`}
-  ${st?'':'<p class="hint">No example sentence yet. Write them from the Library tab.</p>'}
+  ${st?'':'<p class="hint">No example sentence yet. Write them from the Settings tab.</p>'}
   <div class="row" style="margin-top:6px"><button class="btn" data-a="p-listen">Listen</button><button class="btn" data-a="p-slow">Listen slowly</button></div>
   ${gaugeSVG(lastScore)}
   <p class="verdict">${verdict(lastScore)}</p>
@@ -1342,7 +1342,7 @@ function render(){
   let top=notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'';
   if(t==='cards'||t==='prac'){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
-    else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Library tab to continue.</span></div>`;
+    else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
   }
   view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
 }
