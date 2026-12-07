@@ -56,6 +56,18 @@ pieces are held for 1.5 s and joined to the next one, so whole sentences are tra
 order while listening continues. **Auto** picks the direction per sentence from the language heard. You can also
 type a sentence. Phase 5 moves this into its own Interpret tab.
 
+## Offline PC version (CD or USB stick)
+
+An add-on that packs the whole app and its voice packs (about 640 MB, fits a 700 MB CD) with a small starter, so it
+runs on a PC with no internet and nothing installed. The app itself is unchanged.
+
+- `offline-pc/`: `Start Fanyi 73.bat` (Windows: a PowerShell starter serves the app at http://localhost:7373/fanyi-73/
+  and opens it in Chrome or Edge), `start-linux-mac.sh` (Python 3), `README.txt` for the user, `build.sh`.
+- The **Offline PC package** workflow (`.github/workflows/offline.yml`) builds `Fanyi73-Offline.iso` and
+  `Fanyi73-Offline.zip` after each app change on main and puts them on the
+  [offline-pc release](https://github.com/avikbik/fanyi-73/releases/tag/offline-pc).
+- On the PC, the first time: Settings → Voice packs → Download all copies the packs from the CD into the browser.
+
 ## Tests
 
 ```bash
