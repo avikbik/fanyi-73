@@ -1405,7 +1405,6 @@ $('decks').addEventListener('click',e=>{
 });
 view.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
 view.addEventListener('change',e=>{
-  if(e.target.id==='camFile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&window.Camera)Camera.file(f);return}
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(e.target.id==='fileIn'){
     const ext=f.name.split('.').pop().toLowerCase();

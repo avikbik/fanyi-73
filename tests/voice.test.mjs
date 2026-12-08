@@ -156,7 +156,10 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.equal(await page.evaluate(() => Camera.state.sents[0].src.startsWith('欢迎光临')), true);
   assert.ok(await page.evaluate(n0 => Camera.state.n - n0, n0) <= 2, 'unchanged sentences come from memory');
   // A photo chosen from the phone, rotated.
-  await page.setInputFiles('#camFile', resolve('app/voice/test-page.jpg'));
+  // Choose photo must really open the phone's file / gallery chooser.
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), page.click('[data-a="cam-pick"]')]);
+  assert.equal(chooser.isMultiple(), false);
+  await chooser.setFiles(resolve('app/voice/test-page.jpg'));
   await page.waitForFunction(() => Camera.state.cv && Camera.state.cv.width === 1340);
   await page.click('[data-a="cam-rot"]');
   assert.deepEqual(await page.evaluate(() => [Camera.state.cv.width, Camera.state.cv.height]), [538, 1340]);
