@@ -945,7 +945,22 @@ function voiceHTML(){
 let LIV={on:false,busy:false,mode:'auto',status:'',partial:'',lines:[],err:''},IP=null;
 const LMODES=[['auto','Auto'],['zh-en','中文 → EN'],['en-zh','EN → 中文']];
 function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
+// Interpreter has two screens: Translate (the live interpreter) and Camera (camera translator, camera.js).
+function intSubs(){const c=S.ui.isub==='cam';return`<div class="seg" role="tablist" aria-label="Interpreter" style="margin-bottom:10px"><button role="tab" data-a="int-sub" data-s="live" aria-pressed="${!c}" aria-selected="${!c}">Translate</button><button role="tab" data-a="int-sub" data-s="cam" aria-pressed="${c}" aria-selected="${c}">Camera</button></div>`}
+function camReady(){
+  const need=camPacks().concat(VP.list.filter(p=>p.id.startsWith('mt-'))),miss=need.filter(p=>!p.current),st=VP.store,low=!!(st&&st.quota&&st.quota-st.used<200*1048576);
+  return{ok:need.length>3&&!miss.length,busy:VP.busy&&need.some(p=>p.id===VP.busy)?`${mb(VP.done)} of ${mb(VP.total)}`:'',missing:`Download ${miss.map(p=>p.name).join(', ')||'the packs'} in Settings → Voice packs.`,low};
+}
+let CAMP=null;
+function camView(){
+  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,flash,ready:camReady,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
+  return Camera.html();
+}
 function intView(){
+  if(PWA&&VP.ready&&S.ui.isub==='cam')return intSubs()+camView();
+  return(PWA&&VP.ready?intSubs():'')+liveView();
+}
+function liveView(){
   if(!PWA)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The offline interpreter works in the installed app or the web version at avikbik.github.io/fanyi-73, not in this preview.</p></div>`;
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Interpreter</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
   const vl=voicePacks(),left=vl.filter(p=>!p.current);
@@ -1366,11 +1381,12 @@ function render(){
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
   }
   view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
+  if(t==='int'&&S.ui.isub==='cam'&&window.Camera)Camera.mount();
 }
 const view=$('view');
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
 $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))setTab('acct')});
-function setTab(t){stopRec();if(t!=='int'&&LIV.on)liveGo();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
+function setTab(t){stopRec();if(t!=='int'&&LIV.on)liveGo();if(t!=='int'&&window.Camera)Camera.stop();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
 $('tab-cards').onclick=()=>setTab('cards');
 $('tab-int').onclick=()=>setTab('int');
 $('tab-ana').onclick=()=>{setTab('ana');loadDict()};
@@ -1387,7 +1403,9 @@ $('decks').addEventListener('click',e=>{
   const b=e.target.closest('[data-f]');if(!b)return;
   S.ui.filter=b.dataset.f;flipped=false;resumed=false;save();render();
 });
+view.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
 view.addEventListener('change',e=>{
+  if(e.target.id==='camFile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f&&window.Camera)Camera.file(f);return}
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(e.target.id==='fileIn'){
     const ext=f.name.split('.').pop().toLowerCase();
@@ -1418,6 +1436,8 @@ view.addEventListener('click',e=>{
   if(a==='vp-ocr'){ocrTest();return}
   if(a==='vp-mic'){voiceMic();return}
   if(a==='live-go'){liveGo();return}
+  if(a==='int-sub'){const sub=b.dataset.s;if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
+  if(a.startsWith('cam-')&&window.Camera){Camera.act(a,b);return}
   if(a==='go-lib'){setTab('lib');return}
   if(a==='live-mode'){LIV.mode=b.dataset.m;if(IP)IP.setMode(LIV.mode);render();return}
   if(a==='live-type'){liveType();return}

@@ -1,6 +1,6 @@
 /* Offline translation worker for Fānyì 73 (OPUS-MT zh→en and en→zh through Transformers.js).
    Model files and the runtime come from the voice packs on the device, never from the internet.
-   Messages in:  {type:'init', dir:'zh-en'|'en-zh'} · {type:'translate', id, dir, text}
+   Messages in:  {type:'init', dir:'zh-en'|'en-zh'} · {type:'translate', id, dir, text, max?}
    Messages out: {type:'ready', dir, ms} · {type:'result', id, text, ms} · {type:'error', id?, message} */
 import './store.js';
 import { env, AutoTokenizer, AutoModelForSeq2SeqLM } from './transformers.min.js';
@@ -51,7 +51,7 @@ onmessage = async (e) => {
     if (m.type === 'init') { const r = await load(m.dir); postMessage({ type: 'ready', dir: m.dir, ms: r.ms }); }
     else if (m.type === 'translate') {
       const { tok, model } = await load(m.dir), t0 = performance.now();
-      const ids = await model.generate({ ...tok(m.text), max_new_tokens: 200 });
+      const ids = await model.generate({ ...tok(m.text), max_new_tokens: Math.min(200, m.max || 200) });
       postMessage({ type: 'result', id: m.id, text: tok.batch_decode(ids, { skip_special_tokens: true })[0], ms: performance.now() - t0 });
     }
   } catch (err) { postMessage({ type: 'error', id: m.id, message: String(err && err.message || err) }); }
