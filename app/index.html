@@ -58,6 +58,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .flipzone{width:100%;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
 .bar{height:8px;background:var(--line);border-radius:6px;margin:0 0 14px;overflow:hidden}
 .bar div{height:100%;background:var(--jade);width:0;transition:width .25s}
+.scrub{position:relative;margin:-10px 0 4px}
+.scrub input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:none}
+.scrub input:focus{outline:none}
+.scrub input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.scrub input::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(to right,var(--jade) var(--p),var(--line) var(--p))}
+.scrub input::-moz-range-track{height:8px;border-radius:6px;background:linear-gradient(to right,var(--jade) var(--p),var(--line) var(--p))}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:var(--jade);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.scrub input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--jade);border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.scrubtip{position:absolute;bottom:34px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:6px 10px;border-radius:10px;font-size:.9rem;white-space:nowrap;pointer-events:none;z-index:5;display:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.scrubtip .hz{font-size:1.25rem;margin-left:6px}
+.scrub.on .scrubtip{display:block}
 .seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
 .seg button{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:5px 14px;font:inherit;font-size:.9rem;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
@@ -1140,6 +1151,38 @@ function rate(good){
 const resumeBanner=(n,mode)=>resumed&&n.pos>0&&n.pos<n.order.length?`<div class="banner"><span>Picked up where you left off: card ${n.pos+1} of ${n.order.length}.</span><button class="link" data-a="restart">Start over</button></div>`:'';
 const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mode==='cards'&&n.pos===0?' disabled':''}>‹ Previous</button><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="next">Next ›</button></div>
   <p class="note">${n.shuf?'Shuffled order. <button class="link" data-a="unshuffle">Back to original order</button>':''}</p>`;
+/* Draggable progress line: drag to jump to any card */
+const scrubBar=(n,len,at)=>{
+  if(len<2)return `<div class="bar"><div style="width:${at>=len?100:0}%"></div></div>`;
+  const v=Math.min(at,len-1)+1,p=at>=len?100:scrubPct(v,len);
+  return `<div class="scrub" id="scrub"><input type="range" id="scrubIn" min="1" max="${len}" step="1" value="${v}" style="--p:${p}%" aria-label="Jump to card" aria-valuetext="Card ${v} of ${len}"><div class="scrubtip" id="scrubTip" aria-hidden="true"></div></div>`;
+};
+const scrubPct=(v,len)=>len<2?0:+(100*(v-1)/(len-1)).toFixed(2);
+let scrubbing=false,scrubPend=false;
+function scrubShow(el){
+  const len=+el.max,v=+el.value,p=scrubPct(v,len),n=nav('cards'),c=cmap().get(n.order[v-1]);
+  el.style.setProperty('--p',p+'%');el.setAttribute('aria-valuetext',`Card ${v} of ${len}`);
+  const tip=$('scrubTip'),box=$('scrub');if(!tip||!box)return;
+  tip.innerHTML=`Card ${v} of ${len}${c?`<span class="hz">${esc(c[0])}</span>`:''}`;
+  const w=box.clientWidth,tw=tip.offsetWidth||0,thumb=22,x=thumb/2+(w-thumb)*p/100;
+  tip.style.left=Math.max(tw/2,Math.min(w-tw/2,x))+'px';
+}
+function scrubEnd(){
+  if(!scrubbing)return;
+  const s=$('scrubIn');
+  // Finger or mouse lifted: go to the chosen card now (some browsers send 'change' after this)
+  if(s&&+s.value!==nav('cards').pos+1){scrubGo(s);return}
+  scrubbing=false;
+  const b=$('scrub');if(b)b.classList.remove('on');
+  if(scrubPend){scrubPend=false;render()}
+}
+function scrubGo(el){
+  const n=nav('cards'),len=n.order.length,v=Math.max(1,Math.min(len,+el.value));
+  scrubbing=false;scrubPend=false;
+  if(n.pos!==v-1){n.pos=v-1;flipped=false;resumed=false;save()}
+  render();
+  const s=$('scrubIn');if(s&&document.activeElement!==s)try{s.focus({preventScroll:true})}catch(e){}
+}
 function cardsView(){
   const n=nav('cards'),len=n.order.length;
   let h=resumeBanner(n,'cards');
@@ -1149,14 +1192,14 @@ function cardsView(){
   }
   if(n.pos>=len){
     const cs=viewCards('cards'),k=cs.filter(c=>(S.boxes[c[7]]||0)>=3).length,all=S.ui.filter==='all';
-    return h+`<div class="bar"><div style="width:100%"></div></div><div class="panel"><p class="mid hz">做得好</p>
+    return h+scrubBar(n,len,len)+`<div class="panel"><p class="mid hz">做得好</p>
       <p class="en">You’ve been through all ${len} cards.${all?` ${k} of ${cs.length} are marked as known.`:''}</p>
       <div class="row"><button class="btn primary" data-a="restart">Start again</button><button class="btn" data-a="shuffle">Shuffle and start</button>${all&&k<cs.length?'<button class="btn" data-a="learning">Only cards still learning</button>':''}</div></div>
       <div class="ctrl"><button class="btn" data-a="prev">‹ Previous</button></div>`;
   }
   const c=cmap().get(n.order[n.pos]);
-  const st=sentOf(c),pct=Math.round(100*n.pos/len);
-  h+=`<div class="bar" role="progressbar" aria-label="Progress through the deck" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div><div class="panel">`;
+  const st=sentOf(c);
+  h+=scrubBar(n,len,n.pos)+`<div class="panel">`;
   if(!flipped){
     h+=`<button class="flipzone" data-a="flip" aria-label="Reveal answer"><div class="big hz" style="${bigFS(c[0])}">${esc(c[0])}</div><p class="hint">Say it in your head, then tap to reveal</p></button>
     <div class="row"><button class="btn" data-a="listen">Listen</button><button class="btn primary" data-a="flip">Show answer</button></div>`;
@@ -1368,6 +1411,7 @@ function renderBar(){
 }
 function render(){
   if(!ready)return;
+  if(scrubbing&&$('scrubIn')){scrubPend=true;return}
   const dn=$('deckName');if(dn)LIB.name=dn.value;
   const at=$('anaText');if(at)ANA.text=at.value;const ad=$('anaDeck');if(ad)ANA.deck=ad.value;
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
@@ -1403,8 +1447,9 @@ $('decks').addEventListener('click',e=>{
   const b=e.target.closest('[data-f]');if(!b)return;
   S.ui.filter=b.dataset.f;flipped=false;resumed=false;save();render();
 });
-view.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
+view.addEventListener('input',e=>{if(e.target.id==='scrubIn'){scrubShow(e.target);return}if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
 view.addEventListener('change',e=>{
+  if(e.target.id==='scrubIn'){if(e.target.isConnected)scrubGo(e.target);return}
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(e.target.id==='fileIn'){
     const ext=f.name.split('.').pop().toLowerCase();
@@ -1415,6 +1460,8 @@ view.addEventListener('change',e=>{
     render();
   }else if(e.target.id==='restoreIn'){restoreBackup(f)}
 });
+view.addEventListener('pointerdown',e=>{if(e.target.id==='scrubIn'){scrubbing=true;$('scrub').classList.add('on');requestAnimationFrame(()=>{const s=$('scrubIn');if(s)scrubShow(s)})}});
+addEventListener('pointerup',scrubEnd);addEventListener('pointercancel',scrubEnd);
 view.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a,tab=S.ui.tab,mode=tab==='prac'?'prac':'cards';

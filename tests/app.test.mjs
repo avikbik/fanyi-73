@@ -266,3 +266,60 @@ test('Analyse: pinyin, known/learning/new from your decks, add words, works offl
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// Cards: the progress line is a slider. Dragging it jumps to any card; Next/Previous still work.
+for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, height: 800 } }], ['Android Chrome (Pixel 7)', { ...devices['Pixel 7'] }]]) {
+  test(`card slider jumps to any card on ${label}`, async () => {
+    const ctx = await browser.newContext(opts);
+    const { page, errors } = await open(ctx, FANYI());
+    await signUp(page, 'Slider', 'pass1234');
+    await page.click('#tab-cards');
+    await page.selectOption('#decks select', 'ir');
+    const len = await page.evaluate(() => nav('cards').order.length);
+    assert.ok(len > 20, 'sample deck has many cards');
+    const box = await page.locator('#scrubIn').boundingBox();
+    assert.ok(box.height >= 28, 'slider is easy to touch');
+    const y = box.y + box.height / 2, x0 = box.x + 11, x1 = box.x + box.width - 11;
+    const target = Math.round(len * 0.6), tx = x0 + (x1 - x0) * (target - 1) / (len - 1);
+    if (opts.hasTouch) {
+      // Real touch drag through the Chrome DevTools protocol, as a finger would do it
+      const cdp = await ctx.newCDPSession(page);
+      const t = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      await t('touchStart', x0);
+      for (let i = 1; i <= 10; i++) await t('touchMove', x0 + (tx - x0) * i / 10);
+      assert.equal(await page.isVisible('#scrubTip'), true, 'card number shows while dragging');
+      assert.match(await page.textContent('#scrubTip'), new RegExp(`Card ${target} of ${len}`));
+      await t('touchEnd');
+    } else {
+      await page.mouse.move(x0, y); await page.mouse.down();
+      await page.mouse.move(tx, y, { steps: 10 });
+      assert.equal(await page.isVisible('#scrubTip'), true, 'card number shows while dragging');
+      const tip = await page.textContent('#scrubTip');
+      assert.match(tip, new RegExp(`Card ${target} of ${len}`));
+      // A background redraw during the drag must not interrupt it
+      await page.evaluate(() => render());
+      await page.mouse.up();
+    }
+    await page.waitForFunction(t => nav('cards').pos === t - 1, target);
+    const word = await page.evaluate(() => cmap().get(nav('cards').order[nav('cards').pos])[0]);
+    assert.equal((await page.textContent('.big.hz')).trim(), word);
+    assert.match(await page.textContent('.note:last-of-type'), new RegExp(`Card ${target} of ${len}`));
+    assert.equal(await page.isVisible('#scrubTip'), false);
+    // Next and Previous still step one card
+    await page.click('[data-a="next"]');
+    assert.equal(await page.evaluate(() => nav('cards').pos), target);
+    await page.click('[data-a="prev"]'); await page.click('[data-a="prev"]');
+    assert.equal(await page.evaluate(() => nav('cards').pos), target - 2);
+    // Keyboard on the slider (desktop): arrow keys move it one card
+    if (!opts.hasTouch) {
+      await page.focus('#scrubIn'); await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(t => nav('cards').pos === t - 1, target);
+    }
+    // Position is saved like before
+    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+    await page.click('#tab-cards');
+    assert.equal(await page.evaluate(() => nav('cards').pos), opts.hasTouch ? target - 2 : target - 1);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
