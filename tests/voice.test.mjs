@@ -2,7 +2,8 @@
 // Run: npm run build && npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, devices } from 'playwright';
 import { serve } from './serve.mjs';
@@ -38,8 +39,24 @@ let srv, browser;
 before(async () => {
   assert.ok(existsSync(join(SITE, 'index.html')), 'run npm run build first');
   srv = await serve({ '/fanyi-73/': SITE });
+  // The sample page becomes the camera picture: draw it on a dark table in a browser and save it as a Y4M video.
+  const b0 = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const p0 = await b0.newPage(); await p0.goto(srv.url + '/fanyi-73/manifest.webmanifest');
+  const yuv = await p0.evaluate(async () => {
+    const W = 1280, H = 960, img = await createImageBitmap(await (await fetch('voice/test-page.jpg')).blob());
+    const c = new OffscreenCanvas(W, H), g = c.getContext('2d'); g.fillStyle = '#3b3530'; g.fillRect(0, 0, W, H);
+    g.drawImage(img, (W - img.width * 0.9) / 2, (H - img.height * 0.9) / 2, img.width * 0.9, img.height * 0.9);
+    const d = g.getImageData(0, 0, W, H).data, out = new Uint8Array(W * H * 3 / 2);
+    for (let i = 0; i < W * H; i++) out[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    for (let y = 0; y < H / 2; y++) for (let x = 0; x < W / 2; x++) { const i = ((y * 2) * W + x * 2) * 4, r = d[i], gg = d[i + 1], b = d[i + 2];
+      out[W * H + y * W / 2 + x] = 128 - 0.169 * r - 0.331 * gg + 0.5 * b; out[W * H * 5 / 4 + y * W / 2 + x] = 128 + 0.5 * r - 0.419 * gg - 0.081 * b; }
+    return Array.from(out);
+  });
+  await b0.close();
+  const y4m = join(tmpdir(), 'fanyi-camera.y4m');
+  writeFileSync(y4m, Buffer.concat([Buffer.from('YUV4MPEG2 W1280 H960 F15:1 Ip A1:1 C420jpeg\nFRAME\n'), Buffer.from(yuv)]));
   // The test clip plays as the microphone, so the live interpreter can be tested without a person speaking.
-  const args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + resolve('app/voice/test-zh-en.wav')];
+  const args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + resolve('app/voice/test-zh-en.wav'), '--use-file-for-fake-video-capture=' + y4m];
   browser = await chromium.launch({ args, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 });
 after(async () => { await browser?.close(); srv?.close(); });
@@ -93,6 +110,70 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.match(log, /国务院总理作政府工作报告/, log);
   const wrong = [...log.matchAll(/([\d.]+)% characters wrong/g)].map(x => +x[1]);
   assert.equal(wrong.length, 2, log); assert.ok(wrong.every(x => x < 12), log);
+
+  // Camera translator, still offline: Interpreter → Camera, photograph the page, read and translate it.
+  const stored = () => page.evaluate(async () => {
+    const dump = (name) => new Promise(res => { const r = indexedDB.open(name); r.onsuccess = () => { const db = r.result, out = [];
+      const t = db.transaction(db.objectStoreNames, 'readonly'); for (const n of db.objectStoreNames) { const q = t.objectStore(n).getAllKeys(); q.onsuccess = () => out.push(...q.result.map(k => n + ':' + k)); }
+      t.oncomplete = () => { db.close(); res(out.sort()); }; }; });
+    const ls = Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k).length);
+    const cached = (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat().sort();
+    return { idb: [...await dump('fanyi-73'), ...await dump('fanyi-73-models')], ls, cached };
+  });
+  const before = await stored();
+  const external = []; page.on('request', r => { if (!r.url().startsWith(srv.url) && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) external.push(r.url()); });
+  await page.click('#tab-int');
+  await page.click('[data-a="int-sub"][data-s="cam"]');
+  await page.waitForSelector('#camPanel .camready b');
+  assert.match(await page.textContent('#camPanel .camready'), /Offline ready/);
+  await page.click('[data-a="cam-open"]');
+  await page.waitForFunction(() => { const v = document.querySelector('#camStage video'); return v && v.videoWidth > 0; }, null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => Camera.state.stream.getVideoTracks()[0].readyState), 'live');
+  await page.click('[data-a="cam-shot"]');
+  await page.waitForSelector('#camStage canvas');
+  assert.equal(await page.evaluate(() => Camera.state.stream), null, 'camera is off after capture');
+  // Crop to the page (straightening it), enhance, then translate.
+  await page.click('[data-a="cam-crop"]');
+  await page.evaluate(() => { Camera.state.crop = [[60, 230], [1220, 230], [1220, 730], [60, 730]]; });
+  await page.click('[data-a="cam-cropok"]');
+  assert.deepEqual(await page.evaluate(() => [Camera.state.cv.width, Camera.state.cv.height]), [1160, 500]);
+  await page.click('[data-a="cam-enh"]');
+  await page.click('[data-a="cam-go"]');
+  await page.waitForFunction(() => Camera.state.sents.length && !Camera.state.busy, null, { timeout: 180000 });
+  const cam = await page.evaluate(() => ({ lines: Camera.state.lines.map(l => l.text), sents: Camera.state.sents.map(s => [s.dir, s.src, s.out, s.state]) }));
+  console.log('camera read:', JSON.stringify(cam, null, 1));
+  assert.ok(cam.lines.length >= 4, JSON.stringify(cam.lines));
+  assert.ok(cam.lines.join('').includes('国务院总理作政府工作报告'), cam.lines.join('\n'));
+  assert.ok(cam.sents.length >= 2 && cam.sents.every(s => s[0] === 'zh-en' && s[3] === 'done' && s[2]), JSON.stringify(cam.sents));
+  assert.match(cam.sents.map(s => s[2]).join(' '), /Prime Minister|Premier|State Council|government/i);
+  assert.ok(await page.$('#camPanel polygon.ln'), 'boxes drawn over the photo');
+  if (process.env.CAMSHOT) { await page.setViewportSize({ width: 412, height: 2400 }); await page.screenshot({ path: process.env.CAMSHOT }); await page.setViewportSize({ width: 412, height: 839 }); }
+  // Correct a line, translate again: only that sentence is translated again.
+  const n0 = await page.evaluate(() => Camera.state.n);
+  await page.fill('#camL0', '欢迎光临');
+  await page.click('[data-a="cam-go"]');
+  await page.waitForFunction(() => !Camera.state.busy && Camera.state.sents.every(s => s.state === 'done'), null, { timeout: 120000 });
+  assert.equal(await page.evaluate(() => Camera.state.sents[0].src.startsWith('欢迎光临')), true);
+  assert.ok(await page.evaluate(n0 => Camera.state.n - n0, n0) <= 2, 'unchanged sentences come from memory');
+  // A photo chosen from the phone, rotated.
+  await page.setInputFiles('#camFile', resolve('app/voice/test-page.jpg'));
+  await page.waitForFunction(() => Camera.state.cv && Camera.state.cv.width === 1340);
+  await page.click('[data-a="cam-rot"]');
+  assert.deepEqual(await page.evaluate(() => [Camera.state.cv.width, Camera.state.cv.height]), [538, 1340]);
+  // Clear, then nothing about the photo is anywhere in storage, and nothing went to the internet.
+  await page.click('[data-a="cam-clear"]');
+  assert.equal(await page.evaluate(() => Camera.state.cv), null);
+  const after = await stored();
+  assert.deepEqual(after.idb, before.idb);
+  // localStorage: same keys, and none grew by more than a few bytes (the remembered Camera screen choice).
+  const sizes = (l) => Object.fromEntries(l.map(x => { const i = x.lastIndexOf('='); return [x.slice(0, i), +x.slice(i + 1)]; }));
+  const lb = sizes(before.ls), la = sizes(after.ls);
+  assert.deepEqual(Object.keys(la).sort(), Object.keys(lb).sort());
+  for (const k in la) assert.ok(la[k] - lb[k] < 100, `${k} grew by ${la[k] - lb[k]} bytes`);
+  assert.deepEqual(after.cached.filter(u => !before.cached.includes(u)), []);
+  assert.deepEqual(external, []);
+  await page.click('[data-a="int-sub"][data-s="live"]');
+  await page.click('#tab-lib');
 
   // Packs are stored once: nothing under models/ is copied into the app's offline cache.
   const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat());

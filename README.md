@@ -64,6 +64,18 @@ pieces are held for 1.5 s and joined to the next one, so whole sentences are tra
 order while listening continues. **Auto** picks the direction per sentence from the language heard. You can also
 type a sentence. Phase 5 moves this into its own Interpret tab.
 
+### Camera translator
+
+**Interpreter → Camera** (`app/camera.js`) photographs printed Chinese or English and translates it on the phone. Open
+camera (rear by default, Switch camera for the front one) or Choose photo, then Capture, Retake, Rotate, Crop (drag four
+corners; this also straightens a page shot at an angle), Enhance (evens out brightness and contrast, then sharpens) and
+Clear. Translate reads the text with the Camera reading pack, shows it as editable lines (lines read with under 80%
+confidence are highlighted) with boxes on the photo, joins wrapped lines into sentences, and translates each sentence with
+the translation packs. On bilingual signs only the Chinese parts are translated, and translation length is capped to the
+input. Translate again re-translates only the sentences you changed. The photo exists only in memory: it is never
+written to storage, cached or sent anywhere, and the camera stops after capture, on leaving the screen or the app, and
+on Clear. The browser test checks this with the network off and by comparing all storage before and after.
+
 ## Offline PC version (CD or USB stick)
 
 An add-on that packs the whole app and its voice packs (about 640 MB, fits a 700 MB CD) with a small starter, so it
