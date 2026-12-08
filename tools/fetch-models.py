@@ -1,6 +1,6 @@
 """Downloads the packs listed in tools/models.json into app/models/ and writes app/models/manifest.json.
 Files over 95 MB are split into numbered parts, because GitHub refuses files over 100 MB; the app joins them.
-Runs in GitHub Actions (.github/workflows/models.yml), which can reach Hugging Face and GitHub releases."""
+Runs in GitHub Actions (.github/workflows/models.yml), which can reach Hugging Face, GitHub releases and npm."""
 import hashlib, json, os, shutil, subprocess, tarfile, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +24,15 @@ tmp = os.path.join(ROOT, '.models-tmp'); os.makedirs(tmp, exist_ok=True)
 for p in cfg['packs']:
     pdir = os.path.join(OUT, p['id']); os.makedirs(pdir, exist_ok=True)
     src = {}
-    if 'archive' in p:
+    if 'npm' in p:
+        # An npm package tarball; "files" maps each name in the pack to its path inside the tarball.
+        arc = os.path.join(tmp, p['id'] + '.tgz'); get(p['npm'], arc)
+        with tarfile.open(arc) as t:
+            for name, inner in p['files'].items():
+                m = t.getmember(inner); m.name = p['id'] + '-' + name
+                t.extract(m, tmp, filter='data'); src[name] = os.path.join(tmp, m.name)
+        p['files'] = list(p['files']); p['revision'] = p['npm']
+    elif 'archive' in p:
         arc = os.path.join(tmp, p['id'] + '.tar.bz2'); get(p['archive'], arc)
         with tarfile.open(arc) as t:
             for m in t.getmembers():
@@ -56,7 +64,7 @@ for p in cfg['packs']:
             shutil.copy(s, dest)
         files.append({'name': f, 'bytes': size, 'sha256': digest, **({'parts': parts} if parts else {})})
     manifest['packs'].append({'id': p['id'], 'name': p['name'], 'license': p['license'], 'credit': p['credit'],
-                              'source': p.get('hf') or p['archive'], 'revision': p['revision'],
+                              'source': p.get('hf') or p.get('npm') or p['archive'], 'revision': p['revision'],
                               'bytes': sum(x['bytes'] for x in files), 'files': files})
 shutil.rmtree(tmp)
 json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

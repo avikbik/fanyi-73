@@ -115,6 +115,32 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ocr-v5",
+      "name": "Camera reading (Chinese + English text in photos)",
+      "license": "Apache-2.0",
+      "credit": "PaddleOCR PP-OCRv5 mobile detection + recognition, via npm pdfmarkdown-ppocrv5-models 1.0.0",
+      "source": "https://registry.npmjs.org/pdfmarkdown-ppocrv5-models/-/pdfmarkdown-ppocrv5-models-1.0.0.tgz",
+      "revision": "https://registry.npmjs.org/pdfmarkdown-ppocrv5-models/-/pdfmarkdown-ppocrv5-models-1.0.0.tgz",
+      "bytes": 21530220,
+      "files": [
+        {
+          "name": "det.ort",
+          "bytes": 4896928,
+          "sha256": "30acfc4e21f2a23669d01a75aaeb92190f96874613108a0f7086bed264420abc"
+        },
+        {
+          "name": "rec.onnx",
+          "bytes": 16559278,
+          "sha256": "d253c3cbee6e507828a5271a30ab0ec8ae7c2a99d0cc8e6f844fe380809d22b3"
+        },
+        {
+          "name": "dict.txt",
+          "bytes": 74014,
+          "sha256": "9dfc80c50b6cb07399a47a7cf25d11db475fb4ad0e1fc96b2eff6467c8166ff3"
+        }
+      ]
     }
   ]
 }

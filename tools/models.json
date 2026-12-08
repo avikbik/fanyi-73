@@ -1,5 +1,5 @@
 {
-  "note": "Voice and translation packs for Fānyì 73. The fetch-models workflow downloads these files into app/models/ and writes app/models/manifest.json with sizes and SHA-256 checksums. Edit this file to change a pack; the workflow runs when it changes.",
+  "note": "Voice, translation and camera-reading packs for Fānyì 73. The fetch-models workflow downloads these files into app/models/ and writes app/models/manifest.json with sizes and SHA-256 checksums. Edit this file to change a pack; the workflow runs when it changes.",
   "packs": [
     {
       "id": "asr-para",
@@ -44,6 +44,18 @@
         "onnx/encoder_model_quantized.onnx",
         "onnx/decoder_model_merged_quantized.onnx"
       ]
+    },
+    {
+      "id": "ocr-v5",
+      "name": "Camera reading (Chinese + English text in photos)",
+      "license": "Apache-2.0",
+      "credit": "PaddleOCR PP-OCRv5 mobile detection + recognition, via npm pdfmarkdown-ppocrv5-models 1.0.0",
+      "npm": "https://registry.npmjs.org/pdfmarkdown-ppocrv5-models/-/pdfmarkdown-ppocrv5-models-1.0.0.tgz",
+      "files": {
+        "det.ort": "package/detection/PP-OCRv5_mobile_det_infer.ort",
+        "rec.onnx": "package/recognition/PP-OCRv5_mobile_rec_infer.onnx",
+        "dict.txt": "package/recognition/ppocrv5_dict.txt"
+      }
     }
   ]
 }

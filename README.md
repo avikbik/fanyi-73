@@ -31,7 +31,7 @@ The **Words** tab splits pasted or typed Chinese into words, shows pinyin over e
 
 In **Settings → Voice packs** you download the files that let Fānyì 73 listen and translate with no internet.
 They are stored on the device (IndexedDB database `fanyi-73-models`), so Hànyǔ 73's updates can't remove them.
-Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 630 MB in all.
+Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 650 MB in all.
 
 | Pack | Size | What it is | Licence |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Each file is checked by size and SHA-256 after download. Download over Wi-Fi: ab
 | Speech recognition | 83 MB | Paraformer small (Chinese + English) with the Silero voice detector, run by sherpa-onnx | Apache-2.0, MIT |
 | Translation Chinese → English | 252 MB | Helsinki-NLP OPUS-MT zh-en (ONNX, 8-bit) | CC-BY-4.0 |
 | Translation English → Chinese | 252 MB | Helsinki-NLP OPUS-MT en-zh (ONNX, 8-bit) | CC-BY-4.0 |
+| Camera reading | 21.5 MB | PaddleOCR PP-OCRv5 mobile text detection + recognition (simplified, traditional, English), from npm `pdfmarkdown-ppocrv5-models` | Apache-2.0 |
 
 The model files are copies kept in this repository under `app/models/`, served from GitHub Pages.
 `tools/models.json` lists them; the **Voice packs** workflow (`.github/workflows/models.yml`) runs
@@ -46,7 +47,14 @@ The model files are copies kept in this repository under `app/models/`, served f
 and write `app/models/manifest.json`. `tools/build-voice.mjs` copies the engines from npm at build time.
 
 **Test on this device** runs a speed test (recognise a recorded Chinese/English clip, then translate a
-sentence both ways) and **Test with my voice** listens to the microphone. Both work in airplane mode.
+sentence both ways) and **Test with my voice** listens to the microphone. **Test camera reading** reads a sample
+photo (`app/voice/test-page.jpg`) and reports speed and the share of characters read wrong. All work in airplane mode.
+
+Camera reading (`app/voice/ocr-core.mjs`, run in `app/voice/ocr-worker.mjs`) is plain JavaScript around the two
+PaddleOCR models, with no OpenCV: it finds text areas, cuts each one out straight (tall columns are read as vertical
+text, right to left), reads it, and sorts the lines into reading order with a confidence per line. It uses the engine
+pack's onnxruntime-web, on WebGPU where the browser has it and WebAssembly otherwise. The interpreter does not need
+the Camera reading pack.
 
 ### Live interpreter (test version)
 
