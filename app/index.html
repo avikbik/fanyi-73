@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -69,6 +69,33 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .scrubtip{position:absolute;bottom:34px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:6px 10px;border-radius:10px;font-size:.9rem;white-space:nowrap;pointer-events:none;z-index:5;display:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .scrubtip .hz{font-size:1.25rem;margin-left:6px}
 .scrub.on .scrubtip{display:block}
+.audhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.audhead h2{margin:0;font-size:1.05rem}
+.audhead .pos{font-weight:600;color:var(--jade)}
+.audctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.audctl.three{grid-template-columns:repeat(3,1fr)}
+.audctl .btn{padding:10px 4px}
+.audset{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.audset .lbl{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 6px}
+.audset .seg{justify-content:flex-start;margin-bottom:0}
+.audset input[type=range]{width:100%;accent-color:var(--jade)}
+.audset select{margin-top:6px}
+.vstat{font-size:.88rem;color:var(--mute);margin:8px 0 0}
+.vstat b{color:var(--ink)}
+.vstat .ok{color:var(--ok);font-weight:600}.vstat .no{color:var(--bad);font-weight:600}
+.audnote{min-height:1.2em;font-size:.88rem;color:var(--mute);margin:8px 0 0;text-align:center}
+.audlist{position:relative;list-style:none;margin:12px 0 0;padding:0;max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.audlist li{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.audlist li:last-child{border-bottom:0}
+.audlist .n{color:var(--mute);font-size:.78rem;min-width:2.4em;text-align:right;flex:none}
+.audlist .w{font-size:1.3rem;flex:none}
+.audlist .p{font-size:.88rem;flex:none}
+.audlist .e{color:var(--mute);font-size:.9rem;flex:1;min-width:0}
+.audlist li.on{background:var(--bg);box-shadow:inset 4px 0 0 var(--jade)}
+.audlist li.on .w{color:var(--jade);font-weight:700}
+.audlist li.on .n{color:var(--jade);font-weight:700}
+.audlist li.ph-zh .w{text-decoration:underline;text-decoration-color:var(--jade);text-underline-offset:5px}
+.audlist li.ph-en .e{color:var(--ink);font-weight:600}
 .seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
 .seg button{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:5px 14px;font:inherit;font-size:.9rem;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
@@ -1151,6 +1178,82 @@ function rate(good){
 const resumeBanner=(n,mode)=>resumed&&n.pos>0&&n.pos<n.order.length?`<div class="banner"><span>Picked up where you left off: card ${n.pos+1} of ${n.order.length}.</span><button class="link" data-a="restart">Start over</button></div>`:'';
 const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mode==='cards'&&n.pos===0?' disabled':''}>‹ Previous</button><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="next">Next ›</button></div>
   <p class="note">${n.shuf?'Shuffled order. <button class="link" data-a="unshuffle">Back to original order</button>':''}</p>`;
+/* ---------- Audio tab (inside Cards): listen to a lesson, Chinese then English ---------- */
+const AUDDEF={speed:1,gap1:0.8,gap2:1.5,repeat:'once',zhVoice:'',enVoice:''};
+const audSet=()=>Object.assign({},AUDDEF,S.ui.aud||{});
+const AUDX={key:'',items:[]};
+let AUD=null;
+function audItems(){
+  const d=curDeck(),key=S.ui.deck+'|'+S.ui.cat+'|'+d.cards.length;
+  if(AUDX.key!==key){
+    AUDX.key=key;
+    let cs=d.cards;if(S.ui.cat!=='All')cs=cs.filter(x=>x[6]===S.ui.cat);
+    AUDX.items=cs.map(c=>({zh:c[0],py:c[1],en:c[2],enSay:CardAudio.cleanEn(c[2])}));
+    if(AUD)AUD.reset();
+  }
+  return AUDX.items;
+}
+function audSession(){
+  if(!AUD&&window.CardAudio)AUD=CardAudio.createSession({items:audItems,settings:audSet,onChange:audPatch});
+  return AUD;
+}
+function audSave(o){S.ui.aud=Object.assign(audSet(),o);save()}
+// Updates only the parts that change while listening, so the word list keeps its scroll position.
+function audPatch(){
+  const list=$('audList');if(!list||!AUD)return;
+  const st=AUD.state,n=AUDX.items.length,on=st.state!=='stop';
+  const old=list.querySelector('li.on');if(old)old.className='';
+  const li=list.children[st.i];
+  if(li){
+    li.className='on'+(on&&(st.phase==='zh'||st.phase==='en')?' ph-'+st.phase:'');
+    if(on&&(li.offsetTop<list.scrollTop||li.offsetTop+li.offsetHeight>list.scrollTop+list.clientHeight))list.scrollTop=Math.max(0,li.offsetTop-list.clientHeight/3);
+  }
+  const pos=$('audPos');if(pos)pos.textContent=n?`Word ${Math.min(st.i+1,n)} of ${n}`:'';
+  const bar=$('audBar');if(bar)bar.style.width=(n?Math.round(100*(st.phase==='done'?n:st.i+(on?1:0))/n):0)+'%';
+  const dis=(id,v)=>{const b=$(id);if(b)b.disabled=v};
+  dis('audPause',st.state!=='play');dis('audResume',st.state!=='pause');dis('audStop',!on);
+  dis('audPrev',!n||st.i<=0);dis('audNext',!n||st.i>=n-1);dis('audReplay',!n);dis('audPlay',!n);
+  const note=$('audNote');if(note)note.textContent=st.phase==='done'?'Finished. Press Play all to listen again.':st.state==='pause'?'Paused.':st.note||'';
+}
+function audView(){
+  if(!window.CardAudio)return `<div class="panel"><p class="en">Audio couldn’t load. Connect to the internet once and reopen the app.</p></div>`;
+  const items=audItems(),n=items.length,a=audSet(),ses=audSession(),st=ses.state;
+  const ds=allDecks(),title=esc(ds[S.ui.deck]?ds[S.ui.deck].name:'')+(S.ui.cat!=='All'?' · '+esc(S.ui.cat):'');
+  const zv=CardAudio.voicesFor('zh'),ev=CardAudio.voicesFor('en');
+  const zp=CardAudio.pickVoice('zh',a.zhVoice),ep=CardAudio.pickVoice('en',a.enVoice);
+  const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
+  const vname=v=>v?esc(v.name)+(v.localService?'':' (may need internet)'):'';
+  const zdef=zv[0];
+  let h=`<div class="panel">
+  <div class="audhead"><h2>${title}</h2><span class="pos" id="audPos">${n?`Word ${Math.min(st.i+1,n)} of ${n}`:''}</span></div>
+  <div class="bar" style="margin:8px 0 0"><div id="audBar" style="width:0%"></div></div>`;
+  if(!n)return h+`<p class="en">This list has no words.</p></div>`;
+  h+=`<div class="audctl"><button class="btn primary" id="audPlay" data-a="aud-play">Play all</button><button class="btn" id="audPause" data-a="aud-pause">Pause</button><button class="btn" id="audResume" data-a="aud-resume">Resume</button><button class="btn" id="audStop" data-a="aud-stop">Stop</button></div>
+  <div class="audctl three"><button class="btn" id="audPrev" data-a="aud-prev">‹ Previous</button><button class="btn" id="audReplay" data-a="aud-replay">Replay word</button><button class="btn" id="audNext" data-a="aud-next">Next ›</button></div>
+  <p class="audnote" id="audNote" role="status"></p>
+  <ol class="audlist hz-list" id="audList">${items.map((it,i)=>`<li data-a="aud-row" data-i="${i}"><span class="n">${i+1}</span><span class="w hz">${esc(it.zh)}</span><span class="p">${pyHTML(it.py)}</span><span class="e">${esc(it.enSay||it.en||'')}</span></li>`).join('')}</ol>
+  <div class="audset">
+    <span class="lbl">Speed</span>${seg('aud-speed',a.speed,[[0.75,'0.75×'],[1,'1×'],[1.25,'1.25×'],[1.5,'1.5×']])}
+    <span class="lbl">Repeat</span>${seg('aud-rep',a.repeat,[['once','Play once'],['word','Repeat word'],['lesson','Repeat this list']])}
+    <span class="lbl" id="audG1L">Pause between Chinese and English: ${a.gap1.toFixed(1)} s</span><input type="range" id="audGap1" min="0.2" max="3" step="0.1" value="${a.gap1}" aria-label="Pause between Chinese and English, seconds">
+    <span class="lbl" id="audG2L">Pause before the next word: ${a.gap2.toFixed(1)} s</span><input type="range" id="audGap2" min="0.5" max="6" step="0.1" value="${a.gap2}" aria-label="Pause before the next word, seconds">
+    <span class="lbl">Voices</span>
+    <p class="vstat" style="margin-top:0">Chinese: ${zp?`<span class="ok">${vname(zp)}</span>${zp===zdef?', the same voice as the Word and Sentence buttons':''}`:'<span class="no">none found</span>, so the phone’s default voice is used, as on the Word button'}.<br>English: ${ep?`<span class="ok">${vname(ep)}</span>`:'<span class="no">none found</span>, so meanings are shown but not read'}.</p>
+    ${zv.length>1?`<select id="audZhV" aria-label="Chinese voice">${zv.map((v,i)=>`<option value="${esc(v.name)}"${zp&&v.name===zp.name?' selected':''}>${esc(v.name)}${i===0?' (same as Word button)':''}</option>`).join('')}</select>`:''}
+    ${ev.length>1?`<select id="audEnV" aria-label="English voice">${ev.map(v=>`<option value="${esc(v.name)}"${ep&&v.name===ep.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}
+    <p class="vstat">These are your phone’s own voices. They work offline when installed on the phone (Android: Settings → Text-to-speech → Install voice data).</p>
+  </div></div>`;
+  return h;
+}
+function audKey(e){
+  const s=audSession();if(!s)return false;const st=s.state.state;
+  if(e.key===' '){e.preventDefault();st==='play'?s.pause():st==='pause'?s.resume():s.playAll();return true}
+  if(e.key==='ArrowRight'){s.step(1);return true}
+  if(e.key==='ArrowLeft'){s.step(-1);return true}
+  return false;
+}
+if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',()=>{if(ready&&S.ui.tab==='cards'&&S.ui.audio)render()});
+
 /* Draggable progress line: drag to jump to any card */
 const scrubBar=(n,len,at)=>{
   if(len<2)return `<div class="bar"><div style="width:${at>=len?100:0}%"></div></div>`;
@@ -1184,6 +1287,7 @@ function scrubGo(el){
   const s=$('scrubIn');if(s&&document.activeElement!==s)try{s.focus({preventScroll:true})}catch(e){}
 }
 function cardsView(){
+  if(S.ui.audio)return audView();
   const n=nav('cards'),len=n.order.length;
   let h=resumeBanner(n,'cards');
   if(!len){
@@ -1406,7 +1510,7 @@ function renderBar(){
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
   h+='</div>';
-  if(t==='cards')h+=`<div class="seg"><button data-f="all" aria-pressed="${S.ui.filter==='all'}">All cards</button><button data-f="learning" aria-pressed="${S.ui.filter==='learning'}">Still learning</button></div>`;
+  if(t==='cards')h+=`<div class="seg"><button data-f="all" aria-pressed="${!S.ui.audio&&S.ui.filter==='all'}">All cards</button><button data-f="learning" aria-pressed="${!S.ui.audio&&S.ui.filter==='learning'}">Still learning</button><button data-f="audio" aria-pressed="${!!S.ui.audio}">Audio</button></div>`;
   bar.innerHTML=h;
 }
 function render(){
@@ -1416,6 +1520,7 @@ function render(){
   const at=$('anaText');if(at)ANA.text=at.value;const ad=$('anaDeck');if(ad)ANA.deck=ad.value;
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
+  if(AUD&&AUD.state.state!=='stop'&&!(S.ui.tab==='cards'&&S.ui.audio))AUD.stop();
   for(const t of['cards','int','ana','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
   renderBar();
   const t=S.ui.tab;
@@ -1426,6 +1531,7 @@ function render(){
   }
   view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
   if(t==='int'&&S.ui.isub==='cam'&&window.Camera)Camera.mount();
+  if(t==='cards'&&S.ui.audio&&AUD)audPatch();
 }
 const view=$('view');
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
@@ -1445,11 +1551,16 @@ $('decks').addEventListener('change',e=>{
 });
 $('decks').addEventListener('click',e=>{
   const b=e.target.closest('[data-f]');if(!b)return;
-  S.ui.filter=b.dataset.f;flipped=false;resumed=false;save();render();
+  if(b.dataset.f==='audio')S.ui.audio=true;else{S.ui.audio=false;S.ui.filter=b.dataset.f}
+  flipped=false;resumed=false;save();render();
 });
-view.addEventListener('input',e=>{if(e.target.id==='scrubIn'){scrubShow(e.target);return}if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
+view.addEventListener('input',e=>{if(e.target.id==='scrubIn'){scrubShow(e.target);return}
+  if(e.target.id==='audGap1'||e.target.id==='audGap2'){const g=+e.target.value,l=$(e.target.id==='audGap1'?'audG1L':'audG2L');if(l)l.textContent=(e.target.id==='audGap1'?'Pause between Chinese and English: ':'Pause before the next word: ')+g.toFixed(1)+' s';return}if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
 view.addEventListener('change',e=>{
   if(e.target.id==='scrubIn'){if(e.target.isConnected)scrubGo(e.target);return}
+  if(e.target.id==='audZhV'){audSave({zhVoice:e.target.value});return}
+  if(e.target.id==='audEnV'){audSave({enVoice:e.target.value});return}
+  if(e.target.id==='audGap1'||e.target.id==='audGap2'){const g=+e.target.value;audSave(e.target.id==='audGap1'?{gap1:g}:{gap2:g});return}
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(e.target.id==='fileIn'){
     const ext=f.name.split('.').pop().toLowerCase();
@@ -1490,6 +1601,15 @@ view.addEventListener('click',e=>{
   if(a==='live-copy'){liveCopy();return}
   if(a==='live-clear'){LIV.lines=[];if(IP)IP.lines=[];render();return}
   if(a==='vp-copy'){try{navigator.clipboard.writeText(VP.log.join('\n'))}catch(e){}flash('Test results copied. Paste them into a message.');return}
+  if(a.startsWith('aud-')){
+    const s=audSession();if(!s)return;
+    if(a==='aud-play')s.playAll();else if(a==='aud-pause')s.pause();else if(a==='aud-resume')s.resume();else if(a==='aud-stop')s.stop();
+    else if(a==='aud-prev')s.step(-1);else if(a==='aud-next')s.step(1);else if(a==='aud-replay')s.replay();
+    else if(a==='aud-row')s.playFrom(+b.dataset.i);
+    else if(a==='aud-speed'){audSave({speed:+b.dataset.v});render()}
+    else if(a==='aud-rep'){audSave({repeat:b.dataset.v});render()}
+    return;
+  }
   if(a==='flip'){flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}
@@ -1538,7 +1658,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='livType'){e.preventDefault();liveType();return}
   const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
   const t=S.ui.tab;
-  if(t==='cards'){
+  if(t==='cards'&&S.ui.audio){if(audKey(e))return}
+  else if(t==='cards'){
     if(e.key==='ArrowRight'){go('cards',1);resumed=false;render()}
     else if(e.key==='ArrowLeft'){go('cards',-1);resumed=false;render()}
     else if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();if(curCard()&&!flipped){flipped=true;render()}}
