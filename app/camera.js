@@ -10,6 +10,19 @@
   const HAN = /[㐀-鿿豈-﫿]/g, HAN1 = /[㐀-鿿豈-﫿]/, LOW = 0.8;
   const MODES = [['auto', 'Auto'], ['zh-en', '中文 → EN'], ['en-zh', 'EN → 中文']];
 
+  // The photo picker: one file input kept in the page (not inside the screen that redraws) and off-screen rather
+  // than hidden, because some Android browsers won't open a hidden one. Android shows its gallery / files chooser.
+  function picker() {
+    let i = document.getElementById('camFile');
+    if (!i) {
+      i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.id = 'camFile'; i.tabIndex = -1;
+      i.setAttribute('aria-hidden', 'true');
+      i.style.cssText = 'position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0';
+      i.addEventListener('change', () => { const f = i.files && i.files[0]; if (f) file(f); i.value = ''; });
+      document.body.appendChild(i);
+    }
+    return i;
+  }
   function init(h) {
     H = h;
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
@@ -62,9 +75,16 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     if (!f) return;
     C.err = '';
     try {
-      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+      let bmp;
+      try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); }
+      catch (e) {
+        // Older browsers: decode through an <img>, then let go of the temporary in-memory link.
+        const url = URL.createObjectURL(f), img = new Image();
+        try { img.src = url; await img.decode(); } finally { URL.revokeObjectURL(url); }
+        bmp = { width: img.naturalWidth, height: img.naturalHeight, src: img, close() {} };
+      }
       const s = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), c = canvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
-      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+      c.getContext('2d').drawImage(bmp.src || bmp, 0, 0, c.width, c.height); bmp.close();
       stop(); setPhoto(c);
     } catch (e) { C.err = 'That file couldn’t be opened as a photo.'; H.render(); }
   }
@@ -264,9 +284,9 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     if (!st.ok) return h + `<div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
     const busy = !!C.busy;
     if (C.stage === 'live') h += `<div class="row left"><button class="btn primary" data-a="cam-shot">Capture</button><button class="btn" data-a="cam-flip">Switch camera</button><button class="btn" data-a="cam-stop">Close camera</button></div>`;
-    else if (C.stage === 'start') h += `<div class="row left"><button class="btn primary" data-a="cam-open">Open camera</button><label class="btn">Choose photo<input type="file" id="camFile" accept="image/*" hidden></label></div>`;
+    else if (C.stage === 'start') h += `<div class="row left"><button class="btn primary" data-a="cam-open">Open camera</button><button class="btn" data-a="cam-pick">Choose photo</button></div>`;
     else if (C.crop) h += `<p class="sub" style="margin:8px 0 0">Drag the four corners onto the corners of the page or text.</p><div class="row left"><button class="btn primary" data-a="cam-cropok">Apply crop</button><button class="btn" data-a="cam-cropno">Cancel</button></div>`;
-    else h += `<div class="row left"><button class="btn primary" data-a="cam-go"${busy ? ' disabled' : ''}>${C.lines.length ? 'Translate again' : 'Translate'}</button><button class="btn" data-a="cam-retake"${busy ? ' disabled' : ''}>Retake</button><label class="btn">Choose photo<input type="file" id="camFile" accept="image/*" hidden${busy ? ' disabled' : ''}></label></div>
+    else h += `<div class="row left"><button class="btn primary" data-a="cam-go"${busy ? ' disabled' : ''}>${C.lines.length ? 'Translate again' : 'Translate'}</button><button class="btn" data-a="cam-retake"${busy ? ' disabled' : ''}>Retake</button><button class="btn" data-a="cam-pick"${busy ? ' disabled' : ''}>Choose photo</button></div>
     <div class="row left"><button class="btn" data-a="cam-rot"${busy ? ' disabled' : ''}>Rotate</button><button class="btn" data-a="cam-crop"${busy ? ' disabled' : ''}>Crop</button><button class="btn${C.enh ? ' primary' : ''}" data-a="cam-enh" aria-pressed="${C.enh}"${busy ? ' disabled' : ''}>Enhance</button><button class="btn" data-a="cam-clear"${busy ? ' disabled' : ''}>Clear</button></div>`;
     if (C.stage !== 'start') {
       let svg = '';
@@ -317,6 +337,7 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     else if (a === 'cam-stop') stop();
     else if (a === 'cam-flip') { C.facing = C.facing === 'environment' ? 'user' : 'environment'; open(); }
     else if (a === 'cam-shot') capture();
+    else if (a === 'cam-pick') { C.err = ''; picker().click(); }
     else if (a === 'cam-retake') { open(); }
     else if (a === 'cam-rot') rotate();
     else if (a === 'cam-crop') cropStart();
