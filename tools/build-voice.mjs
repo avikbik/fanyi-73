@@ -28,6 +28,8 @@ export function buildVoice(out) {
   copyFileSync(new URL('sherpa-onnx/sherpa-onnx-vad.js', nm), `${out}/voice/sherpa-onnx-vad.js`);
   copyFileSync(new URL('@huggingface/transformers/dist/transformers.min.js', nm), `${out}/voice/transformers.min.js`);
   copyFileSync(new URL('onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs', nm), `${out}/voice/ort-wasm-simd-threaded.asyncify.mjs`);
+  // Camera reading uses the same runtime (and the same ort.wasm) directly, through its WebGPU + WebAssembly loader.
+  copyFileSync(new URL('onnxruntime-web/dist/ort.webgpu.min.mjs', nm), `${out}/voice/ort.webgpu.min.mjs`);
   const engine = [
     ['sherpa-onnx.wasm', 'sherpa-onnx/sherpa-onnx-wasm-nodejs.wasm'],
     ['ort.wasm', 'onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm'],

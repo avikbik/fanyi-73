@@ -20,7 +20,7 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 
 test('every voice pack file in the manifest is in the built site with the right size', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'mt-zh-en', 'mt-en-zh']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'mt-zh-en', 'mt-en-zh', 'ocr-v5']);
   for (const p of m.packs) {
     let total = 0;
     for (const f of p.files) {
@@ -61,7 +61,7 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
   await page.click('[data-a="vp-all"]');
-  await page.waitForFunction(() => VP.list.length === 4 && VP.list.every(x => x.current) && !VP.busy, null, { timeout: 600000 });
+  await page.waitForFunction(() => VP.list.length === 5 && VP.list.every(x => x.current) && !VP.busy, null, { timeout: 600000 });
   assert.equal(await page.evaluate(() => VP.err), '');
 
   const runTest = async () => {
@@ -83,6 +83,16 @@ test('download all packs, run the speed test, then run it again offline', { time
   log = await runTest();
   assert.match(log, /Done/, log);
   assert.match(log, /国际关系/, log);
+
+  // Camera reading, offline: the sample photo is read on the device, accurately.
+  await page.click('[data-a="vp-ocr"]');
+  await page.waitForFunction(() => !VP.testing && VP.log.length > 1, null, { timeout: 300000 });
+  log = await page.evaluate(() => VP.log.join('\n'));
+  console.log(log);
+  assert.match(log, /Done/, log);
+  assert.match(log, /国务院总理作政府工作报告/, log);
+  const wrong = [...log.matchAll(/([\d.]+)% characters wrong/g)].map(x => +x[1]);
+  assert.equal(wrong.length, 2, log); assert.ok(wrong.every(x => x < 12), log);
 
   // Packs are stored once: nothing under models/ is copied into the app's offline cache.
   const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat());

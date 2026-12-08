@@ -897,6 +897,8 @@ function anaAdd(list){
 /* ---------- voice packs and device test ---------- */
 let VP={ready:false,list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
 const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
+// Packs only the camera needs; the interpreter needs all the others. Both need the engine.
+const CAMPACKS=['ocr-v5'],voicePacks=()=>VP.list.filter(p=>!CAMPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
   try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
@@ -922,7 +924,7 @@ function voiceHTML(){
   if(!PWA)return'';
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
   const all=VP.list.reduce((a,p)=>a+p.bytes,0),left=VP.list.filter(p=>!p.current),need=left.reduce((a,p)=>a+p.bytes,0);
-  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter needs these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition and translation work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
+  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter and camera reading need these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition, camera reading and translation work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
   for(const p of VP.list){
     const busy=VP.busy===p.id;
     h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
@@ -931,10 +933,10 @@ function voiceHTML(){
   }
   if(left.length&&!VP.busy)h+=`<div class="row left"><button class="btn primary" data-a="vp-all">Download all (${mb(need)})</button></div>`;
   if(VP.err)h+=`<p class="err" role="alert">${esc(VP.err)}</p>`;
-  const ok=VP.list.length&&!left.length;
-  h+=`</div><div class="panel"><h2>Test on this device</h2><p class="sub">Measures how fast offline speech recognition and translation run on this phone, with no internet. Send me the results so the interpreter can be tuned for it.</p>
-  <div class="row left" style="margin-top:0"><button class="btn primary" data-a="vp-test"${ok&&!VP.testing?'':' disabled'}>${VP.testing?'Testing…':'Run the speed test'}</button><button class="btn" data-a="vp-mic"${ok&&!VP.testing?'':' disabled'}>${VP.mic?'Stop listening':'Test with my voice'}</button>${VP.log.length?'<button class="btn" data-a="vp-copy">Copy results</button>':''}</div>
-  ${ok?'':'<p class="sub" style="margin:8px 0 0">Download all packs first.</p>'}
+  const ok=VP.list.length&&!voicePacks().some(p=>!p.current),camOk=camPacks().length>1&&!camPacks().some(p=>!p.current);
+  h+=`</div><div class="panel"><h2>Test on this device</h2><p class="sub">Measures how fast offline speech recognition, translation and camera reading run on this phone, with no internet. Send me the results so the interpreter can be tuned for it.</p>
+  <div class="row left" style="margin-top:0"><button class="btn primary" data-a="vp-test"${ok&&!VP.testing?'':' disabled'}>${VP.testing?'Testing…':'Run the speed test'}</button><button class="btn" data-a="vp-mic"${ok&&!VP.testing?'':' disabled'}>${VP.mic?'Stop listening':'Test with my voice'}</button><button class="btn" data-a="vp-ocr"${camOk&&!VP.testing?'':' disabled'}>Test camera reading</button>${VP.log.length?'<button class="btn" data-a="vp-copy">Copy results</button>':''}</div>
+  ${ok&&camOk?'':`<p class="sub" style="margin:8px 0 0">${ok?'':'Download the voice and translation packs for the speed test. '}${camOk?'':'Download the engine and Camera reading packs for the camera test.'}</p>`}
   ${VP.mic?`<p class="mid hz" id="vpHeard" style="font-size:1.3rem;margin:10px 0 0">${esc(VP.mic.text||'Listening… say something in Chinese or English.')}</p>`:''}
   ${VP.log.length?`<pre class="vtest" id="vpLog">${esc(VP.log.join('\n'))}</pre>`:''}</div>`;
   return h;
@@ -946,8 +948,8 @@ function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lan
 function intView(){
   if(!PWA)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The offline interpreter works in the installed app or the web version at avikbik.github.io/fanyi-73, not in this preview.</p></div>`;
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Interpreter</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
-  const left=VP.list.filter(p=>!p.current);
-  if(!VP.list.length||left.length)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The interpreter needs its voice packs on this phone first${left.length&&left.length<VP.list.length?` (${left.length} still to download)`:''}. Download them once over Wi-Fi in Settings → Voice packs; after that it works with no internet.</p><div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
+  const vl=voicePacks(),left=vl.filter(p=>!p.current);
+  if(!vl.length||left.length)return`<div class="panel"><h2>Interpreter</h2><p class="sub">The interpreter needs its voice packs on this phone first${left.length&&left.length<vl.length?` (${left.length} still to download)`:''}. Download them once over Wi-Fi in Settings → Voice packs; after that it works with no internet.</p><div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
   return liveHTML();
 }
 function liveHTML(){
@@ -993,13 +995,32 @@ function liveCopy(){
   const txt=LIV.lines.map(l=>`${l.src}\n→ ${l.out||'(not translated)'}${l.state==='done'?`  [${l.dir}, ${(l.ms/1000).toFixed(1)} s${l.waited>300?`, waited ${(l.waited/1000).toFixed(1)} s`:''}]`:''}`).join('\n\n')+(done.length?`\n\nAverage translation time: ${avg.toFixed(1)} s (${done.length} sentences)`:'');
   try{navigator.clipboard.writeText(txt)}catch(e){}flash('Copied. Paste it into a message.');
 }
-let ASRW=null,MTW=null;
+let ASRW=null,MTW=null,OCRW=null;
 function worker(kind){
   if(kind==='asr')return ASRW||(ASRW=new Worker('voice/asr-worker.js'));
+  if(kind==='ocr')return OCRW||(OCRW=new Worker('voice/ocr-worker.mjs',{type:'module'}));
   return MTW||(MTW=new Worker('voice/mt-worker.mjs',{type:'module'}));
 }
 function ask1(w,msg,want){return new Promise((res,rej)=>{const h=e=>{const d=e.data;if(d.type==='error'&&(!msg.id||d.id===msg.id)){w.removeEventListener('message',h);rej(new Error(d.message))}else if(d.type===want&&(!msg.id||d.id===msg.id)){w.removeEventListener('message',h);res(d)}};w.addEventListener('message',h);w.postMessage(msg)})}
 function vlog(t){VP.log.push(t);const e=$('vpLog');if(e){e.textContent=VP.log.join('\n');e.scrollTop=e.scrollHeight}else render()}
+// Reads a sample photo of a Chinese news paragraph (tilted, blurred, grainy) and reports speed and accuracy.
+const OCR_TRUTH='2024年3月5日，第十四届全国人民代表大会第二次会议在北京人民大会堂开幕。国务院总理作政府工作报告，回顾了过去一年的工作，并提出今年经济社会发展的主要目标：国内生产总值增长5%左右。报告指出，要坚持稳中求进的工作总基调，加快建设现代化产业体系，推动高质量发展。';
+function charErr(got,want){const a=[...got.replace(/\s/g,'')],b=[...want.replace(/\s/g,'')];let d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return b.length?d[b.length]/b.length:0}
+async function ocrTest(){
+  if(VP.testing)return;VP.testing=true;VP.log=[];render();
+  const n=navigator,ms=x=>Math.round(x)+' ms';
+  vlog(`Fānyì 73 camera reading test, ${new Date().toISOString()}\n${n.userAgent}\nCPU threads: ${n.hardwareConcurrency||'?'}, memory: ${n.deviceMemory?n.deviceMemory+' GB':'?'}, online: ${n.onLine}, WebGPU: ${n.gpu?'yes':'no'}`);
+  try{
+    const w=worker('ocr');
+    vlog('Camera reading: starting…');const r=await ask1(w,{type:'init'},'ready');vlog(`Camera reading: ready in ${ms(r.ms)} (${r.backend==='webgpu'?'graphics chip, WebGPU':'processor, WebAssembly'})`);
+    for(let i=0;i<2;i++){
+      const t=await ask1(w,{type:'test',url:new URL('voice/test-page.jpg',location.href).href},'test'),txt=t.lines.map(l=>l.text).join('\n');
+      vlog(`Run ${i+1}: ${t.width}×${t.height} photo, ${t.lines.length} lines, found in ${ms(t.ms.detect)}, read in ${ms(t.ms.read)}, ${(100*charErr(txt,OCR_TRUTH)).toFixed(1)}% characters wrong, page tilt ${t.angle}°`+(i?'':`\n${txt.split('\n').map(l=>'  '+l).join('\n')}`));
+    }
+    vlog('Done.');
+  }catch(e){vlog('Failed: '+(e&&e.message||e))}
+  VP.testing=false;render();
+}
 async function voiceTest(){
   if(VP.testing)return;VP.testing=true;VP.log=[];render();
   const n=navigator,ms=x=>Math.round(x)+' ms';
@@ -1394,6 +1415,7 @@ view.addEventListener('click',e=>{
   if(a==='vp-del'){voiceDel(b.dataset.p);return}
   if(a==='vp-stop'){VP.ctl&&VP.ctl.abort();return}
   if(a==='vp-test'){voiceTest();return}
+  if(a==='vp-ocr'){ocrTest();return}
   if(a==='vp-mic'){voiceMic();return}
   if(a==='live-go'){liveGo();return}
   if(a==='go-lib'){setTab('lib');return}
