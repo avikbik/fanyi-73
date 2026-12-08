@@ -11,8 +11,9 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(u.origin===location.origin){
     if(u.pathname.includes('/models/'))return;
-    // app files: network first so updates arrive, cache when offline
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
+    // app files: network first so updates arrive, cache when offline. 'no-cache' asks the server every time, so the
+    // browser's own 10-minute copy (GitHub Pages) can't hide an update; unchanged files cost only a quick check.
+    e.respondWith(fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache',credentials:r.credentials}):new Request(r,{cache:'no-cache'})).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
       .catch(()=>caches.open(V).then(c=>c.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?c.match('index.html'):Response.error())))));
   }else if(EXT.test(r.url)){
     // fonts and file-reader libraries: cache first, saved after first use
