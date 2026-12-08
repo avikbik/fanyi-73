@@ -1,0 +1,213 @@
+// Audio tab inside Cards: lists the open lesson's words, speaks Chinese then English with the phone's voices (Chinese
+// exactly as the Word button on a card does), highlights the word being spoken, and every control works offline.
+// The test browser has no voices, so a stand-in speechSynthesis records what would be spoken and finishes each
+// utterance after a short time, like a phone voice does.
+// Run: npm run build && npm test
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { chromium, devices } from 'playwright';
+import { serve } from './serve.mjs';
+
+const SITE = resolve('_site');
+let srv, browser;
+before(async () => {
+  assert.ok(existsSync(join(SITE, 'index.html')), 'run npm run build first');
+  srv = await serve({ '/fanyi-73/': SITE });
+  browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--autoplay-policy=no-user-gesture-required'] });
+});
+after(async () => { await browser?.close(); srv?.close(); });
+
+test('English meanings are tidied before they are read aloud', () => {
+  const require = createRequire(import.meta.url);
+  require('../app/audio.js');
+  const { cleanEn } = globalThis.CardAudio;
+  assert.equal(cleanEn('good; well; fine; O.K. · lessons 1, 5'), 'good; well; fine');
+  assert.equal(cleanEn('(interrogative particle for questions expecting a yes-no answer) (traditional: 嗎) · lessons 1, 2'), 'interrogative particle for questions expecting a yes-no answer');
+  assert.equal(cleanEn('stir-fried shredded pork (肉丝 ròusī: shredded pork) · supplementary word'), 'stir-fried shredded pork');
+  assert.equal(cleanEn(''), '');
+});
+
+const SPY = () => {
+  window.__played = [];
+  const voices = [
+    { name: 'Google 普通话（中国大陆）', lang: 'zh-CN', localService: true, default: false, voiceURI: 'zh1' },
+    { name: 'Chinese Taiwan', lang: 'zh-TW', localService: true, default: false, voiceURI: 'zh2' },
+    { name: 'English United States', lang: 'en-US', localService: true, default: true, voiceURI: 'en1' },
+  ];
+  let cur = null, timer = 0;
+  const finish = (u, type) => { if (cur !== u) return; cur = null; clearTimeout(timer); const f = type === 'end' ? u.onend : u.onerror; f && f({ error: 'interrupted' }); };
+  const fake = {
+    getVoices: () => voices, speaking: false, pending: false, paused: false,
+    speak(u) { if (cur) finish(cur, 'error'); cur = u; window.__played.push({ t: Date.now(), text: u.text, lang: u.lang, voice: u.voice && u.voice.name, rate: u.rate });
+      timer = setTimeout(() => finish(u, 'end'), 250 + 60 * u.text.length / u.rate); },
+    cancel() { if (cur) finish(cur, 'error'); }, pause() {}, resume() {},
+    addEventListener() {}, removeEventListener() {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ''; this.rate = 1; this.voice = null; } };
+};
+
+async function setup(opts) {
+  const ctx = await browser.newContext(opts);
+  await ctx.addInitScript(SPY);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(srv.url + '/fanyi-73/');
+  await page.waitForSelector('#view');
+  await page.click('[data-a="auth-up"]').catch(() => {});
+  await page.fill('#auName', 'Listener'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+  return { ctx, page, errors };
+}
+const state = page => page.evaluate(() => ({ ...AUD.state }));
+const onRow = page => page.evaluate(() => { const li = document.querySelector('#audList li.on'); return li ? +li.dataset.i : -1; });
+
+for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, height: 900 } }], ['Android Chrome (Pixel 7)', devices['Pixel 7']]]) {
+  test(`Audio tab plays a lesson on ${label}, and works offline`, async () => {
+    const { ctx, page, errors } = await setup(opts);
+    await page.click('#tab-cards');
+    // Flashcard progress before, to prove the Audio tab leaves it alone
+    await page.selectOption('#deckSel', 'npcr');
+    await page.selectOption('#catSel', 'Lesson 1');
+    await page.click('[data-a="next"]'); await page.click('[data-a="next"]');
+    const before = await page.evaluate(() => JSON.stringify({ lesson1: S.nav['cards|npcr|Lesson 1|all'], boxes: S.boxes, decks: Object.keys(S.decks) }));
+
+    // Third button, right after Still learning
+    assert.deepEqual((await page.$$eval('#decks .seg button', bs => bs.map(b => b.textContent.trim()))), ['All cards', 'Still learning', 'Audio']);
+    await page.click('[data-f="audio"]');
+    const lesson = await page.evaluate(() => BUILTIN.npcr.cards.filter(c => c[6] === 'Lesson 1').map(c => c[0]));
+    assert.deepEqual(await page.$$eval('#audList li .w', l => l.map(x => x.textContent)), lesson, 'all Lesson 1 words, in deck order');
+    assert.match(await page.textContent('.audhead h2'), /NPCR.*Lesson 1/);
+    assert.match(await page.textContent('#audPos'), new RegExp(`Word 1 of ${lesson.length}`));
+
+    assert.match(await page.textContent('#view'), /same voice as the Word and Sentence buttons/);
+
+    // Internet off from here on
+    await ctx.setOffline(true);
+    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+    await page.click('#tab-cards');
+    assert.equal(await page.getAttribute('[data-f="audio"]', 'aria-pressed'), 'true', 'Audio stays open after reopening');
+
+    // Shorter pauses so the test runs quickly
+    await page.evaluate(() => { audSave({ gap1: 0.2, gap2: 0.5 }); render(); });
+    await page.click('#audPlay');
+    await page.waitForFunction(() => AUD.state.phase === 'zh' && AUD.state.i === 0);
+    assert.equal(await onRow(page), 0);
+    assert.ok(await page.$('#audList li.on.ph-zh'), 'Chinese word highlighted while spoken');
+    await page.waitForFunction(() => AUD.state.phase === 'en' && AUD.state.i === 0, null, { timeout: 15000 });
+    assert.ok(await page.$('#audList li.on.ph-en'), 'meaning highlighted while spoken');
+    await page.waitForFunction(() => AUD.state.i === 1, null, { timeout: 20000 });
+    assert.equal(await onRow(page), 1);
+    assert.match(await page.textContent('#audPos'), new RegExp(`Word 2 of ${lesson.length}`));
+    const played = await page.evaluate(() => window.__played.slice(0, 2));
+    assert.equal(played[0].text, lesson[0]); assert.equal(played[0].lang, 'zh-CN');
+    assert.equal(played[1].lang, 'en-US'); assert.equal(played[1].voice, 'English United States');
+
+    // Pause and Resume
+    await page.click('#audPause');
+    assert.equal((await state(page)).state, 'pause');
+    const at = await state(page);
+    await page.waitForTimeout(1500);
+    const still = await state(page);
+    assert.equal(still.i, at.i); assert.equal(still.phase, at.phase);
+    assert.equal(await page.isDisabled('#audPause'), true);
+    await page.click('#audResume');
+    assert.equal((await state(page)).state, 'play');
+
+    // Next, Previous, Replay
+    const i0 = (await state(page)).i;
+    await page.click('#audNext');
+    await page.waitForFunction(i => AUD.state.i === i + 1 && AUD.state.phase === 'zh', i0);
+    await page.click('#audPrev');
+    await page.waitForFunction(i => AUD.state.i === i && AUD.state.phase === 'zh', i0);
+    await page.click('#audReplay');
+    await page.waitForFunction(i => AUD.state.i === i && AUD.state.phase === 'zh', i0);
+
+    // Stop
+    await page.click('#audStop');
+    assert.equal((await state(page)).state, 'stop');
+    assert.equal(await page.isDisabled('#audStop'), true);
+
+    // Speed: Chinese at 0.85 like the Word button, times the chosen speed
+    await page.click('[data-a="aud-speed"][data-v="1.5"]');
+    await page.evaluate(() => { window.__played = []; });
+    await page.click('#audReplay');
+    await page.waitForFunction(() => window.__played.length > 0);
+    assert.equal(+(await page.evaluate(() => window.__played[0].rate)).toFixed(3), 1.275);
+    await page.waitForFunction(() => AUD.state.state === 'stop', null, { timeout: 15000 }); // Replay when stopped plays one word
+
+    // Repeat word: stays on the same word
+    await page.click('[data-a="aud-speed"][data-v="1"]');
+    await page.click('[data-a="aud-rep"][data-v="word"]');
+    await page.click('#audList li[data-i="3"]');
+    await page.waitForFunction(() => AUD.state.i === 3 && AUD.state.phase === 'gap', null, { timeout: 15000 });
+    await page.waitForFunction(() => AUD.state.i === 3 && AUD.state.phase === 'zh', null, { timeout: 15000 });
+
+    // Play once to the end: the last word, then stop
+    await page.click('[data-a="aud-rep"][data-v="once"]');
+    await page.click(`#audList li[data-i="${lesson.length - 1}"]`);
+    await page.waitForFunction(() => AUD.state.phase === 'done' && AUD.state.state === 'stop', null, { timeout: 20000 });
+    assert.match(await page.textContent('#audNote'), /Finished/);
+
+    // Repeat this list: wraps from the last word back to the first
+    await page.click('[data-a="aud-rep"][data-v="lesson"]');
+    await page.click(`#audList li[data-i="${lesson.length - 1}"]`);
+    await page.waitForFunction(() => AUD.state.i === 0 && AUD.state.state === 'play', null, { timeout: 20000 });
+
+    // Another lesson: only that lesson's words, and playback stops
+    await page.selectOption('#catSel', 'Lesson 2');
+    assert.equal((await state(page)).state, 'stop');
+    const lesson2 = await page.evaluate(() => BUILTIN.npcr.cards.filter(c => c[6] === 'Lesson 2').map(c => c[0]));
+    assert.deepEqual(await page.$$eval('#audList li .w', l => l.map(x => x.textContent)), lesson2);
+
+    // Same Chinese voice and speed as the Word button on a card
+    await page.click('[data-a="aud-speed"][data-v="1"]');
+    await page.evaluate(() => { window.__played = []; });
+    await page.click('#audReplay');
+    await page.waitForFunction(() => window.__played.length > 0);
+    const audioZh = await page.evaluate(() => window.__played[0]);
+    await page.click('#audStop');
+    await page.click('[data-f="all"]');
+    await page.evaluate(() => { window.__played = []; });
+    await page.click('[data-a="listen"]');
+    const wordBtn = await page.evaluate(() => window.__played[0]);
+    assert.deepEqual([audioZh.voice, audioZh.lang, audioZh.rate], [wordBtn.voice, wordBtn.lang, wordBtn.rate]);
+    await page.click('[data-f="audio"]');
+
+    // Leaving the Audio tab stops it; flashcards and progress are unchanged
+    await page.click('#audPlay');
+    await page.waitForFunction(() => AUD.state.state === 'play');
+    await page.click('[data-f="all"]');
+    assert.equal((await state(page)).state, 'stop');
+    assert.ok(await page.$('[data-a="flip"]'), 'flashcards are back');
+    await page.selectOption('#catSel', 'Lesson 1');
+    const after = await page.evaluate(() => JSON.stringify({ lesson1: S.nav['cards|npcr|Lesson 1|all'], boxes: S.boxes, decks: Object.keys(S.decks) }));
+    assert.equal(after, before);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+test('with no voices at all, the lesson still moves on', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(srv.url + '/fanyi-73/'); await page.waitForSelector('#view');
+  await page.click('[data-a="auth-up"]').catch(() => {});
+  await page.fill('#auName', 'Quiet'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+  await page.click('#tab-cards');
+  await page.click('[data-f="audio"]');
+  await page.evaluate(() => { audSave({ gap1: 0.2, gap2: 0.5 }); render(); });
+  await page.click('#audPlay');
+  await page.waitForFunction(() => AUD.state.i >= 2, null, { timeout: 20000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

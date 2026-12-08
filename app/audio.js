@@ -1,0 +1,178 @@
+/* Fānyì 73: the Audio tab's player. Plays a lesson's words one after another: the Chinese word, a short pause,
+   the English meaning, a longer pause, then the next word.
+   Chinese is spoken with exactly the same voice and speed as the Word and Sentence buttons on a card (the phone's
+   own Chinese voice, at 0.85 speed), so the pronunciation is the one you already know from the app.
+   English uses the phone's own English voice. Both work offline when the voices are installed on the phone.
+   Nothing here changes decks, cards or progress. */
+(function (root) {
+  'use strict';
+
+  /** The English meaning as it is read aloud: no lesson numbers, traditional forms or Chinese in brackets. */
+  function cleanEn(e) {
+    e = String(e || '').split(/\s+·\s+/)[0];
+    e = e.replace(/\((?:traditional|also|simplified)[^)]*\)/g, '');
+    e = e.replace(/\([^)]*[㐀-鿿][^)]*\)/g, '');
+    e = e.replace(/[㐀-鿿]+/g, '');
+    e = e.replace(/[“”"]/g, '');
+    const parts = e.split(';').map(x => x.trim()).filter(Boolean).slice(0, 3);
+    e = parts.join('; ').replace(/\s+/g, ' ').replace(/^[\s;,/]+|[\s;,/]+$/g, '');
+    const m = e.match(/^\((.*)\)$/);
+    return m ? m[1] : e;
+  }
+
+  /* ---------- Phone voices ---------- */
+  const synth = root.speechSynthesis || null;
+  const isZh = v => /^(zh|cmn)/i.test(v.lang) && !/(HK|yue|MO)/i.test(v.lang);
+  const isEn = v => /^en/i.test(v.lang);
+  function voicesFor(kind) {
+    const all = synth ? synth.getVoices() : [];
+    if (kind === 'zh') {
+      // The voice the Word and Sentence buttons use comes first, so it is the default here too.
+      const first = all.find(v => /^zh/i.test(v.lang));
+      return (first ? [first] : []).concat(all.filter(v => v !== first && isZh(v)));
+    }
+    const rank = v => (/US|GB/i.test(v.lang) ? 0 : 1) + (v.localService ? 0 : 2);
+    return all.filter(isEn).sort((a, b) => rank(a) - rank(b));
+  }
+  function pickVoice(kind, name) {
+    const l = voicesFor(kind);
+    return l.find(v => v.name === name) || l[0] || null;
+  }
+  // Same speeds as the card buttons: Chinese 0.85 (browserSpeak in index.html), English a touch slower than normal.
+  const BASE = { zh: 0.85, en: 0.95 };
+
+  /* ---------- One sound at a time, with real pause and resume ---------- */
+  function createPlayer() {
+    let cur = null, paused = false;
+
+    function tts(text, lang, voice, rate) {
+      return new Promise(resolve => {
+        if (!synth) { resolve(false); return; }
+        const me = { kind: 'tts', timer: 0 };
+        me.done = ok => { if (cur !== me) return; cur = null; clearTimeout(me.timer); resolve(ok); };
+        me.start = () => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang; if (voice) u.voice = voice; u.rate = rate;
+          me.u = u;
+          u.onend = () => { if (me.u === u && !paused) me.done(true); };
+          u.onerror = () => { if (me.u === u && !paused) me.done(false); };
+          // Some phones never fire 'end'; move on after a generous time instead of stalling the lesson.
+          clearTimeout(me.timer);
+          me.timer = setTimeout(() => { if (me.u === u && !paused) { synth.cancel(); me.done(true); } }, 5000 + text.length * 450 / rate);
+          synth.cancel(); synth.speak(u);
+        };
+        cur = me;
+        if (!paused) me.start();
+      });
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => {
+        const me = { kind: 'wait', left: ms, last: Date.now(), t: 0 };
+        me.done = ok => { if (cur !== me) return; cur = null; clearTimeout(me.t); resolve(ok); };
+        const tick = () => {
+          if (cur !== me) return;
+          const now = Date.now();
+          if (!paused) me.left -= now - me.last;
+          me.last = now;
+          if (me.left <= 0) me.done(true); else me.t = setTimeout(tick, Math.min(100, me.left));
+        };
+        cur = me;
+        me.t = setTimeout(tick, Math.min(100, Math.max(0, ms)));
+      });
+    }
+
+    function pause() {
+      paused = true;
+      if (!cur) return;
+      if (cur.kind === 'tts') { cur.u = null; clearTimeout(cur.timer); synth.cancel(); }
+    }
+    function resume() {
+      paused = false;
+      if (!cur) return;
+      if (cur.kind === 'tts') cur.start(); // the phone's voice can't continue mid-word, so the word is said again
+    }
+    function cancel() {
+      paused = false;
+      const c = cur;
+      if (synth) synth.cancel();
+      if (c) c.done(false);
+    }
+    return { tts, wait, pause, resume, cancel, get paused() { return paused; } };
+  }
+
+  /* ---------- A listening session over one lesson ---------- */
+  // opts.items() -> [{ zh, en, enSay }], opts.settings() -> { speed, gap1, gap2, repeat: 'once'|'word'|'lesson',
+  // zhVoice, enVoice }, opts.onChange(state)
+  function createSession(opts) {
+    const P = createPlayer();
+    const st = { state: 'stop', i: 0, phase: '', note: '' };
+    let token = 0, single = false;
+    const changed = () => opts.onChange && opts.onChange(st);
+    const set = o => { Object.assign(st, o); changed(); };
+
+    async function part(kind, it, s, t) {
+      const say = kind === 'zh' ? it.zh : it.enSay;
+      if (!say) return true;
+      const v = pickVoice(kind, kind === 'zh' ? s.zhVoice : s.enVoice);
+      if (!v && kind === 'en') { set({ note: 'No English voice on this device.' }); return false; }
+      // Chinese: like the card buttons, ask for zh-CN even when no voice is listed, so the phone's default is used.
+      return P.tts(kind === 'zh' ? say.replace(/…+/g, '，') : say, kind === 'zh' ? 'zh-CN' : (v.lang || 'en-US'), v, BASE[kind] * s.speed);
+    }
+
+    async function run(t) {
+      while (t === token) {
+        const items = opts.items();
+        if (!items.length) { stop(); return; }
+        if (st.i >= items.length) st.i = 0;
+        const it = items[st.i], s = opts.settings();
+        set({ phase: 'zh', note: '' });
+        await part('zh', it, s, t); if (t !== token) return;
+        if (it.enSay) {
+          await P.wait(s.gap1 * 1000); if (t !== token) return;
+          set({ phase: 'en' });
+          await part('en', it, opts.settings(), t); if (t !== token) return;
+        }
+        if (single) { stop(); return; }
+        const rep = opts.settings().repeat;
+        let next = st.i;
+        if (rep !== 'word') {
+          next = st.i + 1;
+          if (next >= items.length) {
+            if (rep === 'lesson') next = 0;
+            else { token++; set({ state: 'stop', phase: 'done' }); return; }
+          }
+        }
+        set({ phase: 'gap' });
+        await P.wait(opts.settings().gap2 * 1000); if (t !== token) return;
+        st.i = next;
+      }
+    }
+
+    function start(i, once) {
+      const t = ++token; P.cancel();
+      single = !!once;
+      const n = opts.items().length;
+      st.i = Math.max(0, Math.min(n - 1, i));
+      set({ state: 'play', phase: '', note: '' });
+      run(t);
+    }
+    function stop() { token++; P.cancel(); single = false; set({ state: 'stop', phase: '' }); }
+    function pause() { if (st.state !== 'play') return; P.pause(); set({ state: 'pause' }); }
+    function resume() { if (st.state !== 'pause') return; P.resume(); set({ state: 'play' }); }
+    /** Previous / Next: move one word. While listening, carry on from there; when stopped, only move. */
+    function step(d) {
+      const n = opts.items().length; if (!n) return;
+      const i = Math.max(0, Math.min(n - 1, st.i + d));
+      if (st.state === 'stop') { st.i = i; set({ phase: '' }); } else start(i, false);
+    }
+    /** Replay the current word: when stopped, play just this word; otherwise carry on from it. */
+    function replay() { start(st.i, st.state === 'stop'); }
+    return {
+      state: st, playAll: () => start(0, false), playFrom: i => start(i, false), pause, resume, stop, step, replay,
+      reset() { stop(); st.i = 0; set({ phase: '' }); },
+    };
+  }
+
+  root.CardAudio = { cleanEn, voicesFor, pickVoice, createSession, hasSynth: !!synth };
+})(typeof window !== 'undefined' ? window : globalThis);
