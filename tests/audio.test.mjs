@@ -225,3 +225,34 @@ test('Audio tab says how to install an offline Chinese voice when the phone has 
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('NPCR Lessons 15–26 include their supplementary words in All cards, Still learning and Audio', async () => {
+  const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 900 } });
+  await page.click('#tab-cards');
+  await page.selectOption('#deckSel', 'npcr');
+  const counts = await page.evaluate(() => { const o = {}; for (const c of BUILTIN.npcr.cards) if (c[7].startsWith('np2s-')) o[c[6]] = (o[c[6]] || 0) + 1; return o; });
+  assert.deepEqual(counts, { 'Lesson 15': 12, 'Lesson 16': 16, 'Lesson 17': 14, 'Lesson 18': 11, 'Lesson 19': 17, 'Lesson 20': 13, 'Lesson 21': 16, 'Lesson 22': 18, 'Lesson 23': 15, 'Lesson 24': 17, 'Lesson 25': 14, 'Lesson 26': 13 });
+  // Same card shape as every other card, ids unique, each with an example sentence
+  assert.ok(await page.evaluate(() => { const ids = new Set(); return BUILTIN.npcr.cards.every(c => c.length === 8 && c.every(x => typeof x === 'string') && !ids.has(c[7]) && ids.add(c[7])); }));
+  assert.ok(await page.evaluate(() => BUILTIN.npcr.cards.filter(c => c[7].startsWith('np2s-')).every(c => c[0] && c[1] && c[2].endsWith(' · supplementary word') && c[3] && c[4] && c[5])));
+  await page.selectOption('#catSel', 'Lesson 17');
+  const ids = await page.evaluate(() => nav('cards').order);
+  assert.equal(ids.length, 28 + 14);
+  assert.deepEqual(ids.slice(-14), Array.from({ length: 14 }, (_, i) => 'np2s-17-' + (i + 1)), 'supplementary words come after the lesson words');
+  // All cards: jump to the first supplementary word and flip it
+  await page.evaluate(() => { nav('cards').pos = 28; render(); });
+  assert.equal((await page.textContent('.big.hz')).trim(), '双');
+  await page.click('[data-a="flip"]');
+  assert.match(await page.textContent('#view'), /pair/);
+  assert.match(await page.textContent('#view'), /我买了一双鞋。/);
+  // Still learning shows them too
+  await page.click('[data-f="learning"]');
+  assert.ok((await page.evaluate(() => nav('cards').order)).includes('np2s-17-1'));
+  // Audio lists them, in order, after the lesson words
+  await page.click('[data-f="audio"]');
+  const words = await page.$$eval('#audList li .w', l => l.map(x => x.textContent));
+  assert.equal(words.length, 42);
+  assert.deepEqual(words.slice(28, 31), ['双', '鞋(子)', '头发']);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
