@@ -53,13 +53,36 @@
   async function remove(id) { return tx(['books', 'files'], 'readwrite', t => { t.objectStore('books').delete(id); t.objectStore('files').delete(id); }); }
   async function storage() { try { return navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) { return null; } }
 
+  /* ---------- Text of a page ---------- */
+  /** Turns a page's text pieces into lines in reading order (top to bottom, left to right). */
+  function linesOf(tc) {
+    const items = tc.items.filter(it => it.str && it.str.trim()).sort((a, b) => b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4]);
+    const rows = []; let cur = null;
+    for (const it of items) {
+      const h = Math.abs(it.transform[3]) || 10;
+      if (!cur || Math.abs(cur.y - it.transform[5]) > h * 0.5) { cur = { y: it.transform[5], items: [] }; rows.push(cur); }
+      cur.items.push(it);
+    }
+    return rows.map(r => {
+      r.items.sort((a, b) => a.transform[4] - b.transform[4]);
+      let line = '', end = null;
+      for (const it of r.items) {
+        const x = it.transform[4], gap = end === null ? 0 : x - end, h = Math.abs(it.transform[3]) || 10;
+        // A space only between Latin words, or where there is a clear gap; Chinese runs on without spaces.
+        if (end !== null && (gap > h * 0.8 || (gap > h * 0.15 && /[A-Za-z0-9.,;:!?)]$/.test(line) && /^[A-Za-z0-9(]/.test(it.str)))) line += ' ';
+        line += it.str; end = x + (it.width || 0);
+      }
+      return line.replace(/\s+/g, ' ').trim();
+    }).filter(Boolean);
+  }
+
   /* ---------- Reader: pages drawn as you scroll, with zoom and go-to-page ---------- */
   // opts: { el (scroll container), pdfjs (window.pdfjsLib), blob, page, zoom, onPage(n, total) }
   async function open(opts) {
     const url = URL.createObjectURL(opts.blob);
     const doc = await opts.pdfjs.getDocument({ url, disableAutoFetch: true }).promise;
     const el = opts.el, total = doc.numPages;
-    let zoom = opts.zoom || 1, cur = Math.min(Math.max(1, opts.page || 1), total), closed = false, obs = null, tick = 0, trail = 0, pos = 0;
+    let zoom = opts.zoom || 1, cur = Math.min(Math.max(1, opts.page || 1), total), closed = false, obs = null, tick = 0, trail = 0, pos = 0, want = 0;
     const first = await doc.getPage(1);
     const base = first.getViewport({ scale: 1 });
     const slots = [];
@@ -101,6 +124,16 @@
         await task.promise;
         if (closed || !slot.isConnected) return;
         slot.innerHTML = ''; slot.appendChild(c); slot.classList.add('done');
+        // An invisible copy of the page's text over the picture, so text can be selected and copied by
+        // pressing and holding on it, as in other PDF readers. Scanned pages have no text, so nothing is added.
+        try {
+          const tc = await page.getTextContent();
+          if (closed || !slot.isConnected || !tc.items.some(it => it.str && it.str.trim())) return;
+          const tl = document.createElement('div');
+          tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', String(scale));
+          slot.appendChild(tl);
+          await opts.pdfjs.renderTextLayer({ textContentSource: tc, container: tl, viewport: page.getViewport({ scale }), textDivs: [] }).promise;
+        } catch (e) {}
       } catch (e) { drawn.delete(p); }
     }
     // Which page is at the top of the view
@@ -112,12 +145,15 @@
       const top = el.scrollTop + 40;
       let p = 1;
       for (const s of slots) { if (s.offsetTop <= top) p = +s.dataset.p; else break; }
+      // Scrolled to the very end: the last page can't reach the top, so count it as the page being read
+      if (el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2) p = Math.max(p, Math.min(want || p, total));
+      else want = 0;
       if (p !== cur) { cur = p; opts.onPage && opts.onPage(cur, total); }
     }
     function go(p) {
       p = Math.min(Math.max(1, p | 0), total);
       const s = slots[p - 1]; if (!s) return;
-      el.scrollTop = s.offsetTop - 4; pos = el.scrollTop;
+      el.scrollTop = s.offsetTop - 4; pos = el.scrollTop; want = p;
       cur = p; opts.onPage && opts.onPage(cur, total);
     }
     function setZoom(z) {
@@ -126,13 +162,24 @@
       layout(); go(keep);
       return zoom;
     }
+    /** The page's text as lines. Empty for a scanned page (a picture with no text inside). */
+    async function text(p) { return linesOf(await (await doc.getPage(p)).getTextContent()).join('\n'); }
+    /** The page drawn as a picture about 1800 pixels wide, for the camera reader (scanned pages). */
+    async function image(p, w = 1800) {
+      const page = await doc.getPage(p), vp1 = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: Math.min(4, w / vp1.width) });
+      const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: g, viewport: vp }).promise;
+      return g.getImageData(0, 0, c.width, c.height);
+    }
     el.addEventListener('scroll', onScroll, { passive: true });
     layout(); go(cur);
-    return {
+    return { text, image,
       total, go, setZoom, get zoom() { return zoom; }, get page() { return cur; }, get pos() { return pos; },
       close() { closed = true; clearTimeout(trail); el.removeEventListener('scroll', onScroll); if (obs) obs.disconnect(); try { doc.destroy(); } catch (e) {} URL.revokeObjectURL(url); },
     };
   }
 
-  root.Books = { list, add, get, file, update, remove, storage, open };
+  root.Books = { list, add, get, file, update, remove, storage, open, linesOf };
 })(typeof window !== 'undefined' ? window : globalThis);
