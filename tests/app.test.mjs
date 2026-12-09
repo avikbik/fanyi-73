@@ -460,3 +460,31 @@ test('Chinese is marked as Chinese, new translations are announced, and Settings
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('Account → Get the app: install on this device, the PC/CD version, and share the link', async () => {
+  for (const opts of [devices['Pixel 7'], { viewport: { width: 1280, height: 800 } }]) {
+    const ctx = await browser.newContext(opts);
+    const { page, errors } = await open(ctx, FANYI());
+    await signUp(page, 'Getter', 'pass1234');
+    await page.click('#tab-acct');
+    assert.deepEqual(await page.$$eval('[data-a="acct-sub"][role=tab]', bs => bs.map(b => b.textContent.trim())), ['Account', 'Get the app']);
+    assert.match(await page.textContent('#view'), /Signed in as/);
+    await page.click('[data-a="acct-sub"][data-s="get"]');
+    const text = await page.textContent('#view');
+    if (process.env.SHOTS && opts.isMobile) await page.screenshot({ path: process.env.SHOTS + '/get-the-app.png', fullPage: true });
+    assert.match(text, /App icon on your home screen/);
+    assert.match(text, /On a computer, with no internet/);
+    assert.equal(await page.getAttribute('#getPC a.btn.primary', 'href'), 'https://github.com/avikbik/fanyi-73/releases/download/offline-pc/Fanyi73-Offline.zip');
+    assert.match(text, /avikbik\.github\.io\/fanyi-73/);
+    // The choice is remembered, and works offline
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await ctx.setOffline(true);
+    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+    await page.click('#tab-acct');
+    assert.match(await page.textContent('#view'), /Downloading it needs an internet connection/);
+    await page.click('[data-a="acct-sub"][data-s="acct"]');
+    assert.match(await page.textContent('#view'), /Signed in as/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
