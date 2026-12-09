@@ -226,8 +226,8 @@ test('Analyse: pinyin, known/learning/new from your decks, add words, works offl
   const ctx = await browser.newContext(devices['Pixel 7']);
   const { page, errors } = await open(ctx, FANYI());
   await signUp(page, 'Reader', 'pass1234');
-  // Mark 国际关系 (International relations deck) as known
-  await page.evaluate(() => { const c = BUILTIN.ir.cards.find(c => c[0] === '国际关系'); S.boxes[c[7]] = 3; save(); });
+  // Mark 国际关系 (moved from International relations into GNP Lesson 16) as known
+  await page.evaluate(() => { const c = BUILTIN.gnp.cards.find(c => c[0] === '国际关系'); S.boxes[c[7]] = 3; save(); });
   await page.click('#tab-ana');
   await page.waitForFunction(() => CED.state === 'ready', null, { timeout: 60000 });
   assert.match(await page.textContent('#view'), /CC-CEDICT 1\.3\.\d+, [\d,]+ entries/);
@@ -275,7 +275,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     const { page, errors } = await open(ctx, FANYI());
     await signUp(page, 'Slider', 'pass1234');
     await page.click('#tab-cards');
-    await page.selectOption('#decks select', 'ir');
+    await page.selectOption('#decks select', 'gnp');
     const len = await page.evaluate(() => nav('cards').order.length);
     assert.ok(len > 20, 'sample deck has many cards');
     const box = await page.locator('#scrubIn').boundingBox();
