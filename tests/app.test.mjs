@@ -117,7 +117,7 @@ test('offline worker uses its own cache names and leaves other caches alone', as
   // A new worker removes only its own older app caches
   const names = await page.evaluate(() => caches.keys());
   assert.ok(names.includes('hanyu-other'), 'other app caches kept: ' + names);
-  assert.ok(names.every(k => k === 'hanyu-other' || k.startsWith('fanyi-app-')), names.join());
+  assert.ok(names.every(k => k === 'hanyu-other' || k.startsWith('fanyi-app-') || k.startsWith('fanyi-fonts-')), names.join());
   // Works offline after the first visit
   await ctx.setOffline(true);
   await page.reload();
@@ -416,6 +416,47 @@ test('Forgot password: download the account\'s backup, erase it, create it again
   await page.click('#tab-save'); await page.setInputFiles('#restoreIn', file);
   await page.waitForFunction(() => Object.values(S.decks).some(d => d.name === 'Mira deck'));
   assert.equal(await page.evaluate(() => S.boxes['dtest-0']), 3);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('no outside websites: the Chinese font comes from the app and is kept for offline use', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const outside = [];
+  ctx.on('request', r => { if (!r.url().startsWith(srv.url)) outside.push(r.url()); });
+  const { page, errors } = await open(ctx, FANYI());
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await signUp(page, 'Fonty', 'pass1234');
+  // All pieces of the font end up saved on the device
+  const want = JSON.parse(readFileSync(join(SITE, 'fonts/list.json'), 'utf8')).files.length;
+  let have = 0;
+  for (let i = 0; i < 150 && have < want; i++) {
+    have = await page.evaluate(async () => { const k = (await caches.keys()).find(k => k.startsWith('fanyi-fonts-')); return k ? (await (await caches.open(k)).keys()).length : 0; });
+    if (have < want) await page.waitForTimeout(200);
+  }
+  assert.equal(have, want, 'every font piece saved');
+  assert.deepEqual(outside, [], 'no requests to other websites');
+  // Offline, a character the page never showed before still uses the app's font
+  await ctx.setOffline(true);
+  await page.reload(); await page.waitForSelector('#tab-cards');
+  const ok = await page.evaluate(async () => { await document.fonts.load('500 40px "Noto Serif SC"', '鬱'); return document.fonts.check('500 40px "Noto Serif SC"', '鬱'); });
+  assert.ok(ok, 'font piece for a new character loads offline');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Chinese is marked as Chinese, new translations are announced, and Settings shows the version', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page, errors } = await open(ctx, FANYI());
+  await signUp(page, 'Reader', 'pass1234');
+  await page.click('#tab-cards');
+  const unmarked = await page.evaluate(() => [...document.querySelectorAll('.hz')].filter(e => !e.closest('[lang^="zh"]')).length);
+  assert.equal(unmarked, 0, 'every Chinese element has lang=zh');
+  assert.equal(await page.getAttribute('.big.hz, .hz', 'lang'), 'zh-CN');
+  // The interpreter's list of translations (shown once voice packs are in) is read out as lines are added
+  assert.match(readFileSync(join(SITE, 'index.html'), 'utf8'), /id="livLines" aria-live="polite"/);
+  await page.click('#tab-lib');
+  assert.match(await page.textContent('#appVersion'), /version \d{4}-\d{2}-\d{2} \([0-9a-z]+\)/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
