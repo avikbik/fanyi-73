@@ -1040,6 +1040,7 @@ function liveEvent(ev){
   if(ev.type==='status'){LIV.status=ev.text;const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
   else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
   else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
+  else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;render()}
   else if(ev.type==='line'){
     if(!LIV.lines.includes(ev.line))LIV.lines.push(ev.line);
     const box=$('livLines');if(!box)return;
@@ -1283,7 +1284,10 @@ function audView(){
   const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
   const vname=v=>v?esc(v.name)+(v.localService?'':' (may need internet)'):'';
   const zdef=zv[0];
-  let h=`<div class="panel">
+  // Without internet, Chinese is only spoken if the phone has an offline Chinese voice installed.
+  const anyV=window.speechSynthesis&&speechSynthesis.getVoices().length>0,zOff=zv.some(v=>v.localService);
+  let h=anyV&&!zOff?`<div class="banner warn" id="audVoiceWarn" role="status"><span>${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} To hear Chinese offline, install one: Android Settings → search “Text-to-speech” → choose Speech Services by Google → settings (⚙) → Install voice data → Chinese (Mandarin). Then reopen Fānyì 73.</span></div>`:'';
+  h+=`<div class="panel">
   <div class="audhead"><h2>${title}</h2><span class="pos" id="audPos">${n?`Word ${Math.min(st.i+1,n)} of ${n}`:''}</span></div>
   <div class="bar" style="margin:8px 0 0"><div id="audBar" style="width:0%"></div></div>`;
   if(!n)return h+`<p class="en">This list has no words.</p></div>`;

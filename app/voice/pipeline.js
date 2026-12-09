@@ -62,15 +62,24 @@
    *  {type:'status', text} · {type:'partial', text} · {type:'line', line} (new or updated line) · {type:'error', message}
    * A line is {n, heard, lang, dir, src, out, state:'translating'|'done'|'failed', ms, waited}.
    */
+  /** Longest translation allowed for a piece of text: about twice the Chinese characters or three times the English
+      words, plus a little. Stops the translator inventing extra words on short greetings (same rule as the Camera). */
+  function maxTokens(t, dir) {
+    const n = dir === 'zh-en' ? (String(t).match(/[\u3400-\u9fff]/g) || []).length * 2 + (String(t).match(/\d+/g) || []).length * 2 : String(t).split(/\s+/).filter(Boolean).length * 3;
+    return Math.min(200, Math.max(12, n + 8));
+  }
+  // Phones with 4 GB or less load the second translation direction only when it is first needed, to save memory.
+  const lowMemory = () => typeof navigator !== 'undefined' && (navigator.deviceMemory || 8) <= 4;
+
   class Interpreter {
-    constructor({ asr, mt, mode = 'auto', on = () => {} }) {
-      Object.assign(this, { asr, mt, mode, on, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
+    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory() }) {
+      Object.assign(this, { asr, mt, mode, on, lazy, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
       this._msg = (e) => this._asrEvent(e.data);
     }
     async prepare(dirs) {
       const t0 = Date.now();
       if (!this.ready.asr) { this.on({ type: 'status', text: 'Loading speech recognition…' }); await request(this.asr, { type: 'init' }, 'ready'); this.ready.asr = true; }
-      for (const d of dirs || (this.mode === 'auto' ? ['zh-en', 'en-zh'] : [this.mode])) {
+      for (const d of dirs || (this.mode === 'auto' ? (this.lazy ? ['zh-en'] : ['zh-en', 'en-zh']) : [this.mode])) {
         if (this.ready[d]) continue;
         this.on({ type: 'status', text: `Loading translation ${d === 'zh-en' ? 'Chinese → English' : 'English → Chinese'}…` });
         await request(this.mt, { type: 'init', dir: d }, 'ready'); this.ready[d] = true;
@@ -88,7 +97,7 @@
         line.waited = Date.now() - line.at;
         try {
           if (!this.ready[dir]) { await request(this.mt, { type: 'init', dir }, 'ready'); this.ready[dir] = true; }
-          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n, dir, text: src }, 'result');
+          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n, dir, text: src, max: maxTokens(src, dir) }, 'result');
           Object.assign(line, { out: r.text, ms: r.ms, state: 'done' });
         } catch (e) { Object.assign(line, { out: '', state: 'failed', error: String(e && e.message || e) }); }
         this.on({ type: 'line', line });
@@ -120,7 +129,16 @@
       src.connect(node); node.connect(ctx.destination);
       this.asr.addEventListener('message', this._msg);
       this.live = true;
-      this._stop = () => { node.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); ctx.close(); };
+      // Keep the screen on while listening: if the phone sleeps, the browser stops the microphone.
+      const lock = async () => { try { if (this.live && navigator.wakeLock && document.visibilityState === 'visible') this._lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+      const vis = () => { if (document.visibilityState === 'visible') lock(); };
+      document.addEventListener('visibilitychange', vis); lock();
+      // If the microphone is taken away (another app, or the phone stopped it), say so instead of looking busy.
+      const [track] = stream.getAudioTracks();
+      this._track = track;
+      if (track) track.onended = () => { if (this.live) { this.stop().then(() => this.on({ type: 'stopped', message: 'Listening stopped because the microphone was turned off (the app went to the background or another app used it). Tap Start to listen again.' })); } };
+      this._stop = () => { document.removeEventListener('visibilitychange', vis); if (this._lock) { this._lock.release().catch(() => {}); this._lock = null; }
+        node.disconnect(); src.disconnect(); stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); ctx.close(); };
       this.on({ type: 'status', text: 'Listening' });
     }
     /** Stops the microphone; the last words heard are finished and translated. */
@@ -137,6 +155,6 @@
     }
   }
 
-  const api = { language, tidy, direction, short, join, Interpreter };
+  const api = { language, tidy, direction, short, join, maxTokens, Interpreter };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.VoicePipeline = api;
 })(typeof self !== 'undefined' ? self : this);
