@@ -1354,7 +1354,7 @@ async function bkOpen(id){
 // The open book is one element that is moved into each redraw, so pages already drawn are kept.
 function bkMount(){
   const slot=$('bkSlot');if(!slot||!BK.el)return;
-  if(BK.el.parentNode!==slot){const sc=BK.el.scrollTop||BK.scroll;slot.appendChild(BK.el);BK.el.scrollTop=sc}
+  if(BK.el.parentNode!==slot){const sc=BK.reader?BK.reader.pos:(BK.el.scrollTop||BK.scroll);slot.appendChild(BK.el);BK.el.scrollTop=sc}
   if(!BK.el._sc){BK.el._sc=1;BK.el.addEventListener('scroll',()=>{BK.scroll=BK.el.scrollTop},{passive:true})}
 }
 async function bkClose(){

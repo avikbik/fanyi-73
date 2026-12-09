@@ -59,7 +59,7 @@
     const url = URL.createObjectURL(opts.blob);
     const doc = await opts.pdfjs.getDocument({ url, disableAutoFetch: true }).promise;
     const el = opts.el, total = doc.numPages;
-    let zoom = opts.zoom || 1, cur = Math.min(Math.max(1, opts.page || 1), total), closed = false, obs = null, tick = 0;
+    let zoom = opts.zoom || 1, cur = Math.min(Math.max(1, opts.page || 1), total), closed = false, obs = null, tick = 0, trail = 0, pos = 0;
     const first = await doc.getPage(1);
     const base = first.getViewport({ scale: 1 });
     const slots = [];
@@ -104,8 +104,11 @@
       } catch (e) { drawn.delete(p); }
     }
     // Which page is at the top of the view
+    // Throttled, with a trailing check so the last scroll position is never missed.
     function onScroll() {
-      const now = Date.now(); if (now - tick < 120) return; tick = now;
+      if (el.isConnected) pos = el.scrollTop;
+      clearTimeout(trail);
+      const now = Date.now(); if (now - tick < 120) { trail = setTimeout(onScroll, 130); return; } tick = now;
       const top = el.scrollTop + 40;
       let p = 1;
       for (const s of slots) { if (s.offsetTop <= top) p = +s.dataset.p; else break; }
@@ -114,7 +117,7 @@
     function go(p) {
       p = Math.min(Math.max(1, p | 0), total);
       const s = slots[p - 1]; if (!s) return;
-      el.scrollTop = s.offsetTop - 4;
+      el.scrollTop = s.offsetTop - 4; pos = el.scrollTop;
       cur = p; opts.onPage && opts.onPage(cur, total);
     }
     function setZoom(z) {
@@ -126,8 +129,8 @@
     el.addEventListener('scroll', onScroll, { passive: true });
     layout(); go(cur);
     return {
-      total, go, setZoom, get zoom() { return zoom; }, get page() { return cur; },
-      close() { closed = true; el.removeEventListener('scroll', onScroll); if (obs) obs.disconnect(); try { doc.destroy(); } catch (e) {} URL.revokeObjectURL(url); },
+      total, go, setZoom, get zoom() { return zoom; }, get page() { return cur; }, get pos() { return pos; },
+      close() { closed = true; clearTimeout(trail); el.removeEventListener('scroll', onScroll); if (obs) obs.disconnect(); try { doc.destroy(); } catch (e) {} URL.revokeObjectURL(url); },
     };
   }
 
