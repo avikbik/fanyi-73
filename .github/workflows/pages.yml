@@ -1,7 +1,11 @@
 name: Build and publish to GitHub Pages
 
+# Publishes only a version whose tests passed: it runs when the Test workflow finishes on main, and only if it was
+# green, building exactly the commit that was tested. Run it by hand (workflow_dispatch) to republish main.
 on:
-  push:
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,14 +20,19 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - name: Build site
+        env:
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           npm ci
           npm run build

@@ -398,3 +398,24 @@ test('opening Hànyǔ 73 never removes Fānyì 73\'s offline copy', { skip: !HAN
   await page.reload(); await page.waitForSelector('#auName');
   await ctx.close();
 });
+
+test('Forgot password: download the account\'s backup, erase it, create it again and restore everything', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page, errors } = await open(ctx, FANYI());
+  await signUp(page, 'Mira', 'pass1234');
+  await restore(page, backupFile('Mira deck'));
+  await page.evaluate(() => logout());
+  await page.click('[data-a="auth-forgot"]');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-a="auth-backup"][data-n="Mira"]')]);
+  assert.match(dl.suggestedFilename(), /^fanyi-73-backup-Mira-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = await dl.path();
+  assert.ok(JSON.parse(readFileSync(file, 'utf8')).data.decks.dtest, 'backup holds the deck');
+  await page.click('[data-a="auth-erase"][data-n="Mira"]'); await page.click('[data-a="auth-erase"][data-n="Mira"]');
+  await signUp(page, 'Mira', 'newpass1');
+  assert.deepEqual(await page.evaluate(() => Object.keys(S.decks)), [], 'erased');
+  await page.click('#tab-save'); await page.setInputFiles('#restoreIn', file);
+  await page.waitForFunction(() => Object.values(S.decks).some(d => d.name === 'Mira deck'));
+  assert.equal(await page.evaluate(() => S.boxes['dtest-0']), 3);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

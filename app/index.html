@@ -394,8 +394,9 @@ function authHTML(full){
     <div class="row left"><button class="btn primary" type="submit"${AUTH.busy?' disabled':''}>${AUTH.busy?'Creating…':'Create account'}</button></div></form>
     ${us.length?`<p class="sub" style="margin:14px 0 0;text-align:center"><button class="link" data-a="auth-in">Back to sign in</button></p>`:''}`;
   }else{
-    h+=`<p class="sub">Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. Its decks and progress are deleted, so restore a backup file afterwards if you have one.</p>
-    <div class="acct">${us.map(u=>`<button type="button" data-a="auth-erase" data-n="${esc(u.name)}">${AUTH.confirm===u.name?'Tap again to erase ':'Erase '}${esc(u.name)}</button>`).join('')}</div>
+    h+=`<p class="sub">Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. First download its backup file: after you create the account again, restore it on the Save tab and your decks and progress come back.</p>
+    ${us.map(u=>`<div class="row left" style="margin:8px 0 0;align-items:center"><b style="min-width:6em">${esc(u.name)}</b><button type="button" class="btn" data-a="auth-backup" data-n="${esc(u.name)}">Download backup</button><button type="button" class="btn" data-a="auth-erase" data-n="${esc(u.name)}">${AUTH.confirm===u.name?'Tap again to erase':'Erase'}</button></div>`).join('')}
+    ${AUTH.msg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(AUTH.msg)}</p>`:''}
     <p class="sub" style="margin:10px 0 0"><button class="link" data-a="auth-in">Back to sign in</button></p>`;
   }
   return h+`<p class="sub" style="margin:16px 0 0;text-align:center">Accounts live on this device only. This keeps your study space separate; it doesn’t encrypt the data.</p></div>`;
@@ -454,6 +455,18 @@ async function logout(){
   LIB.file=null;LIB.found=null;AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};
   if(PWA)return authView();
   await boot();S.ui.tab='acct';render();
+}
+// Saves a signed-out account's decks and progress as a normal backup file, so "Forgot password" never has to lose them.
+async function backupAccount(name){
+  const u=getUsers().find(x=>x.name===name);if(!u)return;
+  let a=null,b=null;
+  try{a=JSON.parse(localStorage.getItem('fanyi-v2-'+u.id)||'null')}catch(e){}
+  try{const db=await idb();b=await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('state-'+u.id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){}
+  const data=[a,b].filter(x=>x&&x.v===2).sort((x,y)=>(y.t||0)-(x.t||0))[0];
+  if(!data){AUTH.msg=`${name} has nothing saved yet, so there is nothing to back up.`;return authView()}
+  try{await fileOut(`fanyi-73-backup-${name.replace(/[\\/:*?"<>|]+/g,' ').trim()||'account'}-${dayStamp(new Date())}.json`,JSON.stringify({app:'hanyu-studio',data}),'application/json');AUTH.msg=`Backup of ${name} saved. Keep the file: restore it on the Save tab after you create the account again.`}
+  catch(e){AUTH.msg='The backup couldn’t be saved here.'}
+  authView();
 }
 function eraseAccount(name){
   if(AUTH.confirm!==name){AUTH.confirm=name;return authView()}
@@ -1710,9 +1723,10 @@ view.addEventListener('click',e=>{
   else if(a==='logout')logout();
   else if(a==='auth-up'){AUTH={mode:'up',err:'',busy:false,name:'',confirm:false,open:true};authView()}
   else if(a==='auth-in'){AUTH={mode:'in',err:'',busy:false,name:'',confirm:false,open:true};authView()}
-  else if(a==='auth-forgot'){AUTH.mode='reset';AUTH.err='';authView()}
+  else if(a==='auth-forgot'){AUTH.mode='reset';AUTH.err='';AUTH.msg='';authView()}
   else if(a==='auth-pick'){AUTH.name=b.dataset.n;authView();const p=$('auPw');if(p)p.focus()}
   else if(a==='auth-erase')eraseAccount(b.dataset.n);
+  else if(a==='auth-backup')backupAccount(b.dataset.n);
   else if(a==='hanyu-import')importHanyu();
   else if(a==='install')instClick();
   else if(a==='allowdisk')allowDisk();
