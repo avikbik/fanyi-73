@@ -6,21 +6,22 @@
   'use strict';
   let H = null; // helpers from the page: esc, render, worker, ready()
   const C = { stage: 'start', stream: null, facing: 'environment', video: null, orig: null, cv: null, enh: false,
-    crop: null, drag: -1, lines: [], sents: [], mode: 'auto', busy: '', err: '', n: 0, cache: new Map() };
+    crop: null, drag: -1, lines: [], sents: [], mode: 'auto', busy: '', err: '', n: 0, cache: new Map(), gen: 0, warm: null };
+  let pending = null; // the worker job now running, so Cancel (or a new photo) can stop it
   const HAN = /[㐀-鿿豈-﫿]/g, HAN1 = /[㐀-鿿豈-﫿]/, LOW = 0.8;
   const MODES = [['auto', 'Auto'], ['zh-en', '中文 → EN'], ['en-zh', 'EN → 中文']];
 
-  // The photo picker: one file input kept in the page (not inside the screen that redraws) and off-screen rather
-  // than hidden, because some Android browsers won't open a hidden one. Android shows its gallery / files chooser.
+  // The photo picker: a file input in the page (not inside the screen that redraws) and off-screen rather than
+  // hidden, because some Android browsers won't open a hidden one. Android shows its gallery / files chooser.
+  // A brand-new input every tap: some Android browsers ignore a second tap on an input whose last chooser was
+  // closed with Back, so reusing one input sometimes left Choose photo doing nothing.
   function picker() {
-    let i = document.getElementById('camFile');
-    if (!i) {
-      i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.id = 'camFile'; i.tabIndex = -1;
-      i.setAttribute('aria-hidden', 'true');
-      i.style.cssText = 'position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0';
-      i.addEventListener('change', () => { const f = i.files && i.files[0]; if (f) file(f); i.value = ''; });
-      document.body.appendChild(i);
-    }
+    const old = document.getElementById('camFile'); if (old) old.remove();
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.id = 'camFile'; i.tabIndex = -1;
+    i.setAttribute('aria-hidden', 'true');
+    i.style.cssText = 'position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0';
+    i.addEventListener('change', () => { const f = i.files && i.files[0]; if (f) file(f); });
+    document.body.appendChild(i);
     return i;
   }
   function init(h) {
@@ -83,12 +84,14 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
         try { img.src = url; await img.decode(); } finally { URL.revokeObjectURL(url); }
         bmp = { width: img.naturalWidth, height: img.naturalHeight, src: img, close() {} };
       }
-      const s = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), c = canvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
+      // Phone photos are 12+ megapixels; 2000 px is plenty for reading (it reads at 1600) and keeps Enhance quick.
+      const s = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = canvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
       c.getContext('2d').drawImage(bmp.src || bmp, 0, 0, c.width, c.height); bmp.close();
       stop(); setPhoto(c);
     } catch (e) { C.err = 'That file couldn’t be opened as a photo.'; H.render(); }
   }
   function setPhoto(c, keep) {
+    cancelWork();
     if (C.orig && C.orig !== c) drop(C.orig);
     if (C.cv && C.cv !== C.orig && C.cv !== c) drop(C.cv);
     C.orig = c; C.cv = C.enh ? enhance(c) : c; C.crop = null; C.stage = 'photo';
@@ -102,7 +105,7 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     setPhoto(c);
   }
   function clear() {
-    stop(); drop(C.orig); if (C.cv !== C.orig) drop(C.cv);
+    cancelWork(); stop(); drop(C.orig); if (C.cv !== C.orig) drop(C.cv);
     Object.assign(C, { stage: 'start', orig: null, cv: null, enh: false, crop: null, lines: [], sents: [], busy: '', err: '' });
     C.cache.clear(); H.render();
   }
@@ -185,18 +188,48 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
   }
 
   // ---- read the text --------------------------------------------------------------------------------------------
-  function call(w, msg, transfer, want, onProgress) {
+  // Sends one job to a worker. If the worker goes quiet for too long (no progress at all), crashes, or the job is
+  // cancelled, the promise ends with an error instead of waiting for ever; a stuck worker is stopped so the next
+  // try starts fresh.
+  const QUIET = { ocr: 60000, mt: 90000 };
+  function call(kind, msg, transfer, onProgress) {
+    const w = H.worker(kind);
     return new Promise((res, rej) => {
-      const h = (e) => { const d = e.data; if (d.id !== msg.id) return;
+      let timer = 0;
+      const end = (f, v) => { clearTimeout(timer); w.removeEventListener('message', h); w.removeEventListener('error', crash); if (pending && pending.id === msg.id) pending = null; f(v); };
+      const kill = () => { if (H.dropWorker) H.dropWorker(kind); };
+      const arm = () => { clearTimeout(timer); timer = setTimeout(() => { kill(); end(rej, new Error(kind === 'ocr'
+        ? 'Reading took too long and was stopped. Please try again; cropping to just the text you need makes it faster.'
+        : 'Translation took too long and was stopped. Please press Translate again.')); }, QUIET[kind]); };
+      const h = (e) => { const d = e.data; if (d.id !== msg.id) return; arm();
         if (d.type === 'progress') { onProgress && onProgress(d); return; }
-        w.removeEventListener('message', h);
-        d.type === 'error' ? rej(new Error(d.message)) : res(d); };
-      w.addEventListener('message', h); w.postMessage(msg, transfer || []);
+        d.type === 'error' ? end(rej, new Error(d.message)) : end(res, d); };
+      const crash = (e) => { if (e && e.preventDefault) e.preventDefault(); kill();
+        end(rej, new Error('The reader stopped unexpectedly (the phone may be short of memory). Please try again.')); };
+      // Cancel stops a stuck reader outright; a translation is simply left to finish in the background and ignored.
+      pending = { id: msg.id, cancel: () => { if (kind === 'ocr') kill(); end(rej, Object.assign(new Error('Stopped.'), { cancelled: true })); } };
+      w.addEventListener('message', h); w.addEventListener('error', crash); arm();
+      w.postMessage(msg, transfer || []);
     });
   }
+  function cancelWork() {
+    C.gen++;
+    if (pending) pending.cancel();
+    C.busy = '';
+  }
+  // Loads the reading models in the background as soon as the Camera screen opens, so the first photo doesn't
+  // wait for them. Once per reader; a stopped reader is warmed again next time.
+  function warm() {
+    const w = H.worker('ocr'); if (C.warm === w) return; C.warm = w;
+    const h = (e) => { if (e.data && (e.data.type === 'ready' || (e.data.type === 'error' && !e.data.id))) w.removeEventListener('message', h); };
+    w.addEventListener('message', h); w.postMessage({ type: 'init' });
+  }
+  const STAGE = { load: 'Getting the camera reader ready (slower the first time)…', find: 'Finding the text…' };
+  function say(t) { C.busy = t; const e = document.getElementById('camBusy'); if (e) e.textContent = t; else H.render(); }
   async function go() {
     if (C.busy || !C.cv) return;
     C.err = '';
+    const gen = C.gen;
     if (!C.lines.length) {
       C.busy = 'Reading the text…'; H.render();
       try {
@@ -204,11 +237,12 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
         const s = Math.min(1, 1600 / Math.max(C.cv.width, C.cv.height)), w = Math.round(C.cv.width * s), h = Math.round(C.cv.height * s);
         const tmp = canvas(w, h); tmp.getContext('2d').drawImage(C.cv, 0, 0, w, h);
         const im = tmp.getContext('2d').getImageData(0, 0, w, h); drop(tmp);
-        const r = await call(H.worker('ocr'), { type: 'read', id: 'cam' + (++C.n), image: { data: im.data, width: w, height: h } }, [im.data.buffer], 'result',
-          (p) => { C.busy = `Reading the text: line ${p.done} of ${p.total}…`; const e = document.getElementById('camBusy'); if (e) e.textContent = C.busy; });
+        const r = await call('ocr', { type: 'read', id: 'cam' + (++C.n), image: { data: im.data, width: w, height: h } }, [im.data.buffer],
+          (p) => say(p.stage === 'read' ? `Reading the text: line ${p.done} of ${p.total}…` : STAGE[p.stage] || 'Reading the text…'));
+        if (gen !== C.gen) return;
         C.lines = r.lines.map(l => ({ ...l, box: l.box.map(([x, y]) => [x / s, y / s]) }));
         C.read = r.ms;
-      } catch (e) { C.err = e.message || String(e); C.busy = ''; return H.render(); }
+      } catch (e) { if (e.cancelled || gen !== C.gen) return H.render(); C.err = e.message || String(e); C.busy = ''; return H.render(); }
       if (!C.lines.length) { C.busy = ''; C.err = 'No text was found. Try a closer, sharper photo with the text filling the frame.'; return H.render(); }
     }
     await translate();
@@ -256,19 +290,25 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
   async function translate() {
     const list = sentences(C.lines);
     C.sents = list.map(src => { const dir = direction(src), hit = C.cache.get(dir + '\n' + src); return hit ? { ...hit } : { src, dir, state: 'wait' }; });
-    const todo = C.sents.filter(s => s.state !== 'done');
+    const todo = C.sents.filter(s => s.state !== 'done'), gen = C.gen;
     let i = 0;
     for (const s of todo) {
+      if (gen !== C.gen) { stopped(todo); return H.render(); } // cancelled, or a new photo
       i++; C.busy = `Translating ${i} of ${todo.length}…`; s.state = 'doing'; H.render();
       try {
         const t0 = performance.now(), parts = pieces(s.src, s.dir), outs = [];
-        for (const p of parts) outs.push((await call(H.worker('mt'), { type: 'translate', id: 'camt' + (++C.n), dir: s.dir, text: p.trim(), max: maxTokens(p, s.dir) }, null, 'result')).text);
+        for (const p of parts) outs.push((await call('mt', { type: 'translate', id: 'camt' + (++C.n), dir: s.dir, text: p.trim(), max: maxTokens(p, s.dir) })).text);
         Object.assign(s, { out: outs.join(' / '), only: parts.length > 1 || parts[0] !== s.src, ms: performance.now() - t0, state: 'done' });
         C.cache.set(s.dir + '\n' + s.src, { ...s });
-      } catch (e) { Object.assign(s, { state: 'failed', error: e.message || String(e) }); }
+      } catch (e) {
+        if (gen !== C.gen) { stopped(todo); return H.render(); }
+        Object.assign(s, { state: 'failed', error: e.message || String(e) });
+      }
     }
-    C.busy = ''; H.render();
+    if (gen === C.gen) C.busy = '';
+    H.render();
   }
+  function stopped(list) { for (const s of list) if (s.state === 'wait' || s.state === 'doing') s.state = 'stopped'; }
   function copy() {
     const t = C.sents.map(s => `${s.src}\n→ ${s.out || ''}`).join('\n\n');
     try { navigator.clipboard.writeText(t); } catch (e) {}
@@ -286,8 +326,9 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     if (C.stage === 'live') h += `<div class="row left"><button class="btn primary" data-a="cam-shot">Capture</button><button class="btn" data-a="cam-flip">Switch camera</button><button class="btn" data-a="cam-stop">Close camera</button></div>`;
     else if (C.stage === 'start') h += `<div class="row left"><button class="btn primary" data-a="cam-open">Open camera</button><button class="btn" data-a="cam-pick">Choose photo</button></div>`;
     else if (C.crop) h += `<p class="sub" style="margin:8px 0 0">Drag the four corners onto the corners of the page or text.</p><div class="row left"><button class="btn primary" data-a="cam-cropok">Apply crop</button><button class="btn" data-a="cam-cropno">Cancel</button></div>`;
-    else h += `<div class="row left"><button class="btn primary" data-a="cam-go"${busy ? ' disabled' : ''}>${C.lines.length ? 'Translate again' : 'Translate'}</button><button class="btn" data-a="cam-retake"${busy ? ' disabled' : ''}>Retake</button><button class="btn" data-a="cam-pick"${busy ? ' disabled' : ''}>Choose photo</button></div>
-    <div class="row left"><button class="btn" data-a="cam-rot"${busy ? ' disabled' : ''}>Rotate</button><button class="btn" data-a="cam-crop"${busy ? ' disabled' : ''}>Crop</button><button class="btn${C.enh ? ' primary' : ''}" data-a="cam-enh" aria-pressed="${C.enh}"${busy ? ' disabled' : ''}>Enhance</button><button class="btn" data-a="cam-clear"${busy ? ' disabled' : ''}>Clear</button></div>`;
+    // While reading or translating, Cancel, Retake, Choose photo and Clear stay usable, so nothing can lock the screen.
+    else h += `<div class="row left">${busy ? '<button class="btn primary" data-a="cam-cancel">Cancel</button>' : `<button class="btn primary" data-a="cam-go">${C.lines.length ? 'Translate again' : 'Translate'}</button>`}<button class="btn" data-a="cam-retake">Retake</button><button class="btn" data-a="cam-pick">Choose photo</button></div>
+    <div class="row left"><button class="btn" data-a="cam-rot"${busy ? ' disabled' : ''}>Rotate</button><button class="btn" data-a="cam-crop"${busy ? ' disabled' : ''}>Crop</button><button class="btn${C.enh ? ' primary' : ''}" data-a="cam-enh" aria-pressed="${C.enh}"${busy ? ' disabled' : ''}>Enhance</button><button class="btn" data-a="cam-clear">Clear</button></div>`;
     if (C.stage !== 'start') {
       let svg = '';
       if (C.stage === 'photo' && C.cv) {
@@ -309,7 +350,7 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     if (C.sents.length) {
       const done = C.sents.filter(s => s.state === 'done');
       h += `<div class="panel" id="camOut"><h2>Translation</h2><div class="row left" style="margin-top:0" role="group" aria-label="Direction">${MODES.map(([k, t]) => `<button class="btn${C.mode === k ? ' primary' : ''}" data-a="cam-mode" data-m="${k}" aria-pressed="${C.mode === k}"${busy ? ' disabled' : ''}>${t}</button>`).join('')}${done.length ? '<button class="btn" data-a="cam-copy">Copy</button>' : ''}</div>`;
-      for (const s of C.sents) h += `<div class="camsent"><div class="${s.dir === 'zh-en' ? 'hz' : ''}" lang="${s.dir === 'zh-en' ? 'zh-CN' : 'en'}">${e(s.src)}</div><div class="lout${s.dir === 'en-zh' ? ' hz' : ''}" lang="${s.dir === 'en-zh' ? 'zh-CN' : 'en'}">${s.state === 'done' ? e(s.out) : s.state === 'failed' ? `<span class="err">${e(s.error || 'Translation failed')}</span>` : '<span class="sub">Translating…</span>'}</div>${s.state === 'done' ? `<div class="dmeta">${s.dir === 'zh-en' ? '中→EN' : 'EN→中'}${s.only ? ' · Chinese parts only' : ''} · ${(s.ms / 1000).toFixed(1)} s</div>` : ''}</div>`;
+      for (const s of C.sents) h += `<div class="camsent"><div class="${s.dir === 'zh-en' ? 'hz' : ''}" lang="${s.dir === 'zh-en' ? 'zh-CN' : 'en'}">${e(s.src)}</div><div class="lout${s.dir === 'en-zh' ? ' hz' : ''}" lang="${s.dir === 'en-zh' ? 'zh-CN' : 'en'}">${s.state === 'done' ? e(s.out) : s.state === 'failed' ? `<span class="err">${e(s.error || 'Translation failed')}</span>` : s.state === 'stopped' ? '<span class="sub">Stopped. Press Translate again to finish.</span>' : '<span class="sub">Translating…</span>'}</div>${s.state === 'done' ? `<div class="dmeta">${s.dir === 'zh-en' ? '中→EN' : 'EN→中'}${s.only ? ' · Chinese parts only' : ''} · ${(s.ms / 1000).toFixed(1)} s</div>` : ''}</div>`;
       h += '</div>';
     }
     return h;
@@ -317,6 +358,7 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
 
   // Puts the live video or the photo back on screen after the page redraws, and wires up the crop corners.
   function mount() {
+    if (H.ready().ok) setTimeout(warm, 0);
     const stage = document.getElementById('camStage'); if (!stage) return;
     const node = C.stage === 'live' ? C.video : (C.crop ? C.orig : C.cv);
     if (node) { stage.insertBefore(node, stage.firstChild); if (C.stage === 'live' && node.paused) node.play().catch(() => {}); }
@@ -338,7 +380,8 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     else if (a === 'cam-flip') { C.facing = C.facing === 'environment' ? 'user' : 'environment'; open(); }
     else if (a === 'cam-shot') capture();
     else if (a === 'cam-pick') { C.err = ''; picker().click(); }
-    else if (a === 'cam-retake') { open(); }
+    else if (a === 'cam-retake') { cancelWork(); open(); }
+    else if (a === 'cam-cancel') { cancelWork(); H.render(); }
     else if (a === 'cam-rot') rotate();
     else if (a === 'cam-crop') cropStart();
     else if (a === 'cam-cropok') cropApply();
@@ -352,5 +395,5 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
   }
   function input(el) { const i = +el.dataset.cam; if (C.lines[i]) C.lines[i].text = el.value; }
 
-  root.Camera = { init, html, mount, act, input, file, stop, clear, state: C, _test: { sentences, split, pieces, maxTokens, homography } };
+  root.Camera = { init, html, mount, act, input, file, stop, clear, state: C, _test: { sentences, split, pieces, maxTokens, homography, QUIET } };
 })(typeof self !== 'undefined' ? self : this);

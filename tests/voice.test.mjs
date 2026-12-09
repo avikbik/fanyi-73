@@ -155,6 +155,25 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.waitForFunction(() => !Camera.state.busy && Camera.state.sents.every(s => s.state === 'done'), null, { timeout: 120000 });
   assert.equal(await page.evaluate(() => Camera.state.sents[0].src.startsWith('欢迎光临')), true);
   assert.ok(await page.evaluate(n0 => Camera.state.n - n0, n0) <= 2, 'unchanged sentences come from memory');
+  // While the text is being read the screen never locks: Choose photo opens the chooser (again and again, as after
+  // backing out of it), and Cancel stops the reading.
+  await page.evaluate(() => { Camera.state.lines = []; });
+  await page.click('[data-a="cam-go"]');
+  await page.waitForSelector('[data-a="cam-cancel"]');
+  for (let i = 0; i < 2; i++) await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), page.click('[data-a="cam-pick"]')]);
+  assert.equal(await page.$$eval('input[type=file]', l => l.length), 1, 'one picker in the page');
+  await page.click('[data-a="cam-cancel"]');
+  assert.equal(await page.evaluate(() => Camera.state.busy), '');
+  assert.ok(await page.$('[data-a="cam-go"]'));
+  // A reader that goes quiet is stopped with a clear message instead of hanging; the next try starts a fresh one.
+  await page.evaluate(() => { Camera._test.QUIET.ocr = 1; Camera.state.lines = []; });
+  await page.click('[data-a="cam-go"]');
+  await page.waitForFunction(() => !Camera.state.busy && Camera.state.err, null, { timeout: 10000 });
+  assert.match(await page.evaluate(() => Camera.state.err), /took too long/);
+  await page.evaluate(() => { Camera._test.QUIET.ocr = 60000; });
+  await page.click('[data-a="cam-go"]');
+  await page.waitForFunction(() => Camera.state.sents.length && !Camera.state.busy, null, { timeout: 180000 });
+  assert.ok(await page.evaluate(() => Camera.state.lines.length >= 4 && !Camera.state.err));
   // A photo chosen from the phone, rotated.
   // Choose photo must really open the phone's file / gallery chooser.
   const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), page.click('[data-a="cam-pick"]')]);
