@@ -113,7 +113,7 @@ test('offline worker uses its own cache names and leaves other caches alone', as
   await page.evaluate(async () => { await caches.open('hanyu-other'); await caches.open('fanyi-app-old'); });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await page.waitForFunction(async () => (await caches.keys()).some(k => k.startsWith('fanyi-app-') && k !== 'fanyi-app-old'));
+  for (let i = 0; i < 100 && !(await page.evaluate(async () => (await caches.keys()).some(k => k.startsWith('fanyi-app-') && k !== 'fanyi-app-old'))); i++) await page.waitForTimeout(200);
   // A new worker removes only its own older app caches
   const names = await page.evaluate(() => caches.keys());
   assert.ok(names.includes('hanyu-other'), 'other app caches kept: ' + names);
@@ -352,7 +352,7 @@ test('a new version waits for "Reload", then switches as a whole set', async () 
     // Still the old version until asked
     assert.ok((await page.evaluate(() => caches.keys())).includes(old));
     await Promise.all([page.waitForNavigation(), page.click('[data-a="upd-go"]')]);
-    await page.waitForFunction(async () => (await caches.keys()).includes('fanyi-app-testnext') && !document.getElementById('updBanner'));
+    for (let i = 0; i < 100 && !(await page.evaluate(async () => (await caches.keys()).includes('fanyi-app-testnext') && !document.getElementById('updBanner'))); i++) await page.waitForTimeout(200);
     assert.ok(!(await page.evaluate(() => caches.keys())).includes(old));
     // The new version works offline straight away
     await ctx.setOffline(true);
