@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -69,6 +69,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .scrubtip{position:absolute;bottom:34px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:6px 10px;border-radius:10px;font-size:.9rem;white-space:nowrap;pointer-events:none;z-index:5;display:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .scrubtip .hz{font-size:1.25rem;margin-left:6px}
 .scrub.on .scrubtip{display:block}
+.bklist{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.bklist li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bklist li:last-child{border-bottom:0}
+.bklist .bkopen{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:4px 0}
+.bklist .bkopen b{display:block;font-size:1.02rem}
+.bklist .bkopen span{display:block;color:var(--mute);font-size:.85rem;margin-top:2px}
+.bkbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.bkbar .bkname{flex:1 1 120px;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkbar .btn{padding:8px 12px}
+.bkbar input{width:4.2em;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;text-align:center}
+.bkview{position:relative;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:320px;overflow:auto;background:var(--line);border-radius:12px;padding:8px;-webkit-overflow-scrolling:touch}
+.bkpage{margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:none}
 .audhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .audhead h2{margin:0;font-size:1.05rem}
 .audhead .pos{font-weight:600;color:var(--jade)}
@@ -160,9 +172,9 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
   <button role="tab" id="tab-cards" aria-selected="true">Cards</button>
   <button role="tab" id="tab-int" aria-selected="false">Interpreter</button>
   <button role="tab" id="tab-ana" aria-selected="false">Words</button>
+  <button role="tab" id="tab-books" aria-selected="false">Library</button>
   <button role="tab" id="tab-lib" aria-selected="false">Settings</button>
   <button role="tab" id="tab-save" aria-selected="false">Save</button>
-  <button role="tab" id="tab-acct" aria-selected="false">Account</button>
 </div>
 <div id="decks"></div>
 <div id="view"><p class="hint">Loading…</p></div>
@@ -409,7 +421,10 @@ function authHTML(full){
   return h+`<p class="sub" style="margin:16px 0 0;text-align:center">Accounts live on this device only. This keeps your study space separate; it doesn’t encrypt the data.</p></div>`;
 }
 // Account has two screens: Account (sign in, switch) and Get the app (install on this device, the PC/CD version, share).
-function acctSubs(){const g=S.ui.asub==='get';return`<div class="seg" role="tablist" aria-label="Account" style="margin-bottom:10px"><button role="tab" data-a="acct-sub" data-s="acct" aria-pressed="${!g}" aria-selected="${!g}">Account</button><button role="tab" data-a="acct-sub" data-s="get" aria-pressed="${g}" aria-selected="${g}">Get the app</button></div>`}
+// Settings has three screens: Settings (voice packs, files, backups), Account (sign in, switch) and Get the app.
+// Account used to be its own tab; it keeps its internal name 'acct' so everything that opens it still works.
+function setSubs(){const t=S.ui.tab==='acct'?(S.ui.asub==='get'?'get':'acct'):'lib';const b=(v,l)=>`<button role="tab" data-a="${v==='lib'?'set-sub':'acct-sub'}" data-s="${v}" aria-pressed="${t===v}" aria-selected="${t===v}">${l}</button>`;return`<div class="seg" role="tablist" aria-label="Settings" style="margin-bottom:10px">${b('lib','Settings')}${b('acct','Account')}${b('get','Get the app')}</div>`}
+const acctSubs=setSubs;
 const PC_REL='https://github.com/avikbik/fanyi-73/releases/download/offline-pc/';
 const VIVO=/VivoBrowser/i.test(navigator.userAgent);
 let SHAREMSG='';
@@ -1286,6 +1301,71 @@ function rate(good){
 const resumeBanner=(n,mode)=>resumed&&n.pos>0&&n.pos<n.order.length?`<div class="banner"><span>Picked up where you left off: card ${n.pos+1} of ${n.order.length}.</span><button class="link" data-a="restart">Start over</button></div>`:'';
 const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mode==='cards'&&n.pos===0?' disabled':''}>‹ Previous</button><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="next">Next ›</button></div>
   <p class="note">${n.shuf?'Shuffled order. <button class="link" data-a="unshuffle">Back to original order</button>':''}</p>`;
+/* ---------- Library: your book PDFs, on this device, read offline ---------- */
+const BK={list:null,loading:false,msg:'',open:null,reader:null,el:null,scroll:0,del:null,err:''};
+const pdfLib=async()=>{const src=await loadScript(['vendor/pdf.min.js',`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS}/pdf.min.js`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/build/pdf.min.js`]);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=src.replace('pdf.min.js','pdf.worker.min.js');return lib};
+async function bkRefresh(){try{BK.list=await Books.list();BK.store=await Books.storage()}catch(e){BK.list=[];BK.err='This browser can’t keep books. Try Chrome.'}if(S.ui.tab==='books'&&!BK.open)render()}
+function booksView(){
+  if(!window.Books||!window.indexedDB)return `<div class="panel"><h2>Library</h2><p class="sub">This browser can’t keep books. Try Chrome.</p></div>`;
+  if(BK.open){
+    const b=BK.open,r=BK.reader;
+    return `<div class="bkbar"><button class="btn" data-a="bk-close">‹ Books</button><span class="bkname">${esc(b.name)}</span>
+    <button class="btn" data-a="bk-prev" aria-label="Previous page">‹</button><label class="dmeta">Page <input id="bkGo" type="number" inputmode="numeric" min="1" max="${r?r.total:1}" value="${r?r.page:b.page||1}" aria-label="Go to page"> of <span id="bkTotal">${r?r.total:(b.pages||'…')}</span></label><button class="btn" data-a="bk-next" aria-label="Next page">›</button>
+    <button class="btn" data-a="bk-zoom" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-a="bk-zoom" data-z="1" aria-label="Zoom in">+</button></div>
+    ${BK.err?`<p class="err" role="alert">${esc(BK.err)}</p>`:''}<div id="bkSlot"></div>`;
+  }
+  if(!BK.list){if(!BK.loading){BK.loading=true;bkRefresh().finally(()=>{BK.loading=false})}return `<div class="panel"><h2>Library</h2><p class="sub">Loading…</p></div>`}
+  let h=`<div class="panel"><h2>Library</h2><p class="sub">Read your textbooks here, even offline. Add each book’s PDF once from your phone. It stays on this device only and is never uploaded.</p>`;
+  if(BK.list.length)h+=`<ul class="bklist">${BK.list.map(b=>`<li><button class="bkopen" data-a="bk-open" data-id="${esc(b.id)}"><b>${esc(b.name)}</b><span>${b.pages?`${b.pages} pages · `:''}${mb(b.size)}${b.page>1?` · reading page ${b.page}`:''}</span></button><button class="btn" data-a="bk-del" data-id="${esc(b.id)}">${BK.del===b.id?'Tap again to remove':'Remove'}</button></li>`).join('')}</ul>`;
+  else h+=`<p class="en" style="margin:12px 0 0">No books yet. Add the PDFs of NPCR 1, 2 and 3, Basic Military Chinese and General Newspaper Reading.</p>`;
+  h+=`<div class="row left"><label class="btn primary">Add book (PDF)<input type="file" id="bkIn" accept="application/pdf,.pdf" multiple hidden></label></div>`;
+  if(BK.msg)h+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(BK.msg)}</p>`;
+  if(BK.err)h+=`<p class="err" role="alert">${esc(BK.err)}</p>`;
+  const st=BK.store;if(st&&st.quota)h+=`<p class="dmeta" style="margin:10px 0 0">Space used on this device by the app: ${mb(st.usage||0)} of ${mb(st.quota)} available.</p>`;
+  return h+'</div>';
+}
+async function bkAdd(files){
+  BK.msg='Adding…';BK.err='';render();
+  try{
+    const r=await Books.add(files);
+    BK.msg=(r.added.length?`Added ${r.added.map(b=>b.name).join(', ')}.`:'')+(r.skipped.length?` Not added: ${r.skipped.join(', ')} (already in the Library, or not a PDF).`:'');
+  }catch(e){BK.msg='';BK.err=/quota/i.test(e&&e.name||'')?'There isn’t enough space on this device for that book.':'The book couldn’t be added. Try again.'}
+  BK.list=null;render();
+}
+async function bkDel(id){
+  if(BK.del!==id){BK.del=id;render();return}
+  BK.del=null;await Books.remove(id);BK.msg='Book removed from this device.';BK.list=null;render();
+}
+let bkSaveT=0;
+async function bkOpen(id){
+  const b=await Books.get(id);if(!b)return;
+  BK.open=b;BK.err='';BK.scroll=0;BK.del=null;render();
+  try{
+    const [lib,blob]=await Promise.all([pdfLib(),Books.file(id)]);
+    if(!blob)throw new Error('missing');
+    BK.el=document.createElement('div');BK.el.className='bkview';BK.el.id='bkView';
+    bkMount();
+    BK.reader=await Books.open({el:BK.el,pdfjs:lib,blob,page:b.page||1,zoom:b.zoom||1,onPage:(p,n)=>{
+      const g=$('bkGo');if(g&&document.activeElement!==g)g.value=p;
+      clearTimeout(bkSaveT);bkSaveT=setTimeout(()=>Books.update(id,{page:p,pages:n}),400);
+    }});
+    Books.update(id,{pages:BK.reader.total});
+    const t=$('bkTotal');if(t)t.textContent=BK.reader.total;const g=$('bkGo');if(g){g.max=BK.reader.total;g.value=BK.reader.page}
+  }catch(e){BK.err=e&&e.message==='missing'?'This book’s file is missing on this device. Remove it and add it again.':'This PDF couldn’t be opened. It may be damaged or protected.';render()}
+}
+// The open book is one element that is moved into each redraw, so pages already drawn are kept.
+function bkMount(){
+  const slot=$('bkSlot');if(!slot||!BK.el)return;
+  if(BK.el.parentNode!==slot){const sc=BK.el.scrollTop||BK.scroll;slot.appendChild(BK.el);BK.el.scrollTop=sc}
+  if(!BK.el._sc){BK.el._sc=1;BK.el.addEventListener('scroll',()=>{BK.scroll=BK.el.scrollTop},{passive:true})}
+}
+async function bkClose(){
+  clearTimeout(bkSaveT);
+  const r=BK.reader,b=BK.open;BK.reader=null;BK.open=null;BK.el=null;
+  if(r){r.close();try{await Books.update(b.id,{page:r.page,pages:r.total})}catch(e){}}
+  BK.list=null;render();
+}
+
 /* ---------- Audio tab (inside Cards): listen to a lesson, Chinese then English ---------- */
 const AUDDEF={speed:1,gap1:0.8,gap2:1.5,repeat:'once',zhVoice:'',enVoice:''};
 const audSet=()=>Object.assign({},AUDDEF,S.ui.aud||{});
@@ -1549,7 +1629,7 @@ const resetPrac=()=>{lastScore=null;lastHeard=null;msg=''};
 /* ---------- library view ---------- */
 function libView(){
   const online=navigator.onLine,can=!!SAMPLE&&online,ds=allDecks();
-  let h='';
+  let h=setSubs();
   if(!online)h+=`<div class="banner warn"><span>You’re offline. ${PWA?'Everything you saved still works, including reading PDF and Word files.':'Saved decks, sentences and progress still work. Uploading files and writing sentences need a connection.'}</span></div>`;
   {const n=Object.keys(S.sent||{}).length,u=Object.keys(S.decks||{}).length;h+=`<div class="banner"><span>Built-in sentences are bundled in the app and always work offline. Saved on this device: ${u} uploaded deck${u===1?'':'s'}, ${n} written sentence${n===1?'':'s'}. If this shows 0 after you upload, open the Save tab.</span></div>`}
   h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a Pleco flashcard export (.txt), a word list (.txt or .csv), or a PDF or Word (.docx) file. Pleco files, word lists, PDF and Word files are all read on this device, even offline. For PDF and Word: ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
@@ -1618,7 +1698,7 @@ function stats(){
 }
 function renderBar(){
   const bar=$('decks'),t=S.ui.tab;
-  if(t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'){bar.innerHTML='';return}
+  if(t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'||t==='books'){bar.innerHTML='';return}
   const ds=allDecks(),cs=cats();
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
@@ -1634,7 +1714,7 @@ function render(){
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
   if(AUD&&AUD.state.state!=='stop'&&!(S.ui.tab==='cards'&&S.ui.audio))AUD.stop();
-  for(const t of['cards','int','ana','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
+  for(const t of['cards','int','ana','books','lib','save'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&S.ui.tab==='acct'));
   renderBar();
   const t=S.ui.tab;
   let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+backupBanner();
@@ -1642,7 +1722,8 @@ function render(){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
   }
-  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():libView());
+  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():t==='books'?booksView():libView());
+  if(t==='books')bkMount();
   if(t==='int'&&S.ui.isub==='cam'&&window.Camera)Camera.mount();
   if(t==='cards'&&S.ui.audio&&AUD)audPatch();
 }
@@ -1655,7 +1736,7 @@ $('tab-int').onclick=()=>setTab('int');
 $('tab-ana').onclick=()=>{setTab('ana');loadDict()};
 $('tab-lib').onclick=()=>setTab('lib');
 $('tab-save').onclick=()=>setTab('save');
-$('tab-acct').onclick=()=>{AUTH.open=false;AUTH.err='';setTab('acct')};
+$('tab-books').onclick=()=>setTab('books');
 $('decks').addEventListener('change',e=>{
   if(e.target.id==='deckSel'){stopRec();S.ui.deck=e.target.value;S.ui.cat='All'}
   else if(e.target.id==='catSel'){stopRec();S.ui.cat=e.target.value}
@@ -1683,7 +1764,10 @@ view.addEventListener('change',e=>{
     else{LIB.file=f;LIB.err=''}
     render();
   }else if(e.target.id==='restoreIn'){restoreBackup(f)}
+  else if(e.target.id==='bkIn'){bkAdd([...e.target.files])}
 });
+view.addEventListener('keydown',e=>{if(e.target.id==='bkGo'&&e.key==='Enter'&&BK.reader){e.preventDefault();BK.reader.go(+e.target.value)}});
+view.addEventListener('change',e=>{if(e.target.id==='bkGo'&&BK.reader)BK.reader.go(+e.target.value)});
 view.addEventListener('pointerdown',e=>{if(e.target.id==='scrubIn'){scrubbing=true;$('scrub').classList.add('on');requestAnimationFrame(()=>{const s=$('scrubIn');if(s)scrubShow(s)})}});
 addEventListener('pointerup',scrubEnd);addEventListener('pointercancel',scrubEnd);
 view.addEventListener('click',e=>{
@@ -1706,7 +1790,13 @@ view.addEventListener('click',e=>{
   if(a==='vp-ocr'){ocrTest();return}
   if(a==='vp-mic'){voiceMic();return}
   if(a==='live-go'){liveGo();return}
-  if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';save();render();return}
+  if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';if(S.ui.tab!=='acct')setTab('acct');else{save();render()}return}
+  if(a==='set-sub'){setTab('lib');return}
+  if(a==='bk-open'){bkOpen(b.dataset.id);return}
+  if(a==='bk-close'){bkClose();return}
+  if(a==='bk-del'){bkDel(b.dataset.id);return}
+  if(a==='bk-zoom'){if(BK.reader){const z=BK.reader.setZoom(BK.reader.zoom*(b.dataset.z==='1'?1.25:0.8));Books.update(BK.open.id,{zoom:z})}return}
+  if(a==='bk-prev'||a==='bk-next'){if(BK.reader)BK.reader.go(BK.reader.page+(a==='bk-next'?1:-1));return}
   if(a==='share-app'){shareApp();return}
   if(a==='int-sub'){const sub=b.dataset.s;if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
   if(a.startsWith('cam-')&&window.Camera){Camera.act(a,b);return}

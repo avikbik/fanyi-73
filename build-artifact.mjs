@@ -12,7 +12,7 @@ if (!src.startsWith(start) || i < 0 || !src.includes(fix)) throw new Error('app/
 // Keep the tab-label fix, which suits the artifact too.
 // The artifact is one file, so the Pleco helper is placed inline.
 let body = src.slice(i + end.length);
-for (const f of ['pleco.js', 'analyse.js', 'audio.js']) {
+for (const f of ['pleco.js', 'analyse.js', 'audio.js', 'books.js']) {
   const tag = `<script src="${f}"></script>`;
   if (!body.includes(tag)) throw new Error(f + ' tag missing; update build-artifact.mjs');
   const code = readFileSync('app/' + f, 'utf8').replace(/<\/script/gi, '<\\/script');

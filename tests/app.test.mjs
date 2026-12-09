@@ -84,8 +84,9 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await page.click('[data-a="flip"]');
     await page.click('[data-a="good"]');
     // Every tab opens
-    for (const t of ['int', 'ana', 'lib', 'save', 'acct', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); assert.equal((await page.textContent('footer.credit')).trim(), 'Created by Bikash Thapa CH73'); }
+    for (const t of ['int', 'ana', 'books', 'lib', 'save', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); assert.equal((await page.textContent('footer.credit')).trim(), 'Created by Bikash Thapa CH73'); }
     assert.equal((await page.textContent('#tab-lib')).trim(), 'Settings');
+    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Cards', 'Interpreter', 'Words', 'Library', 'Settings', 'Save']);
     // Restore a Hànyǔ-format backup, then download a backup that Hànyǔ 73 can read
     await restore(page, backupFile('Backup deck'));
     assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));
@@ -461,13 +462,15 @@ test('Chinese is marked as Chinese, new translations are announced, and Settings
   await ctx.close();
 });
 
-test('Account → Get the app: install on this device, the PC/CD version, and share the link', async () => {
+test('Settings → Account and Get the app: install on this device, the PC/CD version, and share the link', async () => {
   for (const opts of [devices['Pixel 7'], { viewport: { width: 1280, height: 800 } }]) {
     const ctx = await browser.newContext(opts);
     const { page, errors } = await open(ctx, FANYI());
     await signUp(page, 'Getter', 'pass1234');
-    await page.click('#tab-acct');
-    assert.deepEqual(await page.$$eval('[data-a="acct-sub"][role=tab]', bs => bs.map(b => b.textContent.trim())), ['Account', 'Get the app']);
+    await page.click('#tab-lib');
+    assert.deepEqual(await page.$$eval('#view [role=tab][data-s]', bs => bs.map(b => b.textContent.trim())), ['Settings', 'Account', 'Get the app']);
+    await page.click('[data-a="acct-sub"][data-s="acct"]');
+    assert.equal(await page.getAttribute('#tab-lib', 'aria-selected'), 'true', 'Account is inside Settings');
     assert.match(await page.textContent('#view'), /Signed in as/);
     await page.click('[data-a="acct-sub"][data-s="get"]');
     const text = await page.textContent('#view');
@@ -480,7 +483,8 @@ test('Account → Get the app: install on this device, the PC/CD version, and sh
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
-    await page.click('#tab-acct');
+    await page.click('#tab-lib');
+    await page.click('[data-a="acct-sub"][data-s="get"]');
     assert.match(await page.textContent('#view'), /Downloading it needs an internet connection/);
     await page.click('[data-a="acct-sub"][data-s="acct"]');
     assert.match(await page.textContent('#view'), /Signed in as/);
