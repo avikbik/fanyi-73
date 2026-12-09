@@ -80,7 +80,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .bkbar .btn{padding:8px 12px}
 .bkbar input{width:4.2em;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;text-align:center}
 .bkview{position:relative;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:320px;overflow:auto;background:var(--line);border-radius:12px;padding:8px;-webkit-overflow-scrolling:touch}
-.bkpage{margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:none}
+.bkpage{margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:none;position:relative}
+.bkpage canvas{display:block}
+/* Invisible text over each page (pdf.js text layer), so it can be selected and copied */
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2;opacity:.3}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer ::selection{background:#2f6bff}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
+.textLayer.selecting .endOfContent{top:0}
+.bktxt textarea{width:100%;min-height:9em;max-height:40vh;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;line-height:1.6;resize:vertical}
 .audhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .audhead h2{margin:0;font-size:1.05rem}
 .audhead .pos{font-weight:600;color:var(--jade)}
@@ -1300,7 +1310,59 @@ const resumeBanner=(n,mode)=>resumed&&n.pos>0&&n.pos<n.order.length?`<div class=
 const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mode==='cards'&&n.pos===0?' disabled':''}>‹ Previous</button><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="next">Next ›</button></div>
   <p class="note">${n.shuf?'Shuffled order. <button class="link" data-a="unshuffle">Back to original order</button>':''}</p>`;
 /* ---------- Library: your book PDFs, on this device, read offline ---------- */
-const BK={list:null,loading:false,msg:'',open:null,reader:null,el:null,scroll:0,del:null,err:''};
+const BK={list:null,loading:false,msg:'',open:null,reader:null,el:null,scroll:0,del:null,err:'',txt:null};
+/* Copy text from a book: the page's own text, or for a scanned page, text read from its picture by the camera reader.
+   You can also press and hold on a page to select words directly (the reader puts the text over each page). */
+function bkTxtHTML(){
+  const t=BK.txt;if(!t)return'';
+  let h=`<div class="panel bktxt" style="margin-bottom:8px"><div class="row left" style="margin:0 0 8px;align-items:center;justify-content:space-between"><h2 style="margin:0">Text of page ${t.p}</h2><button class="link" data-a="bk-text">Close</button></div>`;
+  if(t.state==='loading')return h+`<p class="sub" role="status" style="margin:0">Getting the text…</p></div>`;
+  if(t.state==='ocr')return h+`<p class="sub" role="status" style="margin:0">${esc(t.msg||'Reading the page…')}</p><div class="row left"><button class="btn" data-a="bk-ocr-stop">Cancel</button></div></div>`;
+  if(t.state==='none')return h+`<p class="sub" style="margin:0">This page is a scanned picture, so it has no text inside it. The camera reader can read the words from the picture, on this device with no internet.</p>${t.err?`<p class="err" role="alert">${esc(t.err)}</p>`:''}<div class="row left"><button class="btn primary" data-a="bk-ocr">Read text from the picture</button></div></div>`;
+  h+=`${t.ocr?'<p class="sub" style="margin:0 0 8px">Read from the picture of the page. Check it for mistakes before you use it.</p>':''}<textarea id="bkTxtBox" class="hz" lang="zh-CN" readonly aria-label="Text of page ${t.p}">${esc(t.text)}</textarea>
+  <div class="row left"><button class="btn primary" data-a="bk-copy">Copy page</button>${t.ocr?'':'<button class="btn" data-a="bk-ocr">Read from the picture instead</button>'}</div>
+  ${t.msg?`<p class="sub" role="status" style="margin:8px 0 0">${esc(t.msg)}</p>`:''}<p class="dmeta" style="margin:8px 0 0">Tip: to copy only a few words, select them in the box, or press and hold on the page itself.</p></div>`;
+  return h;
+}
+function bkTxtDraw(){const e=$('bkTxt');if(e)e.innerHTML=bkTxtHTML();const b=document.querySelector('[data-a="bk-text"].btn');if(b){b.classList.toggle('primary',!!BK.txt);b.setAttribute('aria-pressed',String(!!BK.txt))}}
+async function bkText(p){
+  if(!BK.reader)return;
+  const me=BK.txt={p,state:'loading',text:'',msg:'',ocr:false};bkTxtDraw();
+  try{const t=await BK.reader.text(p);if(BK.txt!==me)return;Object.assign(me,t.trim()?{state:'ready',text:t}:{state:'none'})}
+  catch(e){if(BK.txt!==me)return;Object.assign(me,{state:'none',err:'The text of this page couldn’t be read.'})}
+  bkTxtDraw();
+}
+async function bkOcr(){
+  const t=BK.txt;if(!t||!BK.reader||t.state==='ocr')return;
+  const was={state:t.state,text:t.text};
+  Object.assign(t,{state:'ocr',msg:'Getting the camera reader ready…',err:''});bkTxtDraw();
+  try{
+    const w=worker('ocr');
+    await ask1(w,{type:'init'},'ready');
+    if(BK.txt!==t)return;
+    t.msg='Reading the page…';bkTxtDraw();
+    const im=await BK.reader.image(t.p);
+    const r=await Promise.race([ask1(w,{type:'read',id:'bk'+Date.now(),image:{data:im.data,width:im.width,height:im.height}},'result'),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Reading took too long. Try again.')),180000))]);
+    if(BK.txt!==t)return;
+    const text=(r.lines||[]).map(l=>l.text).filter(Boolean).join('\n');
+    Object.assign(t,text?{state:'ready',text,ocr:true,msg:''}:{state:was.state==='ready'?'ready':'none',text:was.text,err:'No words were found on this page.',msg:''});
+  }catch(e){
+    if(BK.txt!==t)return;
+    Object.assign(t,{state:was.state==='ready'?'ready':'none',text:was.text,msg:'',err:e&&e.message||'The page couldn’t be read.'});
+    if(t.state==='ready')t.msg=t.err;
+  }
+  bkTxtDraw();
+}
+function bkOcrStop(){dropWorker('ocr');const t=BK.txt;if(t)bkText(t.p)}
+async function bkCopy(){
+  const t=BK.txt,box=$('bkTxtBox');if(!t||!box)return;
+  // Copies what is selected in the box, or the whole page when nothing is selected.
+  const sel=box.selectionEnd>box.selectionStart?box.value.slice(box.selectionStart,box.selectionEnd):box.value;
+  let ok=false;
+  try{await navigator.clipboard.writeText(sel);ok=true}catch(e){try{box.focus();if(sel===box.value)box.select();ok=document.execCommand('copy')}catch(e2){}}
+  t.msg=ok?(sel===box.value?'Page text copied. Paste it anywhere, for example in the Words tab.':'Selected text copied.'):'Copying isn’t allowed here. Select the text in the box and use your phone’s Copy.';
+  bkTxtDraw();
+}
 const pdfLib=async()=>{const src=await loadScript(['vendor/pdf.min.js',`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS}/pdf.min.js`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/build/pdf.min.js`]);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=src.replace('pdf.min.js','pdf.worker.min.js');return lib};
 async function bkRefresh(){try{BK.list=await Books.list();BK.store=await Books.storage()}catch(e){BK.list=[];BK.err='This browser can’t keep books. Try Chrome.'}if(S.ui.tab==='books'&&!BK.open)render()}
 function booksView(){
@@ -1309,11 +1371,11 @@ function booksView(){
     const b=BK.open,r=BK.reader;
     return `<div class="bkbar"><button class="btn" data-a="bk-close">‹ Books</button><span class="bkname">${esc(b.name)}</span>
     <button class="btn" data-a="bk-prev" aria-label="Previous page">‹</button><label class="dmeta">Page <input id="bkGo" type="number" inputmode="numeric" min="1" max="${r?r.total:1}" value="${r?r.page:b.page||1}" aria-label="Go to page"> of <span id="bkTotal">${r?r.total:(b.pages||'…')}</span></label><button class="btn" data-a="bk-next" aria-label="Next page">›</button>
-    <button class="btn" data-a="bk-zoom" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-a="bk-zoom" data-z="1" aria-label="Zoom in">+</button></div>
-    ${BK.err?`<p class="err" role="alert">${esc(BK.err)}</p>`:''}<div id="bkSlot"></div>`;
+    <button class="btn" data-a="bk-zoom" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-a="bk-zoom" data-z="1" aria-label="Zoom in">+</button><button class="btn${BK.txt?' primary':''}" data-a="bk-text" aria-pressed="${!!BK.txt}">Text</button></div>
+    ${BK.err?`<p class="err" role="alert">${esc(BK.err)}</p>`:''}<div id="bkTxt">${bkTxtHTML()}</div><div id="bkSlot"></div>`;
   }
   if(!BK.list){if(!BK.loading){BK.loading=true;bkRefresh().finally(()=>{BK.loading=false})}return `<div class="panel"><h2>Library</h2><p class="sub">Loading…</p></div>`}
-  let h=`<div class="panel"><h2>Library</h2><p class="sub">Read your textbooks here, even offline. Add each book’s PDF once from your phone. It stays on this device only and is never uploaded.</p>`;
+  let h=`<div class="panel"><h2>Library</h2><p class="sub">Read your textbooks here, even offline. Add each book’s PDF once from your phone. It stays on this device only and is never uploaded. To copy text from a book, tap <b>Text</b> while reading, or press and hold on the page.</p>`;
   if(BK.list.length)h+=`<ul class="bklist">${BK.list.map(b=>`<li><button class="bkopen" data-a="bk-open" data-id="${esc(b.id)}"><b>${esc(b.name)}</b><span>${b.pages?`${b.pages} pages · `:''}${mb(b.size)}${b.page>1?` · reading page ${b.page}`:''}</span></button><button class="btn" data-a="bk-del" data-id="${esc(b.id)}">${BK.del===b.id?'Tap again to remove':'Remove'}</button></li>`).join('')}</ul>`;
   else h+=`<p class="en" style="margin:12px 0 0">No books yet. Add the PDFs of NPCR 1, 2 and 3, Basic Military Chinese and General Newspaper Reading.</p>`;
   h+=`<div class="row left"><label class="btn primary">Add book (PDF)<input type="file" id="bkIn" accept="application/pdf,.pdf" multiple hidden></label></div>`;
@@ -1345,6 +1407,7 @@ async function bkOpen(id){
     bkMount();
     BK.reader=await Books.open({el:BK.el,pdfjs:lib,blob,page:b.page||1,zoom:b.zoom||1,onPage:(p,n)=>{
       const g=$('bkGo');if(g&&document.activeElement!==g)g.value=p;
+      if(BK.txt&&BK.txt.p!==p&&BK.txt.state!=='ocr'){clearTimeout(BK.txtT);BK.txtT=setTimeout(()=>{if(BK.txt&&BK.reader&&BK.txt.state!=='ocr')bkText(BK.reader.page)},350)}
       clearTimeout(bkSaveT);bkSaveT=setTimeout(()=>Books.update(id,{page:p,pages:n}),400);
     }});
     Books.update(id,{pages:BK.reader.total});
@@ -1359,7 +1422,7 @@ function bkMount(){
 }
 async function bkClose(){
   clearTimeout(bkSaveT);
-  const r=BK.reader,b=BK.open;BK.reader=null;BK.open=null;BK.el=null;
+  const r=BK.reader,b=BK.open;BK.reader=null;BK.open=null;BK.el=null;BK.txt=null;
   if(r){r.close();try{await Books.update(b.id,{page:r.page,pages:r.total})}catch(e){}}
   BK.list=null;render();
 }
@@ -1794,6 +1857,10 @@ view.addEventListener('click',e=>{
   if(a==='bk-close'){bkClose();return}
   if(a==='bk-del'){bkDel(b.dataset.id);return}
   if(a==='bk-zoom'){if(BK.reader){const z=BK.reader.setZoom(BK.reader.zoom*(b.dataset.z==='1'?1.25:0.8));Books.update(BK.open.id,{zoom:z})}return}
+  if(a==='bk-text'){if(BK.txt){BK.txt=null;bkTxtDraw()}else if(BK.reader)bkText(BK.reader.page);return}
+  if(a==='bk-ocr'){bkOcr();return}
+  if(a==='bk-ocr-stop'){bkOcrStop();return}
+  if(a==='bk-copy'){bkCopy();return}
   if(a==='bk-prev'||a==='bk-next'){if(BK.reader)BK.reader.go(BK.reader.page+(a==='bk-next'?1:-1));return}
   if(a==='share-app'){shareApp();return}
   if(a==='int-sub'){const sub=b.dataset.s;if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
