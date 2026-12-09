@@ -5,7 +5,9 @@
 // - The app opens from its saved copy straight away, so a weak signal never slows it down. Each new version is
 //   downloaded in the background as a complete set; the page then offers "Reload" to switch to it all at once.
 const P='fanyi-app-',V=P+'__BUILD__';
-const CORE=['./','index.html','pleco.js','analyse.js','audio.js','camera.js','voice/store.js','voice/packs.js','voice/pipeline.js','voice/asr-worker.js','voice/mt-worker.mjs','voice/sherpa-asr-wasm.js','voice/sherpa-onnx-asr.js','voice/sherpa-onnx-vad.js','voice/transformers.min.js','voice/ort-wasm-simd-threaded.asyncify.mjs','voice/test-zh-en.wav','voice/ocr-worker.mjs','voice/ocr-core.mjs','voice/ort.webgpu.min.mjs','voice/test-page.jpg','vendor/claude.js','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/mammoth.browser.min.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+// The Chinese font's pieces live in their own cache, kept across app updates (only replaced when the font changes).
+const FP='fanyi-fonts-',FONTS=FP+'__FONTVER__';
+const CORE=['./','index.html','pleco.js','analyse.js','audio.js','camera.js','voice/store.js','voice/packs.js','voice/pipeline.js','voice/asr-worker.js','voice/mt-worker.mjs','voice/sherpa-asr-wasm.js','voice/sherpa-onnx-asr.js','voice/sherpa-onnx-vad.js','voice/transformers.min.js','voice/ort-wasm-simd-threaded.asyncify.mjs','voice/test-zh-en.wav','voice/ocr-worker.mjs','voice/ocr-core.mjs','voice/ort.webgpu.min.mjs','voice/test-page.jpg','vendor/claude.js','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/mammoth.browser.min.js','manifest.webmanifest','fonts/noto-serif-sc.css','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 const CORE_URLS=new Set(CORE.map(u=>new URL(u,self.registration.scope).href));
 const EXT=/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;
 const WAIT_MS=4000,STYLE_MS=2500; // how long a file the app doesn't keep may take on a slow connection before the saved copy is used
@@ -16,6 +18,11 @@ const fresh=u=>fetch(new Request(u,{cache:'reload'})).then(res=>{if(!res.ok)thro
 async function heal(){
   const c=await caches.open(V);
   for(const u of CORE)if(!(await c.match(u)))try{await c.put(u,await fresh(u))}catch(e){}
+  // Every piece of the Chinese font (about 7 MB, once), so characters never seen before still look right offline.
+  try{
+    const f=await caches.open(FONTS),list=await (await fetch('fonts/list.json',{cache:'no-cache'})).json();
+    for(const n of list.files){const u='fonts/'+n;if(!(await f.match(u)))try{await f.put(u,await fresh(u))}catch(e){}}
+  }catch(e){}
 }
 function timeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('slow')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})})}
 
@@ -27,6 +34,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
 })())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V);
+  for(const k of (await caches.keys()).filter(k=>k.startsWith(FP)&&k!==FONTS))await caches.delete(k);
   for(const k of (await caches.keys()).filter(k=>k.startsWith(P)&&k!==V)){
     // Keep the fonts and file readers saved by the previous version, so they still work offline, then remove it.
     const old=await caches.open(k);
@@ -45,6 +53,10 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(u.origin===location.origin){
     if(u.pathname.includes('/models/'))return;
+    if(u.pathname.includes('/fonts/')&&u.pathname.endsWith('.woff2')){
+      e.respondWith(caches.open(FONTS).then(async f=>{const m=await f.match(r,{ignoreSearch:true});if(m)return m;const res=await fetch(r);if(res.ok)f.put(r,res.clone());return res}));
+      return;
+    }
     if(r.mode==='navigate'||CORE_URLS.has(u.origin+u.pathname)){
       // App files: the saved copy first, so the app opens at once with or without internet.
       e.respondWith(caches.open(V).then(async c=>{

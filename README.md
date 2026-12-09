@@ -15,6 +15,9 @@ Both apps are served from `avikbik.github.io`, so they share one browser storage
 
 ## Offline start, updates and backups
 
+- No outside websites are used when the app opens: the Chinese font (Noto Serif SC 500/700, SIL Open Font License, from npm `@fontsource/noto-serif-sc`) is served from `fonts/` and all its pieces (about 7 MB) are kept in the `fanyi-fonts-<version>` cache, so new characters look right offline. If a piece is missing, Android's own Noto Serif CJK is used.
+- Chinese text is marked `lang="zh-CN"` (screen readers read it in Chinese), new interpreter lines are announced, and Settings → About this app shows the version (build date and code version). The PC package's README.txt ends with the same version line.
+
 - The app always opens from its saved copy, so a weak signal never slows it down. Files it doesn't keep (such as the dictionary details) wait at most 4 s for the network.
 - A new version downloads in the background as a complete set. A bar then says **A new version of Fānyì 73 is ready · Reload**; nothing changes until you tap it (or close and reopen the app).
 - Whenever the app opens online, it also puts back any of its saved files that are missing.
