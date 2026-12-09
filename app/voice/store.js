@@ -30,5 +30,26 @@
       t.oncomplete = () => res(); t.onerror = () => rej(t.error);
     })),
   };
+  // Downloads are first kept under '~staging/<pack>/…' (each finished, checked piece is kept, so a broken download
+  // continues where it stopped). commitPack then swaps the whole pack in one step, so a pack is never half old, half new.
+  api.listKeys = (prefix) => db().then(d => req(d.transaction('files').objectStore('files').getAllKeys(IDBKeyRange.bound(prefix, prefix + '\uffff'))));
+  api.deleteKeys = (prefix) => tx('files', 'readwrite', s => { s.delete(IDBKeyRange.bound(prefix, prefix + '\uffff')); });
+  api.commitPack = (id, moves, info) => db().then(d => new Promise((res, rej) => {
+    // moves: [[stagingKey, finalName]]. Everything happens in one transaction: all or nothing.
+    const t = d.transaction(['files', 'packs'], 'readwrite'), fs = t.objectStore('files');
+    const blobs = new Array(moves.length); let got = 0;
+    const put = () => {
+      fs.delete(IDBKeyRange.bound(id + '/', id + '/\uffff'));
+      moves.forEach(([, name], i) => fs.put(blobs[i], id + '/' + name));
+      fs.delete(IDBKeyRange.bound('~staging/' + id + '/', '~staging/' + id + '/\uffff'));
+      t.objectStore('packs').put(info, id);
+    };
+    moves.forEach(([key], i) => { const q = fs.get(key); q.onsuccess = () => {
+      if (!q.result) { t.abort(); return; }
+      blobs[i] = q.result; if (++got === moves.length) put();
+    }; });
+    if (!moves.length) put();
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('The pack couldn’t be saved. Try again.'));
+  }));
   root.VoiceStore = api;
 })(typeof self !== 'undefined' ? self : this);

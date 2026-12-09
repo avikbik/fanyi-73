@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { language, tidy, direction, short, join, Interpreter } = createRequire(import.meta.url)('../app/voice/pipeline.js');
+const { language, tidy, direction, short, join, maxTokens, Interpreter } = createRequire(import.meta.url)('../app/voice/pipeline.js');
 
 test('tells Chinese from English, including mixed sentences', () => {
   assert.equal(language('我想学习国际关系'), 'zh');
@@ -87,4 +87,33 @@ test('a short piece waits for the next one and is translated with it', async () 
   await new Promise(r => setTimeout(r, 1700));
   await ip.queue;
   assert.deepEqual(ip.lines.map(l => l.src), ['当前国际形势变乱交织。', '当前。']);
+});
+
+test('translations are capped by the length of what was said', async () => {
+  assert.equal(maxTokens('你好', 'zh-en'), 12);
+  assert.equal(maxTokens('我想学习国际关系，也想去北京大学看看。', 'zh-en'), 2 * 17 + 8);
+  assert.equal(maxTokens('Where is the station', 'en-zh'), 4 * 3 + 8);
+  assert.ok(maxTokens('字'.repeat(500), 'zh-en') <= 200);
+  const sent = [];
+  const mt = fakeWorker((m, emit) => setTimeout(() => { if (m.type === 'init') emit({ type: 'ready', dir: m.dir }); else { sent.push(m); emit({ type: 'result', id: m.id, text: 'Hello.', ms: 1 }); } }, 2));
+  const asr = fakeWorker((m, emit) => setTimeout(() => emit({ type: 'ready', ms: 1 }), 2));
+  const ip = new Interpreter({ asr, mt });
+  ip.heard('你好'); ip.heard('GOOD MORNING TEACHER');
+  await ip.queue;
+  assert.deepEqual(sent.map(m => m.max), [maxTokens('你好。', 'zh-en'), maxTokens('Good morning teacher.', 'en-zh')]);
+});
+
+test('on phones with little memory, auto mode loads the second direction only when needed', async () => {
+  const inits = [];
+  const mt = fakeWorker((m, emit) => setTimeout(() => { if (m.type === 'init') { inits.push(m.dir); emit({ type: 'ready', dir: m.dir }); } else emit({ type: 'result', id: m.id, text: 'x', ms: 1 }); }, 2));
+  const asr = fakeWorker((m, emit) => setTimeout(() => emit({ type: 'ready', ms: 1 }), 2));
+  const small = new Interpreter({ asr, mt, lazy: true });
+  await small.prepare();
+  assert.deepEqual(inits, ['zh-en']);
+  small.heard('THANK YOU'); await small.queue;
+  assert.deepEqual(inits, ['zh-en', 'en-zh']);
+  inits.length = 0;
+  const big = new Interpreter({ asr, mt, lazy: false });
+  await big.prepare();
+  assert.deepEqual(inits, ['zh-en', 'en-zh']);
 });

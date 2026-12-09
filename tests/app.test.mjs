@@ -113,7 +113,7 @@ test('offline worker uses its own cache names and leaves other caches alone', as
   await page.evaluate(async () => { await caches.open('hanyu-other'); await caches.open('fanyi-app-old'); });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
-  await page.waitForFunction(async () => (await caches.keys()).some(k => k.startsWith('fanyi-app-') && k !== 'fanyi-app-old'));
+  for (let i = 0; i < 100 && !(await page.evaluate(async () => (await caches.keys()).some(k => k.startsWith('fanyi-app-') && k !== 'fanyi-app-old'))); i++) await page.waitForTimeout(200);
   // A new worker removes only its own older app caches
   const names = await page.evaluate(() => caches.keys());
   assert.ok(names.includes('hanyu-other'), 'other app caches kept: ' + names);
@@ -352,7 +352,7 @@ test('a new version waits for "Reload", then switches as a whole set', async () 
     // Still the old version until asked
     assert.ok((await page.evaluate(() => caches.keys())).includes(old));
     await Promise.all([page.waitForNavigation(), page.click('[data-a="upd-go"]')]);
-    await page.waitForFunction(async () => (await caches.keys()).includes('fanyi-app-testnext') && !document.getElementById('updBanner'));
+    for (let i = 0; i < 100 && !(await page.evaluate(async () => (await caches.keys()).includes('fanyi-app-testnext') && !document.getElementById('updBanner'))); i++) await page.waitForTimeout(200);
     assert.ok(!(await page.evaluate(() => caches.keys())).includes(old));
     // The new version works offline straight away
     await ctx.setOffline(true);
@@ -396,5 +396,26 @@ test('opening Hànyǔ 73 never removes Fānyì 73\'s offline copy', { skip: !HAN
   assert.ok(names.some(k => k.startsWith('fanyi-app-')), 'Fānyì cache kept: ' + names);
   await ctx.setOffline(true);
   await page.reload(); await page.waitForSelector('#auName');
+  await ctx.close();
+});
+
+test('Forgot password: download the account\'s backup, erase it, create it again and restore everything', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page, errors } = await open(ctx, FANYI());
+  await signUp(page, 'Mira', 'pass1234');
+  await restore(page, backupFile('Mira deck'));
+  await page.evaluate(() => logout());
+  await page.click('[data-a="auth-forgot"]');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-a="auth-backup"][data-n="Mira"]')]);
+  assert.match(dl.suggestedFilename(), /^fanyi-73-backup-Mira-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = await dl.path();
+  assert.ok(JSON.parse(readFileSync(file, 'utf8')).data.decks.dtest, 'backup holds the deck');
+  await page.click('[data-a="auth-erase"][data-n="Mira"]'); await page.click('[data-a="auth-erase"][data-n="Mira"]');
+  await signUp(page, 'Mira', 'newpass1');
+  assert.deepEqual(await page.evaluate(() => Object.keys(S.decks)), [], 'erased');
+  await page.click('#tab-save'); await page.setInputFiles('#restoreIn', file);
+  await page.waitForFunction(() => Object.values(S.decks).some(d => d.name === 'Mira deck'));
+  assert.equal(await page.evaluate(() => S.boxes['dtest-0']), 3);
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

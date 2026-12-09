@@ -32,9 +32,10 @@ test('English meanings are tidied before they are read aloud', () => {
 
 const SPY = () => {
   window.__played = [];
+  const zhLocal = !localStorage.getItem('test-zh-online');
   const voices = [
-    { name: 'Google 普通话（中国大陆）', lang: 'zh-CN', localService: true, default: false, voiceURI: 'zh1' },
-    { name: 'Chinese Taiwan', lang: 'zh-TW', localService: true, default: false, voiceURI: 'zh2' },
+    { name: 'Google 普通话（中国大陆）', lang: 'zh-CN', localService: zhLocal, default: false, voiceURI: 'zh1' },
+    { name: 'Chinese Taiwan', lang: 'zh-TW', localService: zhLocal, default: false, voiceURI: 'zh2' },
     { name: 'English United States', lang: 'en-US', localService: true, default: true, voiceURI: 'en1' },
   ];
   let cur = null, timer = 0;
@@ -208,6 +209,19 @@ test('with no voices at all, the lesson still moves on', async () => {
   await page.evaluate(() => { audSave({ gap1: 0.2, gap2: 0.5 }); render(); });
   await page.click('#audPlay');
   await page.waitForFunction(() => AUD.state.i >= 2, null, { timeout: 20000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Audio tab says how to install an offline Chinese voice when the phone has none', async () => {
+  const { ctx, page, errors } = await setup(devices['Pixel 7']);
+  await page.click('#tab-cards'); await page.click('[data-f="audio"]');
+  assert.equal(await page.$('#audVoiceWarn'), null, 'no warning when an offline Chinese voice exists');
+  await page.evaluate(() => localStorage.setItem('test-zh-online', '1'));
+  await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+  await page.click('#tab-cards');
+  await page.waitForSelector('#audVoiceWarn');
+  assert.match(await page.textContent('#audVoiceWarn'), /Install voice data → Chinese/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

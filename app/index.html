@@ -394,8 +394,9 @@ function authHTML(full){
     <div class="row left"><button class="btn primary" type="submit"${AUTH.busy?' disabled':''}>${AUTH.busy?'Creating…':'Create account'}</button></div></form>
     ${us.length?`<p class="sub" style="margin:14px 0 0;text-align:center"><button class="link" data-a="auth-in">Back to sign in</button></p>`:''}`;
   }else{
-    h+=`<p class="sub">Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. Its decks and progress are deleted, so restore a backup file afterwards if you have one.</p>
-    <div class="acct">${us.map(u=>`<button type="button" data-a="auth-erase" data-n="${esc(u.name)}">${AUTH.confirm===u.name?'Tap again to erase ':'Erase '}${esc(u.name)}</button>`).join('')}</div>
+    h+=`<p class="sub">Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. First download its backup file: after you create the account again, restore it on the Save tab and your decks and progress come back.</p>
+    ${us.map(u=>`<div class="row left" style="margin:8px 0 0;align-items:center"><b style="min-width:6em">${esc(u.name)}</b><button type="button" class="btn" data-a="auth-backup" data-n="${esc(u.name)}">Download backup</button><button type="button" class="btn" data-a="auth-erase" data-n="${esc(u.name)}">${AUTH.confirm===u.name?'Tap again to erase':'Erase'}</button></div>`).join('')}
+    ${AUTH.msg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(AUTH.msg)}</p>`:''}
     <p class="sub" style="margin:10px 0 0"><button class="link" data-a="auth-in">Back to sign in</button></p>`;
   }
   return h+`<p class="sub" style="margin:16px 0 0;text-align:center">Accounts live on this device only. This keeps your study space separate; it doesn’t encrypt the data.</p></div>`;
@@ -454,6 +455,18 @@ async function logout(){
   LIB.file=null;LIB.found=null;AUTH={mode:'in',err:'',busy:false,name:'',confirm:false};
   if(PWA)return authView();
   await boot();S.ui.tab='acct';render();
+}
+// Saves a signed-out account's decks and progress as a normal backup file, so "Forgot password" never has to lose them.
+async function backupAccount(name){
+  const u=getUsers().find(x=>x.name===name);if(!u)return;
+  let a=null,b=null;
+  try{a=JSON.parse(localStorage.getItem('fanyi-v2-'+u.id)||'null')}catch(e){}
+  try{const db=await idb();b=await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('state-'+u.id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){}
+  const data=[a,b].filter(x=>x&&x.v===2).sort((x,y)=>(y.t||0)-(x.t||0))[0];
+  if(!data){AUTH.msg=`${name} has nothing saved yet, so there is nothing to back up.`;return authView()}
+  try{await fileOut(`fanyi-73-backup-${name.replace(/[\\/:*?"<>|]+/g,' ').trim()||'account'}-${dayStamp(new Date())}.json`,JSON.stringify({app:'hanyu-studio',data}),'application/json');AUTH.msg=`Backup of ${name} saved. Keep the file: restore it on the Save tab after you create the account again.`}
+  catch(e){AUTH.msg='The backup couldn’t be saved here.'}
+  authView();
 }
 function eraseAccount(name){
   if(AUTH.confirm!==name){AUTH.confirm=name;return authView()}
@@ -714,7 +727,7 @@ function loadScript(urls){
 }
 const PDFJS='3.11.174';
 async function readPdf(buf){
-  const src=await loadScript([`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS}/pdf.min.js`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/build/pdf.min.js`]);
+  const src=await loadScript(['vendor/pdf.min.js',`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS}/pdf.min.js`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/build/pdf.min.js`]);
   const lib=window.pdfjsLib;
   lib.GlobalWorkerOptions.workerSrc=src.replace('pdf.min.js','pdf.worker.min.js');
   const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;
@@ -739,7 +752,7 @@ async function readPdf(buf){
   return out.join('\n');
 }
 async function readDocx(buf){
-  await loadScript(['https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js','https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js']);
+  await loadScript(['vendor/mammoth.browser.min.js','https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js','https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js']);
   const r=await window.mammoth.convertToHtml({arrayBuffer:buf});
   const doc=new DOMParser().parseFromString(r.value,'text/html'),lines=[];
   for(const n of doc.body.children){
@@ -909,6 +922,18 @@ async function loadDict(retry){
   }catch(e){CED.state='error';CED.err=e&&e.message||'The dictionary couldn’t be loaded.'}
   if(ANA.res)runAna(true);else if(S.ui.tab==='ana')render();
 }
+// Saves the dictionary on the device soon after the app opens online, so the Words tab has meanings even if it is
+// first opened offline. Only downloads and stores it; reading it into memory waits until Words is opened.
+async function dictPrefetch(){
+  if(!PWA||!navigator.onLine||CED.state!=='none'||!('DecompressionStream' in window))return;
+  try{
+    const have=await dictGet(),r=await fetch('dict/index.json',{cache:'no-cache'});if(!r.ok)return;
+    const want=await r.json();if(have&&have.name===want.file)return;
+    const d=await fetch('dict/'+want.file);if(!d.ok||CED.state!=='none')return;
+    const text=await new Response(d.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    if(CED.state==='none')await dictSet({name:want.file,text});
+  }catch(e){}
+}
 function runAna(keepSel){
   const idx=Analyse.deckIndex(allDecks(),S.boxes);
   ANA.res=ANA.text.trim()?Analyse.analyse(ANA.text,CED.map,idx):null;
@@ -933,7 +958,7 @@ function anaAdd(list){
   runAna(true);
 }
 /* ---------- voice packs and device test ---------- */
-let VP={ready:false,list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
+let VP={ready:false,staged:{},list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
 const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
 // Packs only the camera needs; the interpreter needs all the others. Both need the engine.
 const CAMPACKS=['ocr-v5'],voicePacks=()=>VP.list.filter(p=>!CAMPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
@@ -943,33 +968,43 @@ async function voiceInit(){
   catch(e){VP.err='The voice pack manager couldn’t load. Connect to the internet once and reopen the app.'}
   VP.loading=false;voiceRender();
 }
-async function voiceRefresh(){await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();voiceRender()}
+async function voiceRefresh(){
+  await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();
+  VP.staged={};for(const p of VP.list)if(!p.current)VP.staged[p.id]=await VoicePacks.staged(p.id).catch(()=>0);
+  voiceRender();
+}
 // Background updates redraw only the voice panels, so a file being chosen elsewhere in Library isn't interrupted.
 function voiceRender(){const b=$('voiceBox');if(S.ui.tab==='lib'&&b)b.innerHTML=voiceHTML();else if(S.ui.tab==='int'||S.ui.tab==='lib')render()}
 async function voiceGet(ids){
-  if(VP.busy)return;VP.err='';VP.ctl=new AbortController();
+  if(VP.busy)return;VP.err='';
+  // Check there is room first, instead of failing near the end of a long download
+  const need=ids.reduce((a,id)=>{const p=VP.list.find(x=>x.id===id);return a+(p?Math.max(0,p.bytes-(VP.staged[id]||0)):0)},0);
+  const st=await VoicePacks.storage();
+  if(st&&st.quota&&st.quota-st.used<need*1.05){VP.err=`Not enough free space: these packs need ${mb(need)}, and about ${mb(Math.max(0,st.quota-st.used))} is free for this app. Free up space on the device, then try again.`;return voiceRender()}
+  VP.ctl=new AbortController();
   try{
     for(const id of ids){
       const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?p.bytes:0;render();
       let t=0;await VoicePacks.download(id,(d,tot)=>{VP.done=d;VP.total=tot;const now=Date.now();if(now-t>300){t=now;const m=$('vpMeter');if(m)m.style.width=Math.round(100*d/tot)+'%';const l=$('vpLabel');if(l)l.textContent=`Downloading: ${mb(d)} of ${mb(tot)}`}},VP.ctl.signal);
       await voiceRefresh();
     }
-  }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. Packs already finished are kept.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
+  }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
   VP.busy=null;VP.ctl=null;await voiceRefresh();
 }
 async function voiceDel(id){await VoicePacks.remove(id);await voiceRefresh()}
 function voiceHTML(){
   if(!PWA)return'';
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
-  const all=VP.list.reduce((a,p)=>a+p.bytes,0),left=VP.list.filter(p=>!p.current),need=left.reduce((a,p)=>a+p.bytes,0);
+  if(!VP.list.length)return`<div class="panel"><h2>Voice packs</h2><p class="sub">Connect to the internet once to see the voice packs and download them. After that they work with no internet.</p></div>`;
+  const all=VP.list.reduce((a,p)=>a+p.bytes,0),left=VP.list.filter(p=>!p.current),need=left.reduce((a,p)=>a+p.bytes-(VP.staged[p.id]||0),0);
   let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter and camera reading need these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition, camera reading and translation work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
   for(const p of VP.list){
     const busy=VP.busy===p.id;
-    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
+    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':VP.staged[p.id]?`Partly downloaded (${mb(VP.staged[p.id])})`:p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
     if(busy)h+=`<div class="meter"><div id="vpMeter" style="width:${VP.total?Math.round(100*VP.done/VP.total):0}%"></div></div><p class="dmeta" id="vpLabel" role="status" style="margin:4px 0 0">Downloading: ${mb(VP.done)} of ${mb(VP.total)}</p>`;
-    h+=`<div class="dbtns">${busy?'<button class="btn" data-a="vp-stop">Stop</button>':p.current?'':`<button class="btn" data-a="vp-get" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>${p.installed?'Update':'Download'}</button>`}${p.installed&&!busy?`<button class="btn" data-a="vp-del" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;
+    h+=`<div class="dbtns">${busy?'<button class="btn" data-a="vp-stop">Stop</button>':p.current?'':`<button class="btn" data-a="vp-get" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>${VP.staged[p.id]?'Continue':p.installed?'Update':'Download'}</button>`}${p.installed&&!busy?`<button class="btn" data-a="vp-del" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;
   }
-  if(left.length&&!VP.busy)h+=`<div class="row left"><button class="btn primary" data-a="vp-all">Download all (${mb(need)})</button></div>`;
+  if(left.length&&!VP.busy)h+=`<div class="row left"><button class="btn primary" data-a="vp-all">${Object.values(VP.staged).some(x=>x)?'Continue':'Download all'} (${mb(need)})</button></div>`;
   if(VP.err)h+=`<p class="err" role="alert">${esc(VP.err)}</p>`;
   const ok=VP.list.length&&!voicePacks().some(p=>!p.current),camOk=camPacks().length>1&&!camPacks().some(p=>!p.current);
   h+=`</div><div class="panel"><h2>Test on this device</h2><p class="sub">Measures how fast offline speech recognition, translation and camera reading run on this phone, with no internet. Send me the results so the interpreter can be tuned for it.</p>
@@ -1018,6 +1053,7 @@ function liveEvent(ev){
   if(ev.type==='status'){LIV.status=ev.text;const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
   else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
   else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
+  else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;render()}
   else if(ev.type==='line'){
     if(!LIV.lines.includes(ev.line))LIV.lines.push(ev.line);
     const box=$('livLines');if(!box)return;
@@ -1261,7 +1297,10 @@ function audView(){
   const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
   const vname=v=>v?esc(v.name)+(v.localService?'':' (may need internet)'):'';
   const zdef=zv[0];
-  let h=`<div class="panel">
+  // Without internet, Chinese is only spoken if the phone has an offline Chinese voice installed.
+  const anyV=window.speechSynthesis&&speechSynthesis.getVoices().length>0,zOff=zv.some(v=>v.localService);
+  let h=anyV&&!zOff?`<div class="banner warn" id="audVoiceWarn" role="status"><span>${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} To hear Chinese offline, install one: Android Settings → search “Text-to-speech” → choose Speech Services by Google → settings (⚙) → Install voice data → Chinese (Mandarin). Then reopen Fānyì 73.</span></div>`:'';
+  h+=`<div class="panel">
   <div class="audhead"><h2>${title}</h2><span class="pos" id="audPos">${n?`Word ${Math.min(st.i+1,n)} of ${n}`:''}</span></div>
   <div class="bar" style="margin:8px 0 0"><div id="audBar" style="width:0%"></div></div>`;
   if(!n)return h+`<p class="en">This list has no words.</p></div>`;
@@ -1476,9 +1515,9 @@ const resetPrac=()=>{lastScore=null;lastHeard=null;msg=''};
 function libView(){
   const online=navigator.onLine,can=!!SAMPLE&&online,ds=allDecks();
   let h='';
-  if(!online)h+=`<div class="banner warn"><span>You’re offline. ${PWA?'Everything you saved still works. Reading a PDF or Word file for the first time needs a connection once.':'Saved decks, sentences and progress still work. Uploading files and writing sentences need a connection.'}</span></div>`;
+  if(!online)h+=`<div class="banner warn"><span>You’re offline. ${PWA?'Everything you saved still works, including reading PDF and Word files.':'Saved decks, sentences and progress still work. Uploading files and writing sentences need a connection.'}</span></div>`;
   {const n=Object.keys(S.sent||{}).length,u=Object.keys(S.decks||{}).length;h+=`<div class="banner"><span>Built-in sentences are bundled in the app and always work offline. Saved on this device: ${u} uploaded deck${u===1?'':'s'}, ${n} written sentence${n===1?'':'s'}. If this shows 0 after you upload, open the Save tab.</span></div>`}
-  h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a Pleco flashcard export (.txt), a word list (.txt or .csv), or a PDF or Word (.docx) file. Pleco and word lists are read on this device, even offline. For PDF and Word: ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
+  h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a Pleco flashcard export (.txt), a word list (.txt or .csv), or a PDF or Word (.docx) file. Pleco files, word lists, PDF and Word files are all read on this device, even offline. For PDF and Word: ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
   if(capsChecked&&!SAMPLE)h+=`<p class="sub">Claude isn’t connected, so words are read straight from the tables in your file and no example sentences are written. Connect Claude below to have sentences written automatically.</p>`;
   if(LIB.found){
     h+=`<p style="margin:0"><b>${LIB.found.length} entries found.</b> Check the first few, name the deck, then save it.</p>
@@ -1684,9 +1723,10 @@ view.addEventListener('click',e=>{
   else if(a==='logout')logout();
   else if(a==='auth-up'){AUTH={mode:'up',err:'',busy:false,name:'',confirm:false,open:true};authView()}
   else if(a==='auth-in'){AUTH={mode:'in',err:'',busy:false,name:'',confirm:false,open:true};authView()}
-  else if(a==='auth-forgot'){AUTH.mode='reset';AUTH.err='';authView()}
+  else if(a==='auth-forgot'){AUTH.mode='reset';AUTH.err='';AUTH.msg='';authView()}
   else if(a==='auth-pick'){AUTH.name=b.dataset.n;authView();const p=$('auPw');if(p)p.focus()}
   else if(a==='auth-erase')eraseAccount(b.dataset.n);
+  else if(a==='auth-backup')backupAccount(b.dataset.n);
   else if(a==='hanyu-import')importHanyu();
   else if(a==='install')instClick();
   else if(a==='allowdisk')allowDisk();
@@ -1757,6 +1797,7 @@ async function boot(){
   if(!S.auto){S.auto=true;for(const id of['ir','pat'])if(!S.pending.includes(id)&&BUILTIN[id].cards.some(c=>!sentOf(c)))S.pending.push(id);save()}
   render();kick();if(S.ui.tab==='ana')loadDict();
   updateWatch();persistCheck(false).then(()=>{if(S.ui.tab==='save')render()});
+  setTimeout(dictPrefetch,4000);
 }
 (async()=>{
   let sid=null;try{sid=localStorage.getItem('fanyi-session')||sessionStorage.getItem('fanyi-session')}catch(e){}

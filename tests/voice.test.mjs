@@ -224,6 +224,11 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.ok(heard.length >= 1, 'something was heard');
   assert.ok(heard.every(l => l[3] === 'done' && l[2]), JSON.stringify(heard));
   console.log('live interpreter heard:', JSON.stringify(heard));
+  // If the microphone is taken away while listening, the screen says so and the Start button comes back
+  await page.click('[data-a="live-go"]');
+  await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });
+  await page.evaluate(() => IP._track.dispatchEvent(new Event('ended')));
+  await page.waitForFunction(() => !LIV.on && /microphone was turned off/.test(document.getElementById('livStatus').textContent), null, { timeout: 30000 });
   if (process.env.SHOT) await page.locator('#livePanel').screenshot({ path: process.env.SHOT });
   assert.deepEqual(errors, []);
   await ctx.close();
