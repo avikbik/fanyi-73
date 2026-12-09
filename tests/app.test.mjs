@@ -90,7 +90,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await restore(page, backupFile('Backup deck'));
     assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-a="export"]')]);
-    assert.equal(dl.suggestedFilename(), 'fanyi-73-backup.json');
+    assert.match(dl.suggestedFilename(), /^fanyi-73-backup-\d{4}-\d{2}-\d{2}\.json$/);
     const saved = JSON.parse(readFileSync(await dl.path(), 'utf8'));
     assert.equal(saved.app, 'hanyu-studio');
     assert.equal(saved.data.v, 2);
@@ -323,3 +323,78 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await ctx.close();
   });
 }
+
+test('opens at once from the saved copy, even on a very slow connection', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page } = await open(ctx, FANYI());
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.reload(); await page.waitForSelector('#auName');
+  // Every request now takes 20 s: the app must not wait for them
+  await ctx.route('**/*', async r => { await new Promise(x => setTimeout(x, 20000)); r.continue().catch(() => {}); });
+  const t = Date.now();
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('#auName');
+  assert.ok(Date.now() - t < 6000, `opened in ${Date.now() - t} ms`);
+  await ctx.unroute('**/*');
+  await ctx.close();
+});
+
+test('a new version waits for "Reload", then switches as a whole set', async () => {
+  const sw = join(SITE, 'sw.js'), orig = readFileSync(sw, 'utf8');
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  try {
+    const { page, errors } = await open(ctx, FANYI());
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await signUp(page, 'Updater', 'pass1234');
+    const old = await page.evaluate(async () => (await caches.keys()).find(k => k.startsWith('fanyi-app-')));
+    writeFileSync(sw, orig.replace(/V=P\+'[^']+'/, "V=P+'testnext'"));
+    await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
+    await page.waitForSelector('#updBanner', { timeout: 30000 });
+    // Still the old version until asked
+    assert.ok((await page.evaluate(() => caches.keys())).includes(old));
+    await Promise.all([page.waitForNavigation(), page.click('[data-a="upd-go"]')]);
+    await page.waitForFunction(async () => (await caches.keys()).includes('fanyi-app-testnext') && !document.getElementById('updBanner'));
+    assert.ok(!(await page.evaluate(() => caches.keys())).includes(old));
+    // The new version works offline straight away
+    await ctx.setOffline(true);
+    await page.reload(); await page.waitForSelector('#tab-cards');
+    assert.deepEqual(errors, []);
+  } finally { writeFileSync(sw, orig); await ctx.close(); }
+});
+
+test('backup reminder: shows when due, Later hides it, a backup resets it; Save shows the date and storage state', async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page, errors } = await open(ctx, FANYI());
+  await signUp(page, 'Saver', 'pass1234');
+  await page.click('[data-a="flip"]'); await page.click('[data-a="good"]');
+  assert.equal(await page.$('#bkBanner'), null, 'no reminder on the first day');
+  // Pretend the first progress was three days ago
+  await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith('fanyi-backup-first')); localStorage.setItem(k, String(Date.now() - 3 * 864e5)); render(); });
+  await page.waitForSelector('#bkBanner');
+  await page.click('[data-a="bk-later"]');
+  assert.equal(await page.$('#bkBanner'), null);
+  await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith('fanyi-backup-later')); localStorage.setItem(k, '1'); render(); });
+  await page.waitForSelector('#bkBanner');
+  await Promise.all([page.waitForEvent('download'), page.click('[data-a="bk-now"]')]);
+  await page.waitForFunction(() => !document.getElementById('bkBanner'));
+  await page.click('#tab-save');
+  assert.match(await page.textContent('#bkLast'), /today/);
+  assert.match(await page.textContent('#view'), /Storage (not )?protected/);
+  // Only Fānyì's own storage names
+  assert.ok((await page.evaluate(() => Object.keys(localStorage))).every(k => !k.startsWith('hanyu')));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('opening Hànyǔ 73 never removes Fānyì 73\'s offline copy', { skip: !HANYU && 'set HANYU_SITE to a built Hànyǔ 73 site' }, async () => {
+  const ctx = await browser.newContext(devices['Pixel 7']);
+  const { page } = await open(ctx, FANYI());
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  const h = await ctx.newPage(); await h.goto(HANYU_URL());
+  await h.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 });
+  await h.close();
+  const names = await page.evaluate(() => caches.keys());
+  assert.ok(names.some(k => k.startsWith('fanyi-app-')), 'Fānyì cache kept: ' + names);
+  await ctx.setOffline(true);
+  await page.reload(); await page.waitForSelector('#auName');
+  await ctx.close();
+});

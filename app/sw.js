@@ -1,22 +1,70 @@
-// Fānyì 73 shares avikbik.github.io with Hànyǔ 73, so every cache it owns starts with 'fanyi-'
-// and it only ever deletes its own old app caches. Voice packs are kept in IndexedDB ('fanyi-73-models') by the app,
-// so their files under models/ are never copied into this cache (that would store them twice).
+// Fānyì 73's offline worker.
+// - Fānyì 73 shares avikbik.github.io with Hànyǔ 73, so every cache it owns starts with 'fanyi-app-'. It only reads its
+//   own cache and only ever deletes its own old app caches; other apps' caches are never touched.
+// - Voice packs are kept in IndexedDB ('fanyi-73-models') by the app, so files under models/ are never copied in here.
+// - The app opens from its saved copy straight away, so a weak signal never slows it down. Each new version is
+//   downloaded in the background as a complete set; the page then offers "Reload" to switch to it all at once.
 const P='fanyi-app-',V=P+'__BUILD__';
 const CORE=['./','index.html','pleco.js','analyse.js','audio.js','camera.js','voice/store.js','voice/packs.js','voice/pipeline.js','voice/asr-worker.js','voice/mt-worker.mjs','voice/sherpa-asr-wasm.js','voice/sherpa-onnx-asr.js','voice/sherpa-onnx-vad.js','voice/transformers.min.js','voice/ort-wasm-simd-threaded.asyncify.mjs','voice/test-zh-en.wav','voice/ocr-worker.mjs','voice/ocr-core.mjs','voice/ort.webgpu.min.mjs','voice/test-page.jpg','vendor/claude.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+const CORE_URLS=new Set(CORE.map(u=>new URL(u,self.registration.scope).href));
 const EXT=/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const WAIT_MS=4000,STYLE_MS=2500; // how long a file the app doesn't keep may take on a slow connection before the saved copy is used
+
+// Fresh from the server: 'reload' skips the browser's own 10-minute copy (GitHub Pages), so a new version is complete.
+const fresh=u=>fetch(new Request(u,{cache:'reload'})).then(res=>{if(!res.ok)throw new Error(u+' '+res.status);return res});
+// Puts back any app file missing from this version's cache (for example if something cleared it), when online.
+async function heal(){
+  const c=await caches.open(V);
+  for(const u of CORE)if(!(await c.match(u)))try{await c.put(u,await fresh(u))}catch(e){}
+}
+function timeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('slow')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})})}
+
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(V);
+  await Promise.all(CORE.map(async u=>c.put(u,await fresh(u))));
+  // The very first install starts at once; an update waits until the page says "Reload" (or the app is closed).
+  if(!self.registration.active)await self.skipWaiting();
+})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(V);
+  for(const k of (await caches.keys()).filter(k=>k.startsWith(P)&&k!==V)){
+    // Keep the fonts and file readers saved by the previous version, so they still work offline, then remove it.
+    const old=await caches.open(k);
+    for(const q of await old.keys())if(EXT.test(q.url)&&!(await c.match(q)))try{await c.put(q,await old.match(q))}catch(e){}
+    await caches.delete(k);
+  }
+  await self.clients.claim();
+})())});
+self.addEventListener('message',e=>{
+  const t=e.data&&e.data.type;
+  if(t==='skip')self.skipWaiting();
+  else if(t==='heal')e.waitUntil(heal());
+});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin===location.origin){
     if(u.pathname.includes('/models/'))return;
-    // app files: network first so updates arrive, cache when offline. 'no-cache' asks the server every time, so the
-    // browser's own 10-minute copy (GitHub Pages) can't hide an update; unchanged files cost only a quick check.
-    e.respondWith(fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache',credentials:r.credentials}):new Request(r,{cache:'no-cache'})).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
-      .catch(()=>caches.open(V).then(c=>c.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?c.match('index.html'):Response.error())))));
+    if(r.mode==='navigate'||CORE_URLS.has(u.origin+u.pathname)){
+      // App files: the saved copy first, so the app opens at once with or without internet.
+      e.respondWith(caches.open(V).then(async c=>{
+        const m=await c.match(r.mode==='navigate'?'index.html':r,{ignoreSearch:true});
+        if(m)return m;
+        const res=await fetch(r);if(res.ok)c.put(r.mode==='navigate'?'index.html':r,res.clone());return res;
+      }));
+    }else{
+      // Other files (dictionary details and similar): the newest from the server, but never wait long for it.
+      e.respondWith(caches.open(V).then(async c=>{
+        try{const res=await timeout(fetch(r),WAIT_MS);if(res.ok)c.put(r,res.clone());return res}
+        catch(err){return (await c.match(r,{ignoreSearch:true}))||fetch(r)}
+      }));
+    }
   }else if(EXT.test(r.url)){
-    // fonts and file-reader libraries: cache first, saved after first use
-    e.respondWith(caches.open(V).then(c=>c.match(r)).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})));
+    // Fonts and file-reader libraries: cache first, saved after first use. The font's style sheet holds up the
+    // first screen, so on a slow connection it is skipped after a few seconds (the phone's own font is used).
+    e.respondWith(caches.open(V).then(async c=>{
+      const m=await c.match(r);if(m)return m;
+      const res=await (r.destination==='style'?timeout(fetch(r),STYLE_MS):fetch(r));if(res.ok||res.type==='opaque')c.put(r,res.clone());return res;
+    }));
   }
 });

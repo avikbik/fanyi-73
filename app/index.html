@@ -1149,9 +1149,44 @@ async function plecoOut(id){
   render();
 }
 async function exportBackup(){
-  try{await fileOut('fanyi-73-backup.json',JSON.stringify({app:'hanyu-studio',data:S}),'application/json');LIB.bmsg='Backup saved.'}
+  try{await fileOut(`fanyi-73-backup-${dayStamp(new Date())}.json`,JSON.stringify({app:'hanyu-studio',data:S}),'application/json');LIB.bmsg='Backup saved.';bkSet('at',Date.now());bkSet('later',0)}
   catch(e){LIB.bmsg=e&&e.code==='declined'?'':'The backup couldn’t be saved here.'}
   render();
+}
+/* ---------- backup reminder and storage protection ---------- */
+// Decks and progress live only in this browser, so the app reminds you to keep a backup file and shows whether the
+// browser has promised not to clear its storage. Kept per account, under Fānyì's own storage names.
+const DAY=864e5,BK_FIRST=2*DAY,BK_EVERY=7*DAY,BK_LATER=3*DAY;
+const dayStamp=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const bkGet=k=>{try{return+localStorage.getItem('fanyi-backup-'+k+SUF())||0}catch(e){return 0}};
+const bkSet=(k,v)=>{try{localStorage.setItem('fanyi-backup-'+k+SUF(),String(v))}catch(e){}};
+const hasOwnData=()=>Object.keys(S.decks).length+Object.keys(S.sent).length+Object.keys(S.boxes||{}).length>0;
+function backupDue(now){
+  if(!hasOwnData())return false;
+  let first=bkGet('first');if(!first){first=now;bkSet('first',now)}
+  const at=bkGet('at');
+  return now>=bkGet('later')&&(at?now-at>=BK_EVERY:now-first>=BK_FIRST);
+}
+function agoText(t){
+  if(!t)return 'never';
+  const d=Math.floor((Date.now()-t)/DAY);
+  return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(d<1?' (today)':d<2?' (yesterday)':` (${d} days ago)`);
+}
+function backupBanner(){
+  if(!ready||S.ui.tab==='save'||!backupDue(Date.now()))return '';
+  const at=bkGet('at');
+  return `<div class="banner warn" id="bkBanner" role="status" style="flex-wrap:wrap"><span style="flex:1 1 220px">${at?`Last backup ${esc(agoText(at))}.`:'No backup yet.'} Your words and progress are only on this device, so save a backup file.</span><span class="row" style="margin:0;gap:12px;flex-wrap:nowrap;align-items:center"><button class="btn primary" data-a="bk-now">Back up now</button><button class="link" data-a="bk-later">Later</button></span></div>`;
+}
+let PERSIST='unknown';
+async function persistCheck(ask){
+  const st=navigator.storage;
+  if(!st||!st.persisted){PERSIST='na';return}
+  try{PERSIST=(await st.persisted())||(ask&&st.persist&&await st.persist())?'yes':'no'}catch(e){PERSIST='na'}
+}
+function storageHTML(){
+  if(PERSIST==='na'||PERSIST==='unknown')return '';
+  return PERSIST==='yes'?`<p style="margin:12px 0 0"><span class="chip" style="background:var(--jade)">Storage protected</span></p><p class="sub" style="margin:8px 0 0">This browser has agreed not to clear Fānyì 73’s saved data to free up space.</p>`
+  :`<p style="margin:12px 0 0"><span class="chip" style="background:var(--t3)">Storage not protected</span></p><p class="sub" style="margin:8px 0 0">If the device runs low on space, the browser may clear saved data. Installing Fānyì 73 from Chrome (menu ⋮ → Install app) usually protects it. Keep a backup file either way.</p><div class="row left"><button class="btn" data-a="bk-protect">Protect storage</button></div>`;
 }
 async function restoreBackup(f){
   try{
@@ -1496,8 +1531,9 @@ function saveView(){
   <div class="row left"><button class="btn primary" data-a="savenow"${SAVEBUSY?' disabled':''}>Save now</button></div>
   ${SAVEMSG?`<p class="sub" role="status" style="margin:10px 0 0">${esc(SAVEMSG)}</p>`:''}</div>
   <div class="panel"><h2>Backup file</h2><p class="sub">A backup is the safest copy. If this page ever opens empty offline, restore the file and everything returns, then press Save now.</p>
+  <p class="sub" id="bkLast" style="margin:0 0 10px">Last backup on this device: <b>${esc(agoText(bkGet('at')))}</b></p>
   <div class="row left" style="margin-top:0"><button class="btn" data-a="export">Download backup</button><label class="btn"><input class="sr" type="file" id="restoreIn" accept=".json,application/json">Restore from backup</label></div>
-  ${LIB.bmsg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(LIB.bmsg)}</p>`:''}</div>`;
+  ${LIB.bmsg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(LIB.bmsg)}</p>`:''}${storageHTML()}</div>`;
 }
 /* ---------- render + events ---------- */
 function stats(){
@@ -1526,7 +1562,7 @@ function render(){
   for(const t of['cards','int','ana','lib','save','acct'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t);
   renderBar();
   const t=S.ui.tab;
-  let top=notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'';
+  let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+backupBanner();
   if(t==='cards'||t==='prac'){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
@@ -1639,6 +1675,10 @@ view.addEventListener('click',e=>{
   else if(a==='del-no'){LIB.confirmDel=null;render()}
   else if(a==='del-yes')deleteDeck(b.dataset.d);
   else if(a==='export')exportBackup();
+  else if(a==='bk-now')exportBackup();
+  else if(a==='bk-later'){bkSet('later',Date.now()+BK_LATER);render()}
+  else if(a==='bk-protect')persistCheck(true).then(render);
+  else if(a==='upd-go')applyUpdate();
   else if(a==='savenow')saveNow();
   else if(a==='getoffline')saveOffline();
   else if(a==='logout')logout();
@@ -1676,6 +1716,30 @@ addEventListener('online',()=>{render();kick()});addEventListener('offline',rend
 
 /* ---------- start ---------- */
 let booted=false;
+/* ---------- app updates ---------- */
+// The app opens from its saved copy. A new version downloads in the background as a whole set, then this bar
+// offers to switch to it, so an update never arrives half-way through something you are doing.
+let UPD=false,updAsked=false,updWired=false;
+function updateBanner(){return UPD?`<div class="banner" id="updBanner" role="status"><span>A new version of Fānyì 73 is ready.</span><button class="btn primary" data-a="upd-go">Reload</button></div>`:''}
+function updateWatch(){
+  if(updWired||!PWA||!('serviceWorker' in navigator))return;updWired=true;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updAsked)location.reload()});
+  navigator.serviceWorker.ready.then(reg=>{
+    const seen=()=>{if(reg.waiting&&navigator.serviceWorker.controller&&!UPD){UPD=true;render()}};
+    seen();
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',seen)});
+    // Look for a new version, and put back any missing app file, whenever the app is opened or comes back online.
+    const check=()=>{if(!navigator.onLine)return;reg.update().catch(()=>{});if(reg.active)reg.active.postMessage({type:'heal'})};
+    check();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+    addEventListener('online',check);
+  }).catch(()=>{});
+}
+function applyUpdate(){
+  navigator.serviceWorker.getRegistration().then(reg=>{
+    if(reg&&reg.waiting){updAsked=true;reg.waiting.postMessage({type:'skip'})}else location.reload();
+  }).catch(()=>location.reload());
+}
 async function boot(){
   await load();ready=true;fixUI();
   const t=S.ui.tab;
@@ -1692,6 +1756,7 @@ async function boot(){
   await diskLoad();
   if(!S.auto){S.auto=true;for(const id of['ir','pat'])if(!S.pending.includes(id)&&BUILTIN[id].cards.some(c=>!sentOf(c)))S.pending.push(id);save()}
   render();kick();if(S.ui.tab==='ana')loadDict();
+  updateWatch();persistCheck(false).then(()=>{if(S.ui.tab==='save')render()});
 }
 (async()=>{
   let sid=null;try{sid=localStorage.getItem('fanyi-session')||sessionStorage.getItem('fanyi-session')}catch(e){}

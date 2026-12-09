@@ -10,6 +10,15 @@ Both apps are served from `avikbik.github.io`, so they share one browser storage
 
 - Its storage names begin with `fanyi-`: the browser database `fanyi-73` and localStorage keys `fanyi-*`. Hànyǔ 73 uses `hanyu-studio` and `hanyu-*`.
 - Its offline worker uses caches named `fanyi-app-…` and only ever deletes its own old ones.
+- Hànyǔ 73's offline worker likewise only touches caches named `hanyu-…` (hanyu-studio PR 1). Before that fix, each Hànyǔ 73 install or update deleted Fānyì 73's app files, so Fānyì 73 couldn't open offline.
+- One thing they can't separate while they share an address: if the browser ever clears storage for `avikbik.github.io` (low disk space), it clears both apps together. Keep backup files.
+
+## Offline start, updates and backups
+
+- The app always opens from its saved copy, so a weak signal never slows it down. Files it doesn't keep (such as the dictionary details) wait at most 4 s for the network.
+- A new version downloads in the background as a complete set. A bar then says **A new version of Fānyì 73 is ready · Reload**; nothing changes until you tap it (or close and reopen the app).
+- Whenever the app opens online, it also puts back any of its saved files that are missing.
+- **Save** shows the date of the last backup and whether the browser has protected storage. A reminder appears 2 days after your first progress if there is no backup, then 7 days after each backup (Later hides it for 3 days). Backup files are named with the date.
 - On the sign-in page, **Copy from Hànyǔ 73** copies accounts (same names and passwords), decks and progress from Hànyǔ 73 on the same device. It only reads Hànyǔ 73's data and never writes to it.
 - Backups keep the Hànyǔ 73 format, so a backup from either app restores in the other.
 
