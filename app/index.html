@@ -408,9 +408,36 @@ function authHTML(full){
   }
   return h+`<p class="sub" style="margin:16px 0 0;text-align:center">Accounts live on this device only. This keeps your study space separate; it doesn’t encrypt the data.</p></div>`;
 }
+// Account has two screens: Account (sign in, switch) and Get the app (install on this device, the PC/CD version, share).
+function acctSubs(){const g=S.ui.asub==='get';return`<div class="seg" role="tablist" aria-label="Account" style="margin-bottom:10px"><button role="tab" data-a="acct-sub" data-s="acct" aria-pressed="${!g}" aria-selected="${!g}">Account</button><button role="tab" data-a="acct-sub" data-s="get" aria-pressed="${g}" aria-selected="${g}">Get the app</button></div>`}
+const PC_REL='https://github.com/avikbik/fanyi-73/releases/download/offline-pc/';
+const VIVO=/VivoBrowser/i.test(navigator.userAgent);
+let SHAREMSG='';
+function getAppView(){
+  const on=navigator.onLine;
+  let h=installHTML();
+  if(VIVO&&PWA&&!STANDALONE)h+=`<div class="banner warn"><span>You’re in Vivo Browser. For the most reliable offline app, open <b>${esc(APP_URL)}</b> in <b>Chrome</b> and install it from there: Chrome keeps the app’s saved data safer. Your data in this browser stays here, so move it with Save → Download backup, then Restore from backup in Chrome.</span></div>`;
+  h+=`<div class="panel" id="getPC"><h2>On a computer, with no internet</h2>
+  <p class="sub">The offline PC version holds the whole app with its voice packs (about 650 MB). It runs on Windows, Mac or Linux without internet and installs nothing. ${on?'':'<b>Downloading it needs an internet connection.</b>'}</p>
+  <div class="row left" style="margin-top:0"><a class="btn primary" href="${PC_REL}Fanyi73-Offline.zip" rel="noopener" download>Download for PC (.zip)</a><a class="btn" href="${PC_REL}Fanyi73-Offline.iso" rel="noopener" download>CD image (.iso)</a></div>
+  <ol class="sub" style="margin:10px 0 0;padding-left:20px"><li>Unzip the file (or burn the .iso to a CD).</li><li>Windows: double-click <b>Start Fanyi 73.bat</b>. Mac or Linux: run <b>sh start-linux-mac.sh</b>.</li><li>First time only: Settings → Voice packs → <b>Download all</b> (copies the packs from the folder, no internet used).</li></ol>
+  <p class="sub" style="margin:10px 0 0">Your decks and progress on the PC are separate from this device. Move them with Save → Download backup, then Restore from backup on the PC. This copy is version ${esc(APPVER)}; the PC download is always the newest.</p></div>`;
+  h+=`<div class="panel"><h2>Share the app</h2><p class="sub">Send this link to install Fānyì 73 on another phone or computer:</p>
+  <p style="margin:0"><b>${esc(APP_URL)}</b></p>
+  <div class="row left"><button class="btn" data-a="share-app">${navigator.share?'Share link':'Copy link'}</button></div>
+  ${SHAREMSG?`<p class="sub" role="status" style="margin:8px 0 0">${esc(SHAREMSG)}</p>`:''}</div>`;
+  return h;
+}
+async function shareApp(){
+  try{
+    if(navigator.share){await navigator.share({title:'Fānyì 73',text:'Fānyì 73: offline Chinese–English interpreter and flashcards',url:APP_URL});SHAREMSG=''}
+    else{await navigator.clipboard.writeText(APP_URL);SHAREMSG='Link copied.'}
+  }catch(e){SHAREMSG=e&&e.name==='AbortError'?'':'Couldn’t share here. Copy the link above instead.'}
+  render();
+}
 function accountView(){
-  let h='';
-  const inst=STANDALONE?'':installHTML();
+  if(S.ui.asub==='get')return acctSubs()+getAppView();
+  let h=acctSubs();
   if(UID){
     h+=`<div class="panel"><h2>Account</h2><p style="margin:0">Signed in as <b>${esc(UNAME)}</b></p>
     <p class="sub" style="margin:6px 0 0">Your decks, progress and settings are kept under this account on this device.</p>
@@ -419,7 +446,8 @@ function accountView(){
   }else{
     h+=`<div class="panel"><h2>Account</h2><p class="sub" style="margin:0">You’re studying as a guest. Sign in, or create an account, to keep your own decks and progress separate from anyone else using this device.</p></div>`+authHTML(false);
   }
-  return h+inst;
+  if(PWA&&!STANDALONE)h+=`<div class="panel"><p class="sub" style="margin:0">Want Fānyì 73 as an app with its own icon, or on a computer without internet? See <button class="link" data-a="acct-sub" data-s="get">Get the app</button>.</p></div>`;
+  return h;
 }
 async function finishLogin(u,keep){
   if(ready){try{await flush()}catch(e){}if(LIB.gen){LIB.gen.stopped=true;LIB.gen.ctl.abort()}stopRec();ready=false;SAMPLE=null}
@@ -1678,6 +1706,8 @@ view.addEventListener('click',e=>{
   if(a==='vp-ocr'){ocrTest();return}
   if(a==='vp-mic'){voiceMic();return}
   if(a==='live-go'){liveGo();return}
+  if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';save();render();return}
+  if(a==='share-app'){shareApp();return}
   if(a==='int-sub'){const sub=b.dataset.s;if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
   if(a.startsWith('cam-')&&window.Camera){Camera.act(a,b);return}
   if(a==='go-lib'){setTab('lib');return}
