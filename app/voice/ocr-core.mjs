@@ -7,28 +7,41 @@
 const DET_MAX = 960, DET_THRESH = 0.3, BOX_THRESH = 0.5, UNCLIP = 1.6, MIN_SIZE = 3, REC_H = 48;
 
 export async function createOcr({ ort, det, rec, dict, options = {} }) {
-  const [detS, recS] = await Promise.all([ort.InferenceSession.create(det, options), ort.InferenceSession.create(rec, options)]);
+  // A helper that only reads lines (see ocr-worker.mjs) is made without the detection model.
+  const [detS, recS] = await Promise.all([det ? ort.InferenceSession.create(det, options) : null, ort.InferenceSession.create(rec, options)]);
   // Label 0 is the CTC blank; label n is line n of the dictionary file; the model's last label is a space.
   const labels = dict.replace(/\r/g, '').split('\n');
   if (labels[labels.length - 1] === '') labels.pop();
   labels.push(' ');
-  return {
-    /** Returns { lines: [{ text, conf, box: [[x,y]x4] }], angle, ms: { detect, read } } */
+  const api = {
+    /** Step 1: where the text lines are. Returns [{ pts: [[x,y]x4] }]. */
+    find: (img) => detect(ort, detS, img),
+    /** Step 2: one line cut out straight, 48 px high: { data, width, height, vertical }. */
+    cut: (img, box) => cropBox(img, box.pts),
+    /** Step 3: the text of one cut-out line: { text, conf }. */
+    readLine: (crop) => recognise(ort, recS, crop, labels),
+    /** Step 4: lines with their boxes, in reading order. */
+    finish(boxes, texts) {
+      const lines = [];
+      boxes.forEach((b, i) => { const t = texts[i]; if (t && t.text.trim()) lines.push({ text: t.text.trim(), conf: t.conf, box: b.pts.map(p => [Math.round(p[0]), Math.round(p[1])]), vertical: t.vertical }); });
+      const angle = pageAngle(boxes);
+      return { lines: readingOrder(lines, angle), angle };
+    },
+    /** All four steps on one thread. Returns { lines: [{ text, conf, box: [[x,y]x4] }], angle, ms: { detect, read } } */
     async read(img, { onProgress } = {}) {
       const t0 = now();
-      const boxes = await detect(ort, detS, img);
-      const t1 = now(), lines = [];
+      const boxes = await api.find(img);
+      const t1 = now(), texts = [];
       for (let i = 0; i < boxes.length; i++) {
-        const crop = cropBox(img, boxes[i].pts);
-        const { text, conf } = await recognise(ort, recS, crop, labels);
-        if (text.trim()) lines.push({ text: text.trim(), conf, box: boxes[i].pts.map(p => [Math.round(p[0]), Math.round(p[1])]), vertical: crop.vertical });
+        const crop = api.cut(img, boxes[i]);
+        texts.push({ ...(await api.readLine(crop)), vertical: crop.vertical });
         if (onProgress) onProgress(i + 1, boxes.length);
       }
-      const angle = pageAngle(boxes);
-      return { lines: readingOrder(lines, angle), angle, ms: { detect: Math.round(t1 - t0), read: Math.round(now() - t1) } };
+      return { ...api.finish(boxes, texts), ms: { detect: Math.round(t1 - t0), read: Math.round(now() - t1) } };
     },
-    release() { detS.release?.(); recS.release?.(); },
+    release() { detS?.release?.(); recS.release?.(); },
   };
+  return api;
 }
 
 const now = () => (globalThis.performance ? performance.now() : Date.now());

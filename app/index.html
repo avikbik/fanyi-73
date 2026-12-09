@@ -991,7 +991,7 @@ function camReady(){
 }
 let CAMP=null;
 function camView(){
-  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,flash,ready:camReady,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
+  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,dropWorker,flash,ready:camReady,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
   return Camera.html();
 }
 function intView(){
@@ -1054,6 +1054,8 @@ function worker(kind){
   if(kind==='ocr')return OCRW||(OCRW=new Worker('voice/ocr-worker.mjs',{type:'module'}));
   return MTW||(MTW=new Worker('voice/mt-worker.mjs',{type:'module'}));
 }
+// Stops a worker that is stuck or no longer wanted; the next use starts a fresh one.
+function dropWorker(kind){const w=kind==='ocr'?OCRW:kind==='asr'?ASRW:MTW;if(!w)return;try{w.terminate()}catch(e){}if(kind==='ocr'){OCRW=null;return}if(kind==='asr')ASRW=null;else MTW=null;IP=null;IPP=null}
 function ask1(w,msg,want){return new Promise((res,rej)=>{const h=e=>{const d=e.data;if(d.type==='error'&&(!msg.id||d.id===msg.id)){w.removeEventListener('message',h);rej(new Error(d.message))}else if(d.type===want&&(!msg.id||d.id===msg.id)){w.removeEventListener('message',h);res(d)}};w.addEventListener('message',h);w.postMessage(msg)})}
 function vlog(t){VP.log.push(t);const e=$('vpLog');if(e){e.textContent=VP.log.join('\n');e.scrollTop=e.scrollHeight}else render()}
 // Reads a sample photo of a Chinese news paragraph (tilted, blurred, grainy) and reports speed and accuracy.
@@ -1065,7 +1067,7 @@ async function ocrTest(){
   vlog(`Fānyì 73 camera reading test, ${new Date().toISOString()}\n${n.userAgent}\nCPU threads: ${n.hardwareConcurrency||'?'}, memory: ${n.deviceMemory?n.deviceMemory+' GB':'?'}, online: ${n.onLine}, WebGPU: ${n.gpu?'yes':'no'}`);
   try{
     const w=worker('ocr');
-    vlog('Camera reading: starting…');const r=await ask1(w,{type:'init'},'ready');vlog(`Camera reading: ready in ${ms(r.ms)} (${r.backend==='webgpu'?'graphics chip, WebGPU':'processor, WebAssembly'})`);
+    vlog('Camera reading: starting…');const r=await ask1(w,{type:'init'},'ready');vlog(`Camera reading: ready in ${ms(r.ms)} (processor, ${r.readers||1} reader${r.readers>1?'s':''} working side by side)`);
     for(let i=0;i<2;i++){
       const t=await ask1(w,{type:'test',url:new URL('voice/test-page.jpg',location.href).href},'test'),txt=t.lines.map(l=>l.text).join('\n');
       vlog(`Run ${i+1}: ${t.width}×${t.height} photo, ${t.lines.length} lines, found in ${ms(t.ms.detect)}, read in ${ms(t.ms.read)}, ${(100*charErr(txt,OCR_TRUTH)).toFixed(1)}% characters wrong, page tilt ${t.angle}°`+(i?'':`\n${txt.split('\n').map(l=>'  '+l).join('\n')}`));
