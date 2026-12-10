@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -82,6 +82,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .bkview{position:relative;height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:320px;overflow:auto;background:var(--line);border-radius:12px;padding:8px;-webkit-overflow-scrolling:touch}
 .bkpage{margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:none;position:relative}
 .bkpage canvas{display:block}
+.wpad{margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.wphead{margin:0 0 10px;font-size:1.05rem}
+.wptools{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px;margin-bottom:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.wpb{min-height:52px;min-width:44px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;line-height:1.1}
+.wpb i{font-style:normal;font-size:1.15rem;line-height:1;height:1.15rem;display:flex;align-items:center}
+.wpb[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.wpb:disabled{opacity:.45;cursor:default}
+.wpdot{display:inline-block;border-radius:50%;background:currentColor}
+.wpwrap{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:2/1;max-height:42vh;background:#fffdf8 repeat-x left top;border:1px solid #d9cfc4;border-radius:10px;overflow:hidden}
+.wpcanvas{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wpcanvas.erase{cursor:cell}
 /* Invisible text over each page (pdf.js text layer), so it can be selected and copied */
 .textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2;opacity:.3}
 .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
@@ -1309,6 +1320,15 @@ function rate(good){
 const resumeBanner=(n,mode)=>resumed&&n.pos>0&&n.pos<n.order.length?`<div class="banner"><span>Picked up where you left off: card ${n.pos+1} of ${n.order.length}.</span><button class="link" data-a="restart">Start over</button></div>`:'';
 const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mode==='cards'&&n.pos===0?' disabled':''}>‹ Previous</button><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="next">Next ›</button></div>
   <p class="note">${n.shuf?'Shuffled order. <button class="link" data-a="unshuffle">Back to original order</button>':''}</p>`;
+/* ---------- Practice Writing pad (Cards → All cards): one pad, moved into each redraw, blank for each new card ---------- */
+const WP={pad:null,key:''};
+function wpMount(){
+  const slot=$('wpSlot');if(!slot||!window.WritePad)return;
+  if(!WP.pad)WP.pad=WritePad.create();
+  if(WP.pad.el.parentNode!==slot)slot.appendChild(WP.pad.el);
+  const k=slot.dataset.k;if(k!==WP.key){WP.key=k;WP.pad.reset()}
+  WP.pad.fit();
+}
 /* ---------- Library: your book PDFs, on this device, read offline ---------- */
 const BK={list:null,loading:false,msg:'',open:null,reader:null,el:null,scroll:0,del:null,err:'',txt:null};
 /* Copy text from a book: the page's own text, or for a scanned page, text read from its picture by the camera reader.
@@ -1567,7 +1587,7 @@ function cardsView(){
     ${one.err&&!one.id?`<p class="err" role="alert">${esc(one.err)}</p>`:''}
     <div class="row"><button class="btn again" data-a="again">Again</button><button class="btn good" data-a="good">Got it</button></div>`;
   }
-  return h+`</div>${ctrlRow('cards',n)}<p class="note">Card ${n.pos+1} of ${len}. Space flips, arrow keys move, 1 is Again, 2 is Got it.</p>`;
+  return h+`</div>${ctrlRow('cards',n)}${S.ui.filter==='all'?`<div id="wpSlot" data-k="${esc(viewKey('cards')+'|'+n.pos+'|'+c[7])}"></div>`:''}<p class="note">Card ${n.pos+1} of ${len}. Space flips, arrow keys move, 1 is Again, 2 is Got it.</p>`;
 }
 
 /* ---------- pronunciation ---------- */
@@ -1785,6 +1805,7 @@ function render(){
   }
   view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():t==='books'?booksView():libView());
   if(t==='books')bkMount();
+  if(t==='cards'&&!S.ui.audio)wpMount();
   if(t==='int'&&S.ui.isub==='cam'&&window.Camera)Camera.mount();
   if(t==='cards'&&S.ui.audio&&AUD)audPatch();
 }
@@ -1889,7 +1910,7 @@ view.addEventListener('click',e=>{
   else if(a==='showall'){S.ui.filter='all';save();render()}
   else if(a==='learning'){S.ui.filter='learning';save();render()}
   else if(a==='prev'||a==='next'){if(rec)return;go(mode,a==='next'?1:-1);resetPrac();render()}
-  else if(a==='shuffle'){if(rec)return;shuffle(mode);resetPrac();render()}
+  else if(a==='shuffle'){if(rec)return;shuffle(mode);WP.key='';resetPrac();render()}
   else if(a==='unshuffle'){if(rec)return;unshuffle(mode);resetPrac();render()}
   else if(a==='restart'){if(rec)return;restart(mode);resetPrac();render()}
   else if(a==='mode-word'||a==='mode-sent'){if(rec)return;S.ui.pmode=a==='mode-word'?'word':'sentence';resetPrac();save();render()}
