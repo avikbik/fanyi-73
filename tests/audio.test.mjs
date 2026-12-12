@@ -361,7 +361,7 @@ test('NPCR2 Grammar book: 37 grammar points in Lessons 15–26; front shows only
     return { per, shape: c.every(x => x.length === 10 && x.slice(0, 8).every(v => typeof v === 'string' && v) && x[8] === null && /^<(p|table)>/.test(x[9])),
       safe: c.every(x => !/<(script|img|iframe|a)\b|on\w+=/i.test(x[9])),
       ids: c.every(x => /^npcr2g-\d+-\d+$/.test(x[7])), dup: all.length - new Set(all).size,
-      other: Object.entries(BUILTIN).filter(([k]) => k !== 'npcr2g').every(([, d]) => d.cards.every(x => x.length <= 9)) };
+      other: Object.entries(BUILTIN).filter(([k]) => !['npcr1g', 'npcr2g'].includes(k)).every(([, d]) => d.cards.every(x => x.length <= 9)) };
   });
   assert.deepEqual(r.per, { 15: 4, 16: 3, 17: 3, 18: 3, 19: 3, 20: 2, 21: 3, 22: 3, 23: 3, 24: 3, 25: 4, 26: 3 });
   assert.ok(r.shape && r.safe && r.ids && r.other); assert.equal(r.dup, 0, 'no id is used twice across all books');
@@ -391,6 +391,42 @@ test('NPCR2 Grammar book: 37 grammar points in Lessons 15–26; front shows only
   await page.click('[data-f="audio"]');
   const words = await page.$$eval('#audList li .w', l => l.map(x => x.textContent));
   assert.equal(words.length, 4);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('NPCR1 Grammar book: 33 grammar points in Lessons 1–14, listed before NPCR2 Grammar; flip opens the detailed notes', async () => {
+  const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 900 } });
+  await page.click('#tab-cards');
+  const opts = await page.$$eval('#deckSel option', o => o.map(x => [x.value, x.textContent]));
+  assert.deepEqual(opts.find(o => o[0] === 'npcr1g'), ['npcr1g', 'NPCR1 Grammar (33)']);
+  const keys = opts.map(o => o[0]);
+  assert.equal(keys.indexOf('npcr1g') + 1, keys.indexOf('npcr2g'));
+  await page.selectOption('#deckSel', 'npcr1g');
+  const r = await page.evaluate(() => {
+    const c = BUILTIN.npcr1g.cards, per = {}, all = Object.values(BUILTIN).flatMap(d => d.cards.map(x => x[7]));
+    for (const x of c) { const n = +x[6].split(' ')[1]; per[n] = (per[n] || 0) + 1; }
+    return { per, shape: c.every(x => x.length === 10 && x.slice(0, 8).every(v => typeof v === 'string' && v) && x[8] === null && /^<(p|table|ul)>/.test(x[9])),
+      safe: c.every(x => !/<(script|img|iframe|a)\b|on\w+=/i.test(x[9])), ids: c.every(x => /^npcr1g-\d+-\d+$/.test(x[7])), dup: all.length - new Set(all).size };
+  });
+  assert.deepEqual(r.per, { 1: 1, 2: 2, 4: 1, 5: 1, 6: 1, 7: 4, 8: 4, 9: 4, 10: 3, 11: 4, 12: 3, 13: 3, 14: 2 });
+  assert.ok(r.shape && r.safe && r.ids); assert.equal(r.dup, 0, 'no id is used twice across all books');
+  const cats = await page.$$eval('#catSel option', o => o.map(x => x.value));
+  assert.deepEqual(cats.filter(c => c.startsWith('Lesson ')).map(c => +c.split(' ')[1]), [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  await page.selectOption('#catSel', cats.find(c => c.startsWith('Lesson 7 ')));
+  assert.equal((await page.textContent('.big.hz')).trim(), '…的 + noun');
+  assert.equal(await page.$('.notes'), null);
+  await page.click('[data-a="flip"]');
+  assert.match(await page.textContent('#view'), /Attributives expressing possession/);
+  assert.ok(await page.$eval('details.notes', d => d.open));
+  for (let i = 0; i < 3; i++) await page.click('[data-a="next"]');
+  assert.equal((await page.textContent('.big.hz')).trim(), 'S + 也 + 都 + V');
+  await page.click('[data-a="flip"]');
+  // 7.4: the table that crosses a page in the guide is one table here
+  assert.match(await page.textContent('details.notes'), /Rule 1.*Rule 2.*Rule 3.*Teaching notes/s);
+  assert.match(await page.textContent('details.notes'), /丁力波.*林娜.*我们也都很/s);
+  await page.click('[data-f="audio"]');
+  assert.equal((await page.$$('#audList li')).length, 4);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
