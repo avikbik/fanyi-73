@@ -117,7 +117,7 @@
       const v = pickVoice(kind, kind === 'zh' ? s.zhVoice : s.enVoice);
       if (!v && kind === 'en') { set({ note: 'No English voice on this device.' }); return false; }
       // Chinese: like the card buttons, ask for zh-CN even when no voice is listed, so the phone's default is used.
-      return P.tts(kind === 'zh' ? say.replace(/…+/g, '，') : say, kind === 'zh' ? 'zh-CN' : (v.lang || 'en-US'), v, BASE[kind] * s.speed);
+      return P.tts(kind === 'zh' ? say.replace(/…+|\s*[\/+]\s*/g, '，') : say, kind === 'zh' ? 'zh-CN' : (v.lang || 'en-US'), v, BASE[kind] * s.speed);
     }
 
     async function run(t) {
