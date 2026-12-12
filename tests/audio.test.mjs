@@ -256,3 +256,41 @@ test('NPCR Lessons 15–26 include their supplementary words in All cards, Still
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('Advance Chinese book: 462 words in 12 lessons, each with pinyin, meaning and an example sentence', async () => {
+  const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 900 } });
+  await page.click('#tab-cards');
+  const opts = await page.$$eval('#deckSel option', o => o.map(x => [x.value, x.textContent]));
+  assert.deepEqual(opts.find(o => o[0] === 'asc'), ['asc', 'Advance Chinese (462)']);
+  // Older books are still there, unchanged
+  assert.deepEqual(opts.map(o => o[0]).slice(0, 6), ['starter', 'pat', 'tw', 'npcr', 'bmc', 'gnp']);
+  await page.selectOption('#deckSel', 'asc');
+  const r = await page.evaluate(() => {
+    const c = BUILTIN.asc.cards, per = {}, all = Object.values(BUILTIN).flatMap(d => d.cards.map(x => x[7]));
+    for (const x of c) { const n = +x[6].split(' ')[1]; per[n] = (per[n] || 0) + 1; }
+    return { per, shape: c.every(x => x.length === 8 && x.every(v => typeof v === 'string' && v)),
+      ids: c.every((x, i) => /^asc-\d+-\d+$/.test(x[7])), dup: all.length - new Set(all).size,
+      sentHasWord: c.filter(x => !x[0].split('/').some(w => x[3].includes(w.replace(/\(.*?\)/g, '')))).map(x => x[7]) };
+  });
+  assert.deepEqual(r.per, { 1: 36, 2: 38, 3: 41, 4: 37, 5: 37, 6: 36, 7: 43, 8: 40, 9: 38, 10: 40, 11: 36, 12: 40 });
+  assert.ok(r.shape && r.ids); assert.equal(r.dup, 0, 'no id is used twice across all books');
+  // Every example uses its word (three use a split verb form, e.g. 输了两天液)
+  assert.deepEqual(r.sentHasWord.sort(), ['asc-3-13', 'asc-6-8', 'asc-8-17']);
+  // Lessons are listed in order, and a lesson opens on its first word
+  const cats = await page.$$eval('#catSel option', o => o.map(x => x.value));
+  assert.equal(cats.filter(c => c.startsWith('Lesson ')).length, 12);
+  assert.match(cats.find(c => c.startsWith('Lesson 1 ')), /^Lesson 1 · 意思意思就行了/);
+  await page.selectOption('#catSel', cats.find(c => c.startsWith('Lesson 12 ')));
+  assert.deepEqual((await page.evaluate(() => nav('cards').order)).slice(0, 2), ['asc-12-1', 'asc-12-2']);
+  assert.equal((await page.textContent('.big.hz')).trim(), '团圆');
+  await page.click('[data-a="flip"]');
+  assert.match(await page.textContent('#view'), /to reunite/);
+  assert.match(await page.textContent('#view'), /春节是家人团圆的日子。/);
+  // Audio plays the lesson in order
+  await page.click('[data-f="audio"]');
+  const words = await page.$$eval('#audList li .w', l => l.map(x => x.textContent));
+  assert.equal(words.length, 40);
+  assert.deepEqual(words.slice(0, 3), ['团圆', '上座', '入座']);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
