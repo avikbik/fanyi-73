@@ -294,3 +294,55 @@ test('Advance Chinese book: 462 words in 12 lessons, each with pinyin, meaning a
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('GNP Grammer book: 165 sentence patterns in 16 lessons, each with pinyin, meaning, an easy sentence and the newspaper example', async () => {
+  const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 900 } });
+  await page.click('#tab-cards');
+  const opts = await page.$$eval('#deckSel option', o => o.map(x => [x.value, x.textContent]));
+  assert.deepEqual(opts.find(o => o[0] === 'gnpg'), ['gnpg', 'GNP Grammer (165)']);
+  // Older books are still there, unchanged and in the same order
+  assert.deepEqual(opts.map(o => o[0]).slice(0, 7), ['starter', 'pat', 'tw', 'npcr', 'bmc', 'gnp', 'asc']);
+  await page.selectOption('#deckSel', 'gnpg');
+  const r = await page.evaluate(() => {
+    const c = BUILTIN.gnpg.cards, per = {}, all = Object.values(BUILTIN).flatMap(d => d.cards.map(x => x[7]));
+    for (const x of c) { const n = +x[6].split(' ')[1]; per[n] = (per[n] || 0) + 1; }
+    return { per, shape: c.every(x => x.length === 9 && x.slice(0, 8).every(v => typeof v === 'string' && v) && x[8].length === 3 && x[8].every(v => typeof v === 'string' && v)),
+      ids: c.every(x => /^gnpg-\d+-\d+$/.test(x[7])), dup: all.length - new Set(all).size,
+      sameCats: c.every(x => BUILTIN.gnp.cards.some(g => g[6] === x[6])),
+      noStar: c.every(x => !/★/.test(x.join(''))), pyTones: c.every(x => /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(x[1] + x[4])) };
+  });
+  assert.deepEqual(r.per, { 1: 9, 2: 8, 3: 8, 4: 13, 5: 11, 6: 10, 7: 10, 8: 10, 9: 11, 10: 11, 11: 11, 12: 10, 13: 11, 14: 10, 15: 11, 16: 11 });
+  assert.ok(r.shape && r.ids && r.sameCats && r.noStar && r.pyTones); assert.equal(r.dup, 0, 'no id is used twice across all books');
+  // Lessons are listed in book order and use the same lesson names as the GNP vocabulary book
+  const cats = await page.$$eval('#catSel option', o => o.map(x => x.value));
+  assert.deepEqual(cats.filter(c => c.startsWith('Lesson ')).map(c => +c.split(' ')[1]), [...Array(16)].map((_, i) => i + 1));
+  await page.selectOption('#catSel', cats.find(c => c.startsWith('Lesson 2 ')));
+  assert.deepEqual((await page.evaluate(() => nav('cards').order)).slice(0, 2), ['gnpg-2-1', 'gnpg-2-2']);
+  await page.selectOption('#catSel', cats.find(c => c.startsWith('Lesson 1 ')));
+  assert.equal((await page.textContent('.big.hz')).trim(), '应……邀请，……对……进行……访问');
+  await page.click('[data-a="flip"]');
+  const v = await page.textContent('#view');
+  assert.match(v, /yìng… yāoqǐng/);
+  assert.match(v, /at the invitation of A, B pays a/);
+  assert.match(v, /应朋友的邀请，我对北京进行了友好访问。/);
+  assert.match(v, /From the book \(newspaper\)/);
+  assert.match(v, /将于11月18日对中国进行国事访问/);
+  assert.match(v, /At the invitation of President Jiang Zemin/);
+  // The newspaper example can be played; the dots are read as a short pause
+  await page.evaluate(() => { window.__said = []; speechSynthesis.speak = u => window.__said.push(u.text); });
+  await page.click('[data-a="listen-b"]');
+  await page.click('[data-a="listen"]');
+  const said = await page.evaluate(() => window.__said);
+  assert.ok(said.some(t => t.startsWith('应国家主席江泽民的邀请')), JSON.stringify(said));
+  assert.ok(said.some(t => t === '应，邀请，，对，进行，访问'), JSON.stringify(said));
+  // Audio plays the lesson's patterns in order
+  await page.click('[data-f="audio"]');
+  const words = await page.$$eval('#audList li .w', l => l.map(x => x.textContent));
+  assert.equal(words.length, 9);
+  assert.deepEqual(words.slice(0, 2), ['应……邀请，……对……进行……访问', '邀请……访问，……接受了邀请']);
+  // Still learning shows the same cards
+  await page.click('[data-f="learning"]');
+  assert.equal((await page.textContent('.big.hz')).trim(), '应……邀请，……对……进行……访问');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
