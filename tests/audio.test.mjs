@@ -346,3 +346,51 @@ test('GNP Grammer book: 165 sentence patterns in 16 lessons, each with pinyin, m
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('NPCR2 Grammar book: 37 grammar points in Lessons 15–26; front shows only the pattern, flip opens the detailed notes', async () => {
+  const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 900 } });
+  await page.click('#tab-cards');
+  const opts = await page.$$eval('#deckSel option', o => o.map(x => [x.value, x.textContent]));
+  assert.deepEqual(opts.find(o => o[0] === 'npcr2g'), ['npcr2g', 'NPCR2 Grammar (37)']);
+  // Older books are still there, unchanged and in the same order
+  assert.deepEqual(opts.map(o => o[0]).slice(0, 8), ['starter', 'pat', 'tw', 'npcr', 'bmc', 'gnp', 'asc', 'gnpg']);
+  await page.selectOption('#deckSel', 'npcr2g');
+  const r = await page.evaluate(() => {
+    const c = BUILTIN.npcr2g.cards, per = {}, all = Object.values(BUILTIN).flatMap(d => d.cards.map(x => x[7]));
+    for (const x of c) { const n = +x[6].split(' ')[1]; per[n] = (per[n] || 0) + 1; }
+    return { per, shape: c.every(x => x.length === 10 && x.slice(0, 8).every(v => typeof v === 'string' && v) && x[8] === null && /^<(p|table)>/.test(x[9])),
+      safe: c.every(x => !/<(script|img|iframe|a)\b|on\w+=/i.test(x[9])),
+      ids: c.every(x => /^npcr2g-\d+-\d+$/.test(x[7])), dup: all.length - new Set(all).size,
+      other: Object.entries(BUILTIN).filter(([k]) => k !== 'npcr2g').every(([, d]) => d.cards.every(x => x.length <= 9)) };
+  });
+  assert.deepEqual(r.per, { 15: 4, 16: 3, 17: 3, 18: 3, 19: 3, 20: 2, 21: 3, 22: 3, 23: 3, 24: 3, 25: 4, 26: 3 });
+  assert.ok(r.shape && r.safe && r.ids && r.other); assert.equal(r.dup, 0, 'no id is used twice across all books');
+  const cats = await page.$$eval('#catSel option', o => o.map(x => x.value));
+  assert.deepEqual(cats.filter(c => c.startsWith('Lesson ')).map(c => +c.split(' ')[1]), [...Array(12)].map((_, i) => i + 15));
+  await page.selectOption('#catSel', cats.find(c => c.startsWith('Lesson 15 ')));
+  // Front: only the main grammar, no notes
+  assert.equal((await page.textContent('.big.hz')).trim(), 'V + 得 + 很 + Adj');
+  assert.equal(await page.$('.notes'), null);
+  // Back: name, key example and the detailed notes, already open
+  await page.click('[data-a="flip"]');
+  const v = await page.textContent('#view');
+  assert.match(v, /Complement of state/);
+  assert.match(v, /他汉语说得很流利。/);
+  assert.ok(await page.$eval('details.notes', d => d.open));
+  assert.match(await page.textContent('details.notes'), /What it does\..*Pattern A.*Teaching notes/s);
+  assert.ok(await page.$('details.notes .tw table'), 'pattern tables are shown');
+  // Other books show no notes
+  await page.selectOption('#deckSel', 'gnpg');
+  await page.click('[data-a="flip"]');
+  assert.equal(await page.$('.notes'), null);
+  // Still learning and Audio list the points
+  await page.selectOption('#deckSel', 'npcr2g');
+  await page.selectOption('#catSel', cats.find(c => c.startsWith('Lesson 25 ')));
+  await page.click('[data-f="learning"]');
+  assert.equal((await page.textContent('.big.hz')).trim(), 'V + 着');
+  await page.click('[data-f="audio"]');
+  const words = await page.$$eval('#audList li .w', l => l.map(x => x.textContent));
+  assert.equal(words.length, 4);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
