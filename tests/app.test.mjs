@@ -50,8 +50,13 @@ function backupFile(deckName) {
   writeFileSync(f, JSON.stringify({ app: 'hanyu-studio', data: { v: 2, t: 1, decks: { dtest: { name: deckName, added: 1, cards: [['你好', 'nǐ hǎo', 'hello', '', '', '', 'Test', 'dtest-0'], ['翻译', 'fānyì', 'to translate', '', '', '', 'Test', 'dtest-1']] } }, sent: {}, boxes: { 'dtest-0': 3 }, best: {}, nav: {} } }));
   return f;
 }
+async function openSave(page) {
+  await page.click('#tab-lib');
+  await page.click('[data-a="save-sub"]');
+  await page.waitForSelector('#restoreIn', { state: 'attached' });
+}
 async function restore(page, file) {
-  await page.click('#tab-save');
+  await openSave(page);
   await page.setInputFiles('#restoreIn', file);
   await page.waitForFunction(() => Object.keys(S.decks).length > 0);
   await page.evaluate(() => flush());
@@ -84,9 +89,15 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await page.click('[data-a="flip"]');
     await page.click('[data-a="good"]');
     // Every tab opens
-    for (const t of ['int', 'ana', 'books', 'lib', 'save', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); assert.equal((await page.textContent('footer.credit')).trim(), 'Created by Bikash Thapa CH73'); }
+    for (const t of ['int', 'ana', 'books', 'lib', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); assert.equal((await page.textContent('footer.credit')).trim(), 'Created by Bikash Thapa CH73'); }
     assert.equal((await page.textContent('#tab-lib')).trim(), 'Settings');
-    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Cards', 'Interpreter', 'Words', 'Library', 'Settings', 'Save']);
+    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Cards', 'Interpreter', 'Words', 'Library', 'Settings']);
+    // Save now lives inside Settings, as "Save & backup"
+    await page.click('#tab-lib');
+    assert.deepEqual(await page.$$eval('#view .seg [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Settings', 'Account', 'Save & backup', 'Get the app']);
+    await page.click('[data-a="save-sub"]');
+    assert.equal(await page.getAttribute('#tab-lib', 'aria-selected'), 'true', 'Save & backup is inside Settings');
+    assert.match(await page.textContent('#view'), /Save for offline[\s\S]*Backup file/);
     // Restore a Hànyǔ-format backup, then download a backup that Hànyǔ 73 can read
     await restore(page, backupFile('Backup deck'));
     assert.ok(Object.values(await page.evaluate(() => S.decks)).some(d => d.name === 'Backup deck'));
@@ -377,7 +388,7 @@ test('backup reminder: shows when due, Later hides it, a backup resets it; Save 
   await page.waitForSelector('#bkBanner');
   await Promise.all([page.waitForEvent('download'), page.click('[data-a="bk-now"]')]);
   await page.waitForFunction(() => !document.getElementById('bkBanner'));
-  await page.click('#tab-save');
+  await openSave(page);
   assert.match(await page.textContent('#bkLast'), /today/);
   assert.match(await page.textContent('#view'), /Storage (not )?protected/);
   // Only Fānyì's own storage names
@@ -414,7 +425,7 @@ test('Forgot password: download the account\'s backup, erase it, create it again
   await page.click('[data-a="auth-erase"][data-n="Mira"]'); await page.click('[data-a="auth-erase"][data-n="Mira"]');
   await signUp(page, 'Mira', 'newpass1');
   assert.deepEqual(await page.evaluate(() => Object.keys(S.decks)), [], 'erased');
-  await page.click('#tab-save'); await page.setInputFiles('#restoreIn', file);
+  await openSave(page); await page.setInputFiles('#restoreIn', file);
   await page.waitForFunction(() => Object.values(S.decks).some(d => d.name === 'Mira deck'));
   assert.equal(await page.evaluate(() => S.boxes['dtest-0']), 3);
   assert.deepEqual(errors, []);
@@ -468,7 +479,7 @@ test('Settings → Account and Get the app: install on this device, the PC/CD ve
     const { page, errors } = await open(ctx, FANYI());
     await signUp(page, 'Getter', 'pass1234');
     await page.click('#tab-lib');
-    assert.deepEqual(await page.$$eval('#view [role=tab][data-s]', bs => bs.map(b => b.textContent.trim())), ['Settings', 'Account', 'Get the app']);
+    assert.deepEqual(await page.$$eval('#view [role=tab][data-s]', bs => bs.map(b => b.textContent.trim())), ['Settings', 'Account', 'Save & backup', 'Get the app']);
     await page.click('[data-a="acct-sub"][data-s="acct"]');
     assert.equal(await page.getAttribute('#tab-lib', 'aria-selected'), 'true', 'Account is inside Settings');
     assert.match(await page.textContent('#view'), /Signed in as/);
