@@ -1,0 +1,190 @@
+// Daily review (spaced repetition): the schedule maths in app/review.js, and the Cards → Review screen.
+// Run: npm run build && npm test
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { chromium, devices } from 'playwright';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+const R = require('../app/review.js');
+
+test('Got it pushes the next review further out; Again brings it back today', () => {
+  const srs = {}, t = 1000;
+  let s = R.grade(srs, 'a', 'good', t);
+  assert.deepEqual([s.d, s.i, s.r], [t + 1, 1, 1], 'first Got it: tomorrow');
+  s = R.grade(srs, 'a', 'good', t + 1);
+  assert.deepEqual([s.d, s.i, s.r], [t + 4, 3, 2], 'second: 3 days');
+  s = R.grade(srs, 'a', 'good', t + 4);
+  assert.equal(s.i, 8, 'third: 3 × 2.5 ≈ 8 days');
+  s = R.grade(srs, 'a', 'good', t + 12);
+  assert.equal(s.i, 20);
+  s = R.grade(srs, 'a', 'again', t + 32);
+  assert.deepEqual([s.d, s.i, s.r, s.l, s.e], [t + 32, 0, 0, 1, 230], 'Again: due today, starts over, a bit harder from now on');
+  s = R.grade(srs, 'a', 'good', t + 32);
+  assert.equal(s.d, t + 33);
+  // Gaps never pass a year
+  const big = { b: { d: t, i: 300, e: 300, r: 9, l: 0 } };
+  assert.equal(R.grade(big, 'b', 'good', t).i, 365);
+});
+
+test('Hard and Easy give shorter and longer gaps than Got it', () => {
+  const s = { d: 0, i: 10, e: 250, r: 3, l: 0 };
+  const p = R.preview(s);
+  assert.ok(p.hard < p.good && p.good < p.easy, JSON.stringify(p));
+  assert.equal(p.again, 0);
+  const fresh = R.preview(undefined);
+  assert.deepEqual([fresh.again, fresh.hard, fresh.good, fresh.easy], [0, 1, 1, 4]);
+  assert.deepEqual(['today', 'tomorrow', '3 days', '2 weeks', '1 month', '4 months', '1 year'], [0, 1, 3, 14, 30, 120, 365].map(R.gapText));
+});
+
+test('Existing progress (boxes) becomes a schedule without flooding the first day, and is never overwritten', () => {
+  const t = 2000, srs = { keep: { d: t + 50, i: 40, e: 260, r: 6, l: 0 } };
+  const boxes = { keep: 4, b0: 0, b1: 1 };
+  for (let i = 0; i < 200; i++) boxes['k' + i] = 4;
+  assert.equal(R.seed(srs, boxes, t), 202);
+  assert.equal(srs.keep.d, t + 50, 'existing schedule untouched');
+  assert.equal(srs.b0.d, t, 'box 0: due now');
+  assert.equal(srs.b1.d, t, 'box 1: gap 1, due today');
+  const firstDay = Object.keys(boxes).filter(k => /^k\d/.test(k) && srs[k].d === t).length;
+  assert.ok(firstDay < 40, `known cards spread over two weeks, only ${firstDay} of 200 due on day one`);
+  assert.ok(Object.keys(boxes).filter(k => /^k\d/.test(k)).every(k => srs[k].d >= t && srs[k].d < t + 14 && srs[k].i === 14));
+  assert.equal(R.seed(srs, boxes, t + 5), 0, 'running again adds nothing');
+});
+
+test("Today's list: overdue first, then new cards up to the daily limit, from the chosen books only", () => {
+  const decks = {
+    a: { cards: [['一', '', '', '', '', '', '', 'a1'], ['二', '', '', '', '', '', '', 'a2'], ['三', '', '', '', '', '', '', 'a3'], ['四', '', '', '', '', '', '', 'a4']] },
+    b: { cards: [['五', '', '', '', '', '', '', 'b1'], ['六', '', '', '', '', '', '', 'b2']] },
+    c: { cards: [['七', '', '', '', '', '', '', 'c1']] },
+  };
+  const t = 100, srs = { a2: { d: t, i: 1, e: 250, r: 1 }, b1: { d: t - 5, i: 3, e: 250, r: 2 }, a3: { d: t + 2, i: 3, e: 250, r: 2 }, c1: { d: t - 9, i: 1, e: 250, r: 1 } };
+  assert.deepEqual(R.startedBooks(decks, srs), ['a', 'b', 'c']);
+  const q = R.buildQueue(decks, ['a', 'b'], srs, t, 2);
+  assert.deepEqual(q.due, ['b1', 'a2'], 'c is not chosen; most overdue first');
+  assert.deepEqual(q.fresh, ['a1', 'a4']);
+  assert.deepEqual(R.buildQueue(decks, ['a', 'b'], srs, t, 0).fresh, []);
+  assert.equal(R.dueCount(decks, ['a', 'b'], srs, t), 2);
+  assert.equal(R.dueCount(decks, ['a', 'b'], srs, t + 2), 3);
+});
+
+test('Streak counts days in a row and resets after a missed day', () => {
+  const rv = { last: 0, streak: 0 };
+  R.markDay(rv, 10); R.markDay(rv, 10); assert.equal(rv.streak, 1);
+  R.markDay(rv, 11); assert.equal(rv.streak, 2);
+  assert.equal(R.streakNow(rv, 12), 2, 'still alive the next day until you miss it');
+  assert.equal(R.streakNow(rv, 13), 0);
+  R.markDay(rv, 14); assert.equal(rv.streak, 1);
+});
+
+test('Restoring a backup keeps the schedule that has seen more reviews', () => {
+  const into = { x: { d: 5, i: 3, e: 250, r: 2 }, y: { d: 9, i: 8, e: 250, r: 3 } };
+  R.merge(into, { x: { d: 20, i: 8, e: 250, r: 3 }, y: { d: 1, i: 1, e: 250, r: 1 }, z: { d: 7, i: 1, e: 250, r: 1 }, bad: {} });
+  assert.equal(into.x.r, 3); assert.equal(into.y.r, 3); assert.equal(into.z.d, 7); assert.equal(into.bad, undefined);
+  R.merge(into, undefined);
+});
+
+/* ---------- the screen ---------- */
+const SITE = resolve('_site');
+let srv, browser;
+before(async () => {
+  assert.ok(existsSync(join(SITE, 'index.html')), 'run npm run build first');
+  srv = await serve({ '/fanyi-73/': SITE });
+  browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+});
+after(async () => { await browser?.close(); srv?.close(); });
+
+async function setup(opts) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(srv.url + '/fanyi-73/');
+  await page.waitForSelector('#view');
+  await page.click('[data-a="auth-up"]').catch(() => {});
+  await page.fill('#auName', 'Reviewer'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+  return { ctx, page, errors };
+}
+const today = page => page.evaluate(() => Review.dayNum());
+const answer = async (page, a) => { await page.click('[data-a="flip"] >> nth=0'); await page.click(`[data-a="${a}"]`); };
+
+for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, height: 900 } }], ['Android Chrome (Pixel 7)', devices['Pixel 7']]]) {
+  test(`Daily review on ${label}: answers in All cards count, a session clears the day, streak and settings work`, async () => {
+    const { ctx, page, errors } = await setup(opts);
+    await page.click('#tab-cards');
+    await page.selectOption('#deckSel', 'starter');
+    const td = await today(page);
+
+    // Answering in All cards schedules the cards, as before boxes still move
+    await answer(page, 'good'); await answer(page, 'good'); await answer(page, 'again');
+    let st = await page.evaluate(() => ({ srs: S.srs, boxes: S.boxes }));
+    assert.deepEqual([st.srs['0'].d, st.srs['1'].d, st.srs['2'].d], [td + 1, td + 1, td]);
+    assert.deepEqual(st.boxes, { 0: 1, 1: 1, 2: 0 });
+    assert.equal(await page.textContent('[data-f="review"]'), 'Review1', 'badge shows 1 due');
+
+    // Review screen: 1 due + 10 new from the started book (Starter)
+    await page.click('[data-f="review"]');
+    assert.equal(await page.$('#deckSel'), null, 'deck picker hidden: review covers several books');
+    assert.match(await page.textContent('#rvCount'), /1 card due today · 10 new/);
+    assert.match(await page.textContent('.rvhome'), /Review today to start a streak/);
+    assert.match(await page.textContent('.rvhome'), /From: Starter \(books you have started\)/);
+    await page.click('[data-a="rv-start"]');
+    assert.match(await page.textContent('#rvLeft'), /11 cards left/);
+    assert.equal(await page.textContent('.big.hz'), await page.evaluate(() => BUILTIN.starter.cards[2][0]), 'the due card comes first');
+    await page.click('[data-a="flip"] >> nth=0');
+    assert.deepEqual(await page.$$eval('.rvans button', bs => bs.map(b => b.textContent)), ['Againtoday', 'Got ittomorrow']);
+    await page.click('[data-a="rv-again"]');
+    assert.match(await page.textContent('#rvLeft'), /11 cards left/, 'Again: the card comes back later in this session');
+    // The rest with the keyboard
+    for (let i = 0; i < 11; i++) { await page.keyboard.press(' '); await page.keyboard.press('2'); }
+    assert.match(await page.textContent('#rvCount'), /Done for today\. Next review tomorrow: 13 cards\./);
+    assert.match(await page.textContent('.rvstreak'), /1 day in a row/);
+    st = await page.evaluate(() => ({ srs: S.srs, rv: S.rv, boxes: S.boxes }));
+    assert.equal(st.rv.newN, 10); assert.equal(st.rv.last, td);
+    assert.equal(Object.keys(st.srs).length, 13);
+    assert.ok(Object.values(st.srs).every(s => s.d === td + 1));
+    assert.equal(st.boxes['2'], 1, 'boxes follow the review answers');
+    assert.equal(await page.textContent('[data-f="review"]'), 'Review');
+
+    // Survives closing the app
+    await page.reload(); await page.waitForSelector('#rvCount');
+    assert.match(await page.textContent('#rvCount'), /Done for today/);
+
+    // Next day (move every date one day back): 13 due, and the last 5 new Starter cards, streak grows after one answer
+    await page.evaluate(() => { for (const k in S.srs) S.srs[k].d--; S.rv.last--; S.rv.newDay--; save(); render(); });
+    assert.match(await page.textContent('#rvCount'), /13 cards due today · 5 new/);
+    await page.click('[data-a="rv-start"]');
+    await answer(page, 'rv-good');
+    await page.click('[data-a="rv-end"]');
+    assert.match(await page.textContent('#rvCount'), /12 cards due today · 5 new/);
+    assert.match(await page.textContent('.rvstreak'), /2 days in a row/);
+
+    // Settings: new cards a day, Hard/Easy buttons, choosing books
+    await page.click('#rvSet summary');
+    await page.selectOption('#rvNew', '0');
+    assert.match(await page.textContent('#rvCount'), /12 cards due today · 0 new/);
+    assert.equal(await page.evaluate(() => document.getElementById('rvSet').open), true, 'settings stay open while changing them');
+    await page.check('#rvHE');
+    assert.equal(await page.isDisabled('[data-rvb="npcr"]'), true);
+    await page.uncheck('#rvAuto');
+    await page.check('[data-rvb="npcr"]');
+    await page.selectOption('#rvNew', '5');
+    assert.deepEqual(await page.evaluate(() => S.rv.books), ['starter', 'npcr']);
+    assert.match(await page.textContent('.rvhome'), /From: Starter, NPCR vocabulary/);
+    assert.match(await page.textContent('#rvCount'), /12 cards due today · 5 new/, 'no new cards used yet today');
+    await page.click('[data-a="rv-start"]');
+    await page.click('[data-a="flip"] >> nth=0');
+    assert.deepEqual(await page.$$eval('.rvans button', bs => bs.map(b => b.textContent.replace(/\d+ days?|today|tomorrow|\d+ weeks?/, ''))), ['Again', 'Hard', 'Got it', 'Easy']);
+
+    // Other Cards views are unchanged
+    await page.click('[data-f="all"]');
+    assert.ok(await page.$('#deckSel'));
+    assert.ok(await page.$('#wpSlot'), 'writing pad still under All cards');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
