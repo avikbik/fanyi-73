@@ -87,3 +87,17 @@ test('Say it shows each syllable’s tone: right, sounded like another tone, and
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('typed pinyin: numbers, marks, v for ü, light tone; marked per syllable', () => {
+  assert.deepEqual(S.parseTyped('ni3hao3'), [{ s: 'ni', t: 3 }, { s: 'hao', t: 3 }]);
+  assert.deepEqual(S.parseTyped('Nǐ hǎo ma'), [{ s: 'ni', t: 3 }, { s: 'hao', t: 3 }, { s: 'ma', t: null }]);
+  assert.deepEqual(S.parseTyped('lv4 xie5'), [{ s: 'lv', t: 4 }, { s: 'xie', t: 0 }]);
+  let r = S.checkTyped('nǐ hǎo', 'ni3 hao4');
+  assert.deepEqual(r.items.map(x => x.res), ['ok', 'tone']); assert.equal(r.right, 1);
+  r = S.checkTyped('xiè xie', 'xie4xie'); assert.equal(r.right, 2, 'no tone typed for the light tone is right');
+  r = S.checkTyped('lǜsè', 'lü4 se4'); assert.equal(r.right, 2);
+  r = S.checkTyped('shēntǐ', 'ti3');
+  assert.deepEqual(r.items.map(x => [x.res, x.typed]), [['wrong', ''], ['ok', 'ti3']], 'a missing syllable does not shift the rest');
+  r = S.checkTyped('nǐ hǎo', 'ni hao'); assert.deepEqual(r.items.map(x => x.res), ['tone', 'tone'], 'tones missing');
+  r = S.checkTyped('nǐ hǎo', 'li3 hao3'); assert.deepEqual(r.items.map(x => x.res), ['wrong', 'ok']);
+});
