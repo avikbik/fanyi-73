@@ -1635,8 +1635,12 @@ function scrubGo(el){
 // further out; "Again" brings it back later in the same session. The old boxes are kept in step, so Still learning
 // and "known" counts work as before.
 let RVSET=false;
-function rvKeys(){const ds=allDecks();let k=(S.rv.books||[]).filter(x=>ds[x]);if(!k.length)k=Review.startedBooks(ds,SRS());if(!k.length)k=[ds[S.ui.deck]?S.ui.deck:'starter'];return k}
-const rvAuto=()=>!(S.rv.books&&S.rv.books.length);
+// Grammar drills (Test me on: Grammar) review only the grammar books, chosen separately from the other ways.
+const rvBK=()=>DIR()==='gr'?'gbooks':'books';
+function rvDecks(){const ds=allDecks();if(DIR()!=='gr')return ds;const o={};for(const k of GDBOOKS)if(ds[k])o[k]=ds[k];return o}
+function rvKeys(){const ds=rvDecks();let k=(S.rv[rvBK()]||[]).filter(x=>ds[x]);if(!k.length)k=Review.startedBooks(ds,SRS());if(!k.length)k=[ds[S.ui.deck]?S.ui.deck:DIR()==='gr'?GDBOOKS[0]:'starter'];return k}
+const rvAuto=()=>!(S.rv[rvBK()]&&S.rv[rvBK()].length);
+const rvNoun=()=>DIR()==='gr'?'grammar point':'card';
 // New cards started today, counted separately for each way of testing.
 const rvNewUsed=td=>{if(DIR()==='zh')return S.rv.newDay===td?S.rv.newN:0;const x=(S.rv.nm||{})[DIR()];return x&&x.d===td?x.n:0};
 function rvNewAdd(td){if(DIR()==='zh'){if(S.rv.newDay!==td){S.rv.newDay=td;S.rv.newN=0}S.rv.newN++;return}S.rv.nm=S.rv.nm||{};const x=S.rv.nm[DIR()];S.rv.nm[DIR()]=x&&x.d===td?{d:td,n:x.n+1}:{d:td,n:1}}
@@ -1645,7 +1649,8 @@ function rvFind(id){const ds=allDecks();for(const k in ds){const c=ds[k].cards.f
 function rvLive(){const q=S.rv.q;return!!(q&&q.day===Review.dayNum()&&(q.dir||'zh')===DIR()&&q.pos<q.ids.length)}
 function rvCard(){if(!rvLive())return null;const f=rvFind(S.rv.q.ids[S.rv.q.pos]);return f?f.c:null}
 function rvStart(){
-  const td=Review.dayNum(),{due,fresh}=Review.buildQueue(allDecks(),rvKeys(),SRS(),td,rvNewLeft());
+  const td=Review.dayNum(),{due,fresh}=Review.buildQueue(rvDecks(),rvKeys(),SRS(),td,rvNewLeft());
+  if(DIR()==='gr'){GD.q=null;GD.res=null;GD.sum=false}
   S.rv.q={day:td,dir:DIR(),ids:due.concat(fresh),pos:0};flipped=false;save();render();
 }
 function rvAnswer(ans){
@@ -1655,46 +1660,46 @@ function rvAnswer(ans){
   const b=B[id]||0;B[id]=ans==='again'?0:Math.min(4,b+1);
   if(wasNew)rvNewAdd(td);
   if(ans==='again')S.rv.q.ids.push(id); /* comes back later in this session */
+  if(DIR()==='gr'){GD.q=null;GD.res=null}
   S.rv.q.pos++;Review.markDay(S.rv,td);flipped=false;save();render();
 }
 const rvPl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function rvSettings(){
-  const ds=allDecks(),keys=new Set(rvKeys()),auto=rvAuto();
+  const ds=rvDecks(),keys=new Set(rvKeys()),auto=rvAuto();
   return `<details class="rvset" id="rvSet"${RVSET?' open':''}><summary>Review settings</summary>
-  <label class="rvl">New cards a day <select id="rvNew">${[0,5,10,15,20,30,50].map(v=>`<option value="${v}"${v===(S.rv.perDay|0)?' selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="rvl">New ${rvNoun()}s a day <select id="rvNew">${[0,5,10,15,20,30,50].map(v=>`<option value="${v}"${v===(S.rv.perDay|0)?' selected':''}>${v}</option>`).join('')}</select></label>
   <label class="rvl"><input type="checkbox" id="rvHE"${S.rv.he?' checked':''}> Show Hard and Easy buttons too</label>
-  <p class="hint" style="margin:10px 0 4px">Books in the daily review</p>
+  <p class="hint" style="margin:10px 0 4px">${DIR()==='gr'?'Grammar books in the daily review (for Test me on: Grammar)':'Books in the daily review'}</p>
   <label class="rvl"><input type="checkbox" id="rvAuto"${auto?' checked':''}> Choose for me: the books I have started</label>
   <div class="rvbooks">${Object.keys(ds).map(k=>`<label class="rvl"><input type="checkbox" data-rvb="${esc(k)}"${keys.has(k)?' checked':''}${auto?' disabled':''}> ${esc(ds[k].name)}</label>`).join('')}</div></details>`;
 }
 function rvView(){
-  if(DIR()==='gr')return`<div class="panel"><h2>Daily review</h2><p class="sub">Grammar drills join Daily review in the next update. For now, practise them in All cards or Still learning with a grammar book open (NPCR1, NPCR2, NPCR3 or GNP Grammer).</p><div class="row left"><button class="btn primary" data-a="gd-all">Open All cards</button></div></div>`;
   const td=Review.dayNum();
   if(rvLive()){
     const q=S.rv.q,f=rvFind(q.ids[q.pos]);
     if(!f){q.pos++;save();return rvView()} /* the card's book was removed */
     const c=f.c,s=SRS()[c[7]],left=q.ids.length-q.pos;
-    let h=`<p class="hint rvp" id="rvLeft">Daily review · ${rvPl(left,'card')} left</p><div class="panel"><p class="rvsrc">${esc(f.name)}${c[6]&&c[6]!=='Pattern'?' · '+esc(c[6]):''}${s?'':' · <b>new</b>'}</p>`;
+    let h=`<p class="hint rvp" id="rvLeft">Daily review · ${rvPl(left,rvNoun())} left</p><div class="panel"><p class="rvsrc">${esc(f.name)}${c[6]&&c[6]!=='Pattern'?' · '+esc(c[6]):''}${s?'':' · <b>new</b>'}</p>`;
     if(!flipped)h+=cardFront(c);
     else{
       const p=Review.preview(s),bt=(a,cls,l)=>`<button class="btn ${cls}" data-a="rv-${a}">${l}<small>${Review.gapText(p[a])}</small></button>`;
       h+=cardBack(c)+`<div class="row rvans">${bt('again','again','Again')}${S.rv.he?bt('hard','','Hard'):''}${bt('good','good','Got it')}${S.rv.he?bt('easy','','Easy'):''}</div>`;
     }
-    return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><p class="note">Space flips. ${S.rv.he?'1 Again, 2 Hard, 3 Got it, 4 Easy.':'1 is Again, 2 is Got it.'} The small text shows when the card comes back.</p>`;
+    return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><p class="note">${DIR()==='gr'?(flipped?'':'Answer the question to see the grammar point. '):'Space flips. '}${S.rv.he?'1 Again, 2 Hard, 3 Got it, 4 Easy.':'1 is Again, 2 is Got it.'} The small text shows when the card comes back.</p>`;
   }
-  const ds=allDecks(),keys=rvKeys(),R=SRS(),{due,fresh}=Review.buildQueue(ds,keys,R,td,rvNewLeft());
+  const ds=rvDecks(),keys=rvKeys(),R=SRS(),{due,fresh}=Review.buildQueue(ds,keys,R,td,rvNewLeft()),nn=rvNoun();
   const st=Review.streakNow(S.rv,td),tom=Review.dueCount(ds,keys,R,td+1);
   const books=keys.map(k=>esc(ds[k].name)).join(', ');
   let h=`<div class="panel rvhome">`;
   if(due.length+fresh.length){
-    h+=`<p class="mid hz">今天复习</p><p class="en" id="rvCount"><b>${rvPl(due.length,'card')}</b> due today · <b>${fresh.length}</b> new</p>
+    h+=`<p class="mid hz">今天复习</p><p class="en" id="rvCount"><b>${rvPl(due.length,nn)}</b> due today · <b>${fresh.length}</b> new</p>
     <div class="row"><button class="btn primary" data-a="rv-start">Start review</button></div>`;
   }else{
-    h+=`<p class="mid hz">做得好</p><p class="en" id="rvCount">Done for today.${tom?` Next review tomorrow: ${rvPl(tom,'card')}.`:''}</p>`;
+    h+=`<p class="mid hz">做得好</p><p class="en" id="rvCount">Done for today.${tom?` Next review tomorrow: ${rvPl(tom,nn)}.`:''}</p>`;
   }
   h+=`<p class="rvstreak">${st?`🔥 ${rvPl(st,'day')} in a row`:'Review today to start a streak.'}</p>
   <p class="sub" style="margin:6px 0 0">From: ${books}${rvAuto()?' (books you have started)':''}.</p>
-  <p class="sub" style="margin:6px 0 0">Cards you remember come back after longer and longer gaps. Cards you miss come back today. Answering cards in All cards counts too.</p></div>`;
+  <p class="sub" style="margin:6px 0 0">${DIR()==='gr'?'Each grammar point is a new practice question every time. Points you get right come back after longer and longer gaps; points you miss come back today. Answering grammar drills in All cards counts too.':'Cards you remember come back after longer and longer gaps. Cards you miss come back today. Answering cards in All cards counts too.'}</p></div>`;
   return h+`<div class="panel">${rvSettings()}</div>`;
 }
 /* ---------- Say it: speak the card, checked offline by the speech pack (app/sayit.js) ---------- */
@@ -1823,7 +1828,7 @@ function gdLoad(){if(GD.loading||window.DRILL_DATA)return;GD.loading=true;loadSc
 function gdSeg(q,fillWith){return Drills.segments(q.s.raw).map(x=>x.gap?(fillWith?`<b class="gdhl">${esc(x.gap)}</b>`:'<span class="gap">&nbsp;</span>'):esc(x.t)).join('')}
 function gdFront(c){
   if(!window.Drills||!window.DRILL_DATA){if(window.Drills)gdLoad();return`<div class="gdbox"><p class="hint">${esc(GD.err||'Loading the grammar drills…')}</p></div>`}
-  if(GD.sum){const r=GD.round,miss=[...new Set(r.missed)].map(id=>cmap().get(id)).filter(Boolean);
+  if(GD.sum&&!S.ui.review){const r=GD.round,miss=[...new Set(r.missed)].map(id=>cmap().get(id)).filter(Boolean);
     return`<div class="gdbox gdsum"><p class="gdq">${r.right} of ${r.n} right</p>${miss.length?`<div class="gdres bad"><p><b>To practise again:</b></p>${miss.map(x=>`<p class="hz">${esc(x[0])}</p>`).join('')}<p class="hint" style="text-align:left;margin:6px 0 0">Tap Again on these, and they stay in Still learning.</p></div>`:'<p class="gden">No mistakes. Well done!</p>'}<div class="row"><button class="btn primary" data-a="gd-more">Another 10</button><button class="btn" data-dir="zh">Back to Chinese</button></div></div>`}
   const list=DRILL_DATA[c[7]];
   if(!list){const here=GDBOOKS.includes(S.ui.deck);
@@ -1831,7 +1836,7 @@ function gdFront(c){
   const seq=(S.gdn||{})[c[7]]||0;
   if(!GD.q||GD.id!==c[7]||GD.seq!==seq){GD.id=c[7];GD.seq=seq;GD.q=Drills.question(list,seq);GD.res=null}
   const q=GD.q;
-  let h=`<div class="gdbox"><div class="gdbar" role="progressbar" aria-label="Question ${GD.round.n+1} of 10" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${GD.round.n}"><i style="width:${GD.round.n*10}%"></i></div><span class="gdtype">${esc(q.name)}</span>`;
+  let h=`<div class="gdbox">${S.ui.review?'':`<div class="gdbar" role="progressbar" aria-label="Question ${GD.round.n+1} of 10" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${GD.round.n}"><i style="width:${GD.round.n*10}%"></i></div>`}<span class="gdtype">${esc(q.name)}</span>`;
   if(q.type==='gap')h+=`<p class="gdq hz" lang="zh-CN">${gdSeg(q)}</p><p class="gden">${esc(q.s.en)}</p><div class="gdopts">${q.options.map((o,i)=>`<button class="gdopt hz" lang="zh-CN" data-a="gd-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="hint">Pick the words that fit.</p>`;
   else if(q.type==='means')h+=`<p class="gdq gdeng">“${esc(q.s.en)}”</p><div class="gdopts one">${q.options.map((o,i)=>`<button class="gdopt gdsent hz" lang="zh-CN" data-a="gd-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="hint">Pick the Chinese that says this.</p>`;
   else h+=`<p class="gden" style="margin-top:6px">${esc(q.s.en)}</p><div class="gdans" aria-label="Your sentence">${q.placed.map(k=>`<span class="gdtile on hz">${esc(q.tiles[k].p)}</span>`).join('')}</div><div class="gdtiles">${q.tiles.map((t,i)=>{const u=q.placed.includes(i);return`<button class="gdtile hz${u?' used':''}" lang="zh-CN" data-a="gd-tile" data-i="${i}"${u?' disabled':''}>${esc(t.p)}</button>`}).join('')}</div><p class="hint">Tap the pieces in order.${q.mistakes?` Wrong taps: ${q.mistakes}.`:''}</p>`;
@@ -2165,8 +2170,8 @@ view.addEventListener('change',e=>{
   if(id==='rvNew'||id==='rvHE'||id==='rvAuto'||rb){RVSET=true;
     if(id==='rvNew')S.rv.perDay=+e.target.value;
     else if(id==='rvHE')S.rv.he=e.target.checked;
-    else if(id==='rvAuto')S.rv.books=e.target.checked?null:rvKeys();
-    else{const k=new Set(rvKeys());if(e.target.checked)k.add(rb);else if(k.size>1)k.delete(rb);S.rv.books=[...k]}
+    else if(id==='rvAuto')S.rv[rvBK()]=e.target.checked?null:rvKeys();
+    else{const k=new Set(rvKeys());if(e.target.checked)k.add(rb);else if(k.size>1)k.delete(rb);S.rv[rvBK()]=[...k]}
     save();render();return}}
   if(e.target.id==='scrubIn'){if(e.target.isConnected)scrubGo(e.target);return}
   if(e.target.id==='audZhV'){audSave({zhVoice:e.target.value});return}
@@ -2236,7 +2241,7 @@ view.addEventListener('click',e=>{
     else if(a==='aud-rep'){audSave({repeat:b.dataset.v});render()}
     return;
   }
-  if(a==='flip'){if(DIR()==='gr'&&!S.ui.review&&!flipped&&GD.q&&!GD.res&&curCard()&&GD.id===curCard()[7]){gdDone(false,{gaveUp:true});return}flipped=true;render()}
+  if(a==='flip'){if(DIR()==='gr'&&!flipped&&GD.q&&!GD.res&&curCard()&&GD.id===curCard()[7]){gdDone(false,{gaveUp:true});return}flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}
   else if(a==='listen-b'){const c=curCard();if(c&&c[8])say(c[8][0])}
@@ -2309,11 +2314,11 @@ document.addEventListener('keydown',e=>{
   const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
   const t=S.ui.tab;
   if(t==='cards'&&!S.ui.audio&&DIR()==='ls'&&!flipped&&LS.opts&&lsStyle()==='pick'&&/^[1-4]$/.test(e.key)){const id=LS.opts[+e.key-1];if(id){lsPick(id);return}}
-  if(t==='cards'&&!S.ui.audio&&!S.ui.review&&DIR()==='gr'&&!flipped&&GD.q&&GD.q.options&&/^[1-4]$/.test(e.key)){gdPick(+e.key-1);return}
+  if(t==='cards'&&!S.ui.audio&&DIR()==='gr'&&!flipped&&GD.q&&GD.q.options&&/^[1-4]$/.test(e.key)){gdPick(+e.key-1);return}
   if(t==='cards'&&S.ui.audio){if(audKey(e))return}
   else if(t==='cards'&&S.ui.review){
     if(!rvCard())return;
-    if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();if(!flipped){flipped=true;render()}}
+    if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();if(!flipped&&DIR()!=='gr'){flipped=true;render()}}
     else if(flipped){const k=S.rv.he?{1:'again',2:'hard',3:'good',4:'easy'}:{1:'again',2:'good'};if(k[e.key])rvAnswer(k[e.key])}
   }
   else if(t==='cards'){
