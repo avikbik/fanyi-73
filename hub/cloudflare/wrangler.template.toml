@@ -1,0 +1,10 @@
+# Filled in by .github/workflows/hub.yml (the database id comes from the Cloudflare account).
+name = "fanyi-73-hub"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fanyi-73-hub"
+database_id = "__D1_ID__"

@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, data TEXT NOT NULL, last INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS devices_last ON devices (last);
