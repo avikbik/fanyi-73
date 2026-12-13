@@ -143,7 +143,7 @@ for (const [label, opts, kind] of [
     // Offline: reload without a network, the pad still loads and writes
     await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller);
     await ctx.setOffline(true);
-    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready); await page.click('#tab-cards'); // the app opens on Progress
     await page.waitForSelector('.wpcanvas');
     await draw(page, ctx, kind, H);
     assert.equal(await strokes(page), 1, 'writes offline');

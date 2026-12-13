@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="progress.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -34,6 +34,11 @@ h2{font-size:1.05rem;margin:0 0 4px}
 button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
 .panel+.panel{margin-top:14px}
+.pg h3{margin:0 0 8px;font-size:1rem}.pghi{font-family:"Noto Serif SC",serif;font-size:2.2rem;font-weight:700;text-align:center;margin:0}.pgtoday{text-align:center;margin:4px 0 14px}.pg .row{justify-content:center;flex-wrap:wrap}.pgrow{display:flex;gap:8px;margin:0 0 16px}.pgk{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--surface)}.pgk b{display:block;font-size:1.5rem}.pgk small{color:var(--mute);font-size:.8rem;line-height:1.2;display:block}
+.pgch{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:16px;border-bottom:1px solid var(--line)}.pgch div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.pgch em{font-style:normal;font-size:.68rem;color:var(--mute)}.pgch i{display:block;width:100%;background:var(--jade)}.pgch i:first-of-type{border-radius:4px 4px 0 0}.pgch i.r{background:#e3a3a3}.pgch.due{height:90px}.pgch.due i{background:var(--blue)}.pgdays{display:flex;gap:5px;font-size:.7rem;color:var(--mute);margin:3px 0 0}.pgdays span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.pgkey{display:flex;gap:14px;font-size:.78rem;color:var(--mute);margin:6px 0 14px}.pgkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pgbk{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:var(--ink);cursor:pointer}.pgbn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 5px}.pgbn small,.pgsub{color:var(--mute);font-size:.8rem}.pgsub{display:block;margin-top:4px}.pgst{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.pgst i{display:block}.pgst .k{background:var(--jade)}.pgst .l{background:#e8b04a}
+.pgways{width:100%;border-collapse:collapse;font-size:.9rem}.pgways th{font-weight:600;color:var(--mute);font-size:.8rem}.pgways td,.pgways th{padding:6px 4px;border-bottom:1px solid var(--line)}.pgways td:not(:first-child),.pgways th:not(:first-child){text-align:right}
 .big{font-size:clamp(4rem,22vw,6.5rem);line-height:1.1;text-align:center;margin:10px 0;font-weight:700;overflow-wrap:anywhere}
 .mid{font-size:2.4rem;text-align:center;font-weight:700;margin:0;overflow-wrap:anywhere}
 .py{text-align:center;font-size:1.5rem;font-weight:600;margin:4px 0}
@@ -220,6 +225,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
   <div class="stat" id="stat"></div>
 </header>
 <div class="tabs" role="tablist">
+  <button role="tab" id="tab-prog" aria-selected="false">Progress</button>
   <button role="tab" id="tab-cards" aria-selected="true">Cards</button>
   <button role="tab" id="tab-int" aria-selected="false">Interpreter</button>
   <button role="tab" id="tab-ana" aria-selected="false">Words</button>
@@ -293,7 +299,7 @@ const bigFS=s=>{const n=[...s].length;return n<=2?'':`font-size:${Math.max(1.7,M
 const midFS=s=>{const n=[...s].length;return n<=4?'':`font-size:${Math.max(1.4,Math.min(2.4,9.6/n)).toFixed(2)}rem`};
 
 /* ---------- saved state (IndexedDB, with localStorage as fallback) ---------- */
-function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false,srs:{},srs2:{en:{},ls:{}},boxes2:{en:{},ls:{}},rv:{last:0,streak:0,newDay:0,newN:0,nm:{},perDay:10,books:null,he:false,q:null}}}
+function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false,srs:{},srs2:{en:{},ls:{}},boxes2:{en:{},ls:{}},rv:{last:0,streak:0,newDay:0,newN:0,nm:{},perDay:10,books:null,he:false,q:null},log:{}}}
 const PWA=!!window.__PWA;
 // Filled in by build.mjs: the build date and the code version (first characters of the commit).
 const APPVER='__APPVER__'.startsWith('__')?'development copy':'__APPVER__';
@@ -1352,6 +1358,7 @@ async function restoreBackup(f){
     for(const m in d.srs2||{})Review.merge(S.srs2[m]||(S.srs2[m]={}),d.srs2[m]);
     for(const m in d.boxes2||{}){const B=S.boxes2[m]||(S.boxes2[m]={});for(const k in d.boxes2[m])B[k]=Math.max(B[k]||0,d.boxes2[m][k])}
     if(d.rv&&d.rv.last>(S.rv.last||0)){S.rv.last=d.rv.last;S.rv.streak=d.rv.streak||0}
+    Progress.mergeLog(S.log||(S.log={}),d.log);
     if(SAMPLE)queueAllMissing();
     save();LIB.bmsg=`Backup restored. It now holds ${Object.keys(S.decks).length} uploaded deck${Object.keys(S.decks).length===1?'':'s'}.`;
   }catch(e){LIB.bmsg='That file isn’t a Fānyì 73 or Fānyì 73 backup.'}
@@ -1363,7 +1370,7 @@ let flipped=false,resumed=false;
 function rate(good){
   if(DIR()==='gr'){GD.q=null;GD.res=null;if(GD.round.n>=10)GD.sum=true}
   const n=nav('cards'),id=n.order[n.pos];if(id==null)return;
-  const B=BOX(),R=SRS(),b=B[id]||0;B[id]=good?Math.min(4,b+1):0;
+  const B=BOX(),R=SRS(),b=B[id]||0;B[id]=good?Math.min(4,b+1):0;logAns(good);
   {const td=Review.dayNum();if(!good||Review.isDue(R[id],td))Review.grade(R,id,good?'good':'again',td)} /* a card that isn't due yet keeps its date on Got it */
   const gone=S.ui.filter==='learning'&&B[id]>=3;
   if(!gone)n.pos=Math.min(n.order.length,n.pos+1);
@@ -1656,7 +1663,7 @@ function rvStart(){
 function rvAnswer(ans){
   const c=rvCard();if(!c)return;
   const R=SRS(),B=BOX(),id=c[7],td=Review.dayNum(),wasNew=!R[id];
-  Review.grade(R,id,ans,td);
+  Review.grade(R,id,ans,td);logAns(ans!=='again');
   const b=B[id]||0;B[id]=ans==='again'?0:Math.min(4,b+1);
   if(wasNew)rvNewAdd(td);
   if(ans==='again')S.rv.q.ids.push(id); /* comes back later in this session */
@@ -2095,6 +2102,83 @@ function saveView(){
   <div class="row left" style="margin-top:0"><button class="btn" data-a="export">Download backup</button><label class="btn"><input class="sr" type="file" id="restoreIn" accept=".json,application/json">Restore from backup</label></div>
   ${LIB.bmsg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(LIB.bmsg)}</p>`:''}${storageHTML()}</div>`;
 }
+/* ---------- Progress tab (app/progress.js): the first page on every open ---------- */
+// Shows what is due today, the streak, a 2-week chart from the daily answer log (S.log), what is coming up in
+// Daily review, and known / learning / new for each book and lesson. Tapping a lesson opens it in Cards.
+const PG={book:null};
+const logAns=good=>{Progress.logAnswer(S.log||(S.log={}),Review.dayNum(),DIR(),good)};
+const WAYN={zh:'Chinese → meaning',en:'English → Chinese',ls:'Listening',gr:'Grammar'};
+function withDir(d,f){const o=S.ui.dir;S.ui.dir=d;try{return f()}finally{S.ui.dir=o}}
+const pgShort=cat=>String(cat||'').split(' · ')[0];
+const pgNum=n=>Number(n).toLocaleString();
+function pgStarted(){
+  const ds=allDecks(),out=[],B2=S.boxes2||{};
+  for(const k in ds){if(ds[k].cards.some(c=>{const id=c[7];return S.srs[id]||S.boxes[id]||Object.keys(B2).some(w=>B2[w]&&B2[w][id])}))out.push(k)}
+  return out;
+}
+// Grammar books count both ways: cards studied as cards, and points practised in Grammar drills.
+function pgData(k){
+  if(!GDBOOKS.includes(k))return{B:S.boxes,R:S.srs};
+  const g=(S.boxes2||{}).gr||{},gs=(S.srs2||{}).gr||{},B=Object.assign({},S.boxes),R=Object.assign({},gs,S.srs);
+  for(const id in g)B[id]=Math.max(B[id]|0,g[id]|0);
+  return{B,R};
+}
+function pgBar(r){const t=r.total||1;return`<div class="pgst" aria-hidden="true"><i class="k" style="width:${r.known/t*100}%"></i><i class="l" style="width:${r.learning/t*100}%"></i></div>`}
+const pgCounts=r=>`${pgNum(r.known)} known · ${pgNum(r.learning)} learning · ${pgNum(r.fresh)} new`;
+function pgChart(vals,labels,cls){
+  const mx=Math.max(1,...vals.map(v=>v.got+v.again));
+  return`<div class="pgch${cls?' '+cls:''}">${vals.map(v=>{const n=v.got+v.again;return`<div><em>${n||''}</em>${v.again?`<i class="r" style="height:${v.again/mx*100}%"></i>`:''}${v.got?`<i style="height:${v.got/mx*100}%"></i>`:''}</div>`}).join('')}</div><div class="pgdays">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+}
+function pgDue(){const td=Review.dayNum(),o={};for(const d of Progress.WAYS)o[d]=withDir(d,()=>Review.dueCount(rvDecks(),rvKeys(),SRS(),td));return o}
+function pgReviewWay(due){return Progress.WAYS.find(w=>due[w]>0)||DIR()}
+function progView(){
+  const td=Review.dayNum(),ds=allDecks(),log=S.log||(S.log={});
+  if(PG.book&&ds[PG.book])return pgBookView(PG.book);
+  const due=pgDue(),nw=withDir('zh',rvNewLeft);
+  const parts=[];
+  if(due.zh)parts.push(`<b>${rvPl(due.zh,'card')}</b>`);
+  if(due.en)parts.push(`<b>${due.en} English → Chinese</b>`);
+  if(due.ls)parts.push(`<b>${due.ls} listening</b>`);
+  if(due.gr)parts.push(`<b>${rvPl(due.gr,'grammar point')}</b>`);
+  const today=parts.length?`Today: ${parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]} to review${nw?` · ${nw} new`:''}`:`Nothing due today${nw?`. ${nw} new cards are ready`:''}.`;
+  const cont=ds[S.ui.deck]?`${esc(ds[S.ui.deck].name)}${S.ui.cat!=='All'?' · '+esc(pgShort(S.ui.cat)):''}`:'';
+  let h=`<div class="panel pg"><p class="pghi">你好${UNAME?', '+esc(UNAME):''}</p><p class="pgtoday" id="pgToday">${today}</p>
+  <div class="row" style="margin:0 0 14px"><button class="btn primary" data-a="pg-review">${parts.length||nw?'Start today’s review':'Open Daily review'}</button>${cont?`<button class="btn" data-a="pg-cont">Continue ${cont}</button>`:''}</div>`;
+  const st=Math.max(Progress.streak(log,td),Review.streakNow(S.rv,td)),known=Object.values(S.boxes).filter(b=>b>=3).length,pct=Progress.rightPct(log,td);
+  h+=`<div class="pgrow"><div class="pgk"><b>${st?'🔥 ':''}${st}</b><small>day${st===1?'':'s'} in a row</small></div><div class="pgk"><b id="pgKnown">${pgNum(known)}</b><small>cards known</small></div><div class="pgk"><b>${pct==null?'—':pct+'%'}</b><small>right this week</small></div></div>`;
+  const two=Progress.days(log,td,14),any=two.some(v=>v.got+v.again);
+  h+=`<h3>Cards answered, last 2 weeks</h3>${any?pgChart(two,two.map(v=>Progress.dayLetter(v.day)))+`<p class="pgkey"><span><i style="background:var(--jade)"></i>Got it</span><span><i style="background:#e3a3a3"></i>Again</span></p>`:'<p class="sub">Your answers from today on show up here, day by day.</p>'}`;
+  const up=[0,0,0,0,0,0,0];for(const d of Progress.WAYS){const u=withDir(d,()=>Progress.upcoming(rvDecks(),rvKeys(),SRS(),td,7));u.forEach((n,i)=>up[i]+=n)}
+  h+=`<h3>Coming up in Daily review</h3>${up.some(Boolean)?pgChart(up.map(n=>({got:n,again:0})),up.map((n,i)=>i?Progress.dayName(td+i):'Today'),'due'):'<p class="sub">Nothing scheduled yet. Cards you study get a review date.</p>'}</div>`;
+  const keys=pgStarted();
+  h+=`<div class="panel pg"><h3>Your books</h3>`;
+  if(!keys.length)h+=`<p class="sub" style="margin:0">Study a few cards and your books show up here.</p>`;
+  else{
+    h+=`<p class="pgkey"><span><i style="background:var(--jade)"></i>Known</span><span><i style="background:#e8b04a"></i>Learning</span><span><i style="background:var(--line)"></i>New</span></p>`;
+    for(const k of keys){
+      const cs=ds[k].cards,{B,R}=pgData(k),r=Progress.bookCounts(cs,B,R),{upTo,weak}=Progress.lessonInfo(Progress.lessons(cs,B,R));
+      const sub=[upTo&&cs.some(c=>c[6]&&c[6]!==upTo.cat)?'Up to '+esc(pgShort(upTo.cat)):'',weak&&upTo&&weak.cat!==upTo.cat?`weakest: ${esc(pgShort(weak.cat))} (${weak.known} of ${weak.total} known)`:''].filter(Boolean).join(' · ');
+      h+=`<button class="pgbk" data-a="pg-book" data-d="${esc(k)}"><span class="pgbn"><span>${esc(ds[k].name)} ›</span><small>${pgCounts(r)}</small></span>${pgBar(r)}${sub?`<small class="pgsub">${sub}</small>`:''}</button>`;
+    }
+  }
+  h+=`<h3 style="margin-top:16px">By way of testing</h3><table class="pgways"><tr><th></th><th>Known</th><th>Right this week</th></tr>`;
+  for(const w of Progress.WAYS){const B=w==='zh'?S.boxes:((S.boxes2||{})[w]||{}),kn=Object.values(B).filter(b=>b>=3).length,p=Progress.rightPct(log,td,w);h+=`<tr><td>${WAYN[w]}</td><td>${pgNum(kn)}</td><td>${p==null?'—':p+'%'}</td></tr>`}
+  h+=`</table>${keys.length?'<p class="sub" style="margin:10px 0 0">Tap a book to see each lesson. Tap a lesson to open it in Cards.</p>':''}</div>`;
+  return h;
+}
+function pgBookView(k){
+  const d=allDecks()[k],{B,R}=pgData(k),rows=Progress.lessons(d.cards,B,R),r=Progress.bookCounts(d.cards,B,R);
+  let h=`<div class="panel pg"><button class="link" data-a="pg-back">‹ All books</button><h3 style="margin:10px 0 4px">${esc(d.name)}</h3><p class="sub" style="margin:0 0 6px">${pgCounts(r)}</p>${pgBar(r)}<div style="margin-top:14px">`;
+  for(const x of rows)h+=`<button class="pgbk" data-a="pg-lesson" data-d="${esc(k)}" data-c="${esc(x.cat||'All')}"><span class="pgbn"><span>${esc(x.cat||(rows.length>1?'Other cards':'All cards'))}</span><small>${x.known} of ${x.total} known</small></span>${pgBar(x)}</button>`;
+  return h+`</div><p class="sub" style="margin:10px 0 0">Tap a lesson to open it in Cards.</p></div>`;
+}
+function pgAct(a,b){
+  if(a==='pg-book'){PG.book=b.dataset.d;render();scrollTo(0,0);return}
+  if(a==='pg-back'){PG.book=null;render();return}
+  if(a==='pg-lesson'){S.ui.deck=b.dataset.d;S.ui.cat=b.dataset.c;S.ui.filter='all';S.ui.review=false;S.ui.audio=false;PG.book=null;setTab('cards');return}
+  if(a==='pg-cont'){S.ui.review=false;S.ui.audio=false;setTab('cards');return}
+  if(a==='pg-review'){S.ui.dir=pgReviewWay(pgDue());S.ui.review=true;S.ui.audio=false;RVSET=false;GD.q=null;GD.sum=false;setTab('cards');return}
+}
 /* ---------- render + events ---------- */
 function stats(){
   const so=UID?`<br><button class="link" data-a="goacct" style="font-size:.8rem">${esc(UNAME)}</button>`:`<br><button class="link" data-a="goacct" style="font-size:.8rem">Sign in</button>`;
@@ -2103,7 +2187,7 @@ function stats(){
 }
 function renderBar(){
   const bar=$('decks'),t=S.ui.tab;
-  if(t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'||t==='books'){bar.innerHTML='';return}
+  if(t==='prog'||t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'||t==='books'){bar.innerHTML='';return}
   const ds=allDecks(),cs=cats();
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
@@ -2124,7 +2208,7 @@ function render(){
   if(!flipped&&LS.res)lsReset();
   if(SAY.id){const c=S.ui.tab==='cards'&&!S.ui.audio&&flipped?curCard():null;if(!c||c[7]!==SAY.id)sayReset()}
   if(AUD&&AUD.state.state!=='stop'&&!(S.ui.tab==='cards'&&S.ui.audio))AUD.stop();
-  for(const t of['cards','int','ana','books','lib'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&(S.ui.tab==='acct'||S.ui.tab==='save')));
+  for(const t of['prog','cards','int','ana','books','lib'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&(S.ui.tab==='acct'||S.ui.tab==='save')));
   renderBar();
   const t=S.ui.tab;
   let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+backupBanner();
@@ -2132,7 +2216,7 @@ function render(){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
   }
-  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():t==='books'?booksView():libView());
+  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='prog'?progView():t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():t==='books'?booksView():libView());
   if(t==='books')bkMount();
   if(t==='cards'&&!S.ui.audio)wpMount();
   if(t==='cards')lsAuto();
@@ -2144,6 +2228,7 @@ view.addEventListener('toggle',e=>{if(e.target.id==='rvSet')RVSET=e.target.open}
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
 $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))setTab('acct')});
 function setTab(t){stopRec();if(t!=='int'&&LIV.on)liveGo();if(t!=='int'&&window.Camera)Camera.stop();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
+$('tab-prog').onclick=()=>{PG.book=null;setTab('prog')};
 $('tab-cards').onclick=()=>setTab('cards');
 $('tab-int').onclick=()=>setTab('int');
 $('tab-ana').onclick=()=>{setTab('ana');loadDict()};
@@ -2214,6 +2299,7 @@ view.addEventListener('click',e=>{
   if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';if(S.ui.tab!=='acct')setTab('acct');else{save();render()}return}
   if(a==='set-sub'){setTab('lib');return}
   if(a==='save-sub'){setTab('save');return}
+  if(a.startsWith('pg-')){pgAct(a,b);return}
   if(a==='bk-open'){bkOpen(b.dataset.id);return}
   if(a==='bk-close'){bkClose();return}
   if(a==='bk-del'){bkDel(b.dataset.id);return}
@@ -2362,6 +2448,7 @@ function applyUpdate(){
 }
 async function boot(){
   await load();Review.seed(S.srs,S.boxes,Review.dayNum());ready=true;fixUI();
+  S.ui.tab='prog';PG.book=null; /* the app always opens on Progress, after signing in and on every start */
   const t=S.ui.tab;
   if(t==='cards'||t==='prac'){const n=nav(t);resumed=n.pos>0&&n.pos<n.order.length}
   render();

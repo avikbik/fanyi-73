@@ -151,7 +151,8 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     assert.equal(await page.textContent('[data-f="review"]'), 'Review');
 
     // Survives closing the app
-    await page.reload(); await page.waitForSelector('#rvCount');
+    await page.reload(); await page.waitForSelector('#tab-prog[aria-selected=true]'); await page.click('#tab-cards'); // the app opens on Progress
+    await page.waitForSelector('#rvCount');
     assert.match(await page.textContent('#rvCount'), /Done for today/);
 
     // Next day (move every date one day back): 13 due, and the last 5 new Starter cards, streak grows after one answer
