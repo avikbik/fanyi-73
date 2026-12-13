@@ -1,4 +1,4 @@
-// Fānyì 73 hub: the small online service that collects progress summaries.
+// Fānyì 73 hub: the small online service that collects progress summaries (learner count, Learners this week, Owner view).
 // The same code runs on Cloudflare Workers (main hub, with D1) and on Netlify Functions (backup hub, with Blobs);
 // each host only supplies a store with get / put / del / all.
 //
