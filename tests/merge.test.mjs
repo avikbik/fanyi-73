@@ -43,7 +43,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
 
     // A user who had the old deck open, with progress on a moved word
     await page.evaluate(() => { S.ui.deck = 'ir'; S.ui.cat = 'Diplomacy'; S.ui.tab = 'cards'; S.boxes['ir0'] = 3; save(); });
-    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+    await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready); await page.click('#tab-cards'); // the app opens on Progress
     assert.deepEqual(await page.evaluate(() => [S.ui.deck, S.ui.cat]), ['gnp', L16]);
     await page.evaluate(() => { S.ui.deck = 'nw'; fixUI(); render(); });
     assert.deepEqual(await page.evaluate(() => [S.ui.deck, S.ui.cat]), ['gnp', L11]);

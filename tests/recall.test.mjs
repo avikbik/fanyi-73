@@ -71,7 +71,8 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     assert.equal(f, 'Complement of state: how well an action is done'); assert.doesNotMatch(f, /[一-鿿]/);
 
     // Kept after closing the app, and in backups
-    await page.reload(); await page.waitForSelector('.flipzone');
+    await page.reload(); await page.waitForSelector('#tab-prog[aria-selected=true]'); await page.click('#tab-cards'); // the app opens on Progress
+    await page.waitForSelector('.flipzone');
     assert.equal(await page.getAttribute('[data-dir="en"]', 'aria-pressed'), 'true');
     const merged = await page.evaluate(async () => {
       const data = JSON.parse(JSON.stringify(S)); data.srs2.en['1'] = { d: 5, i: 30, e: 250, r: 5, l: 0 }; data.boxes2.en['1'] = 4;

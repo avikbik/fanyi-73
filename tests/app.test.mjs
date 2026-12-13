@@ -51,6 +51,8 @@ function backupFile(deckName) {
   return f;
 }
 async function openSave(page) {
+  // Hànyǔ 73 still has its own Save tab; in Fānyì 73 it is Settings → Save & backup.
+  if (await page.$('#tab-save')) { await page.click('#tab-save'); await page.waitForSelector('#restoreIn', { state: 'attached' }); return; }
   await page.click('#tab-lib');
   await page.click('[data-a="save-sub"]');
   await page.waitForSelector('#restoreIn', { state: 'attached' });
@@ -91,7 +93,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     // Every tab opens
     for (const t of ['int', 'ana', 'books', 'lib', 'cards']) { await page.click('#tab-' + t); await page.waitForTimeout(100); assert.equal((await page.textContent('footer.credit')).trim(), 'Created by Bikash Thapa CH73'); }
     assert.equal((await page.textContent('#tab-lib')).trim(), 'Settings');
-    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Cards', 'Interpreter', 'Words', 'Library', 'Settings']);
+    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Progress', 'Cards', 'Interpreter', 'Words', 'Library', 'Settings']);
     // Save now lives inside Settings, as "Save & backup"
     await page.click('#tab-lib');
     assert.deepEqual(await page.$$eval('#view .seg [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Settings', 'Account', 'Save & backup', 'Get the app']);
@@ -377,6 +379,7 @@ test('backup reminder: shows when due, Later hides it, a backup resets it; Save 
   const ctx = await browser.newContext(devices['Pixel 7']);
   const { page, errors } = await open(ctx, FANYI());
   await signUp(page, 'Saver', 'pass1234');
+  await page.click('#tab-cards');
   await page.click('[data-a="flip"]'); await page.click('[data-a="good"]');
   assert.equal(await page.$('#bkBanner'), null, 'no reminder on the first day');
   // Pretend the first progress was three days ago
