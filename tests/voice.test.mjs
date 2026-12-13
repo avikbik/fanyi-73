@@ -217,7 +217,8 @@ test('download all packs, run the speed test, then run it again offline', { time
     return page.evaluate(() => SAY.res);
   };
   let said = await sayOnce();
-  assert.equal(said.heard, '昨天是礼拜二', JSON.stringify(said));
+  // The clip runs on past the card, so the recogniser may add a sound (such as 嗯) after it, depending on when listening stops.
+  assert.ok(said.heard.startsWith('昨天是礼拜二'), JSON.stringify(said));
   assert.deepEqual([said.right, said.total], [6, 6]);
   assert.deepEqual(said.items.map(x => x.py), ['zuó', 'tiān', 'shì', 'lǐ', 'bài', 'èr']);
   assert.match(await page.textContent('#sayPanel .sayscore'), /All 6 characters right/);
