@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="review.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="review.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -101,6 +101,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .wpwrap{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:2/1;max-height:42vh;background:#fffdf8 repeat-x left top;border:1px solid #d9cfc4;border-radius:10px;overflow:hidden}
 .wpcanvas{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wpcanvas.erase{cursor:cell}
+.wpad [hidden]{display:none!important}
+.wpmodes{margin:0 0 10px}
+.wpstage{max-width:560px;margin:0 auto;text-align:center}
+.wppick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.wppick button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:1.25rem;cursor:pointer}
+.wppick button[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.wpbox{position:relative;margin:0 auto;background:#fffdf8;background-size:100% 100%;border:1px solid #d9cfc4;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wphw,.wpres{position:absolute;inset:0}
+.wphw svg{display:block}
+.wpnums,.wpres .wpstill{position:absolute;inset:6%;width:88%;height:88%;pointer-events:none}
+.wpsay{min-height:1.4em;margin:10px 0 6px;color:var(--mute)}
+.wpbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 /* Invisible text over each page (pdf.js text layer), so it can be selected and copied */
 .textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2;opacity:.3}
 .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
@@ -1053,8 +1065,8 @@ function anaAdd(list){
 /* ---------- voice packs and device test ---------- */
 let VP={ready:false,staged:{},list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
 const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
-// Packs only the camera needs; the interpreter needs all the others. Both need the engine.
-const CAMPACKS=['ocr-v5'],voicePacks=()=>VP.list.filter(p=>!CAMPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
+// Packs only the camera needs, and the Stroke pack (writing practice in Cards); the interpreter needs all the others. Camera and interpreter need the engine.
+const CAMPACKS=['ocr-v5'],OTHERPACKS=['strokes'],voicePacks=()=>VP.list.filter(p=>!CAMPACKS.includes(p.id)&&!OTHERPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
   try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
@@ -1090,7 +1102,7 @@ function voiceHTML(){
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
   if(!VP.list.length)return`<div class="panel"><h2>Voice packs</h2><p class="sub">Connect to the internet once to see the voice packs and download them. After that they work with no internet.</p></div>`;
   const all=VP.list.reduce((a,p)=>a+p.bytes,0),left=VP.list.filter(p=>!p.current),need=left.reduce((a,p)=>a+p.bytes-(VP.staged[p.id]||0),0);
-  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter and camera reading need these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition, camera reading and translation work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
+  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter, camera reading and stroke order (writing practice in Cards) need these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition, camera reading, translation and stroke order work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
   for(const p of VP.list){
     const busy=VP.busy===p.id;
     h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':VP.staged[p.id]?`Partly downloaded (${mb(VP.staged[p.id])})`:p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
@@ -1353,11 +1365,31 @@ const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mo
 const WP={pad:null,key:''};
 function wpMount(){
   const slot=$('wpSlot');if(!slot||!window.WritePad)return;
-  if(!WP.pad)WP.pad=WritePad.create();
+  if(!WP.pad){WP.pad=WritePad.create();if(window.StrokePad)WP.so=StrokePad.attach(WP.pad,soHooks)}
   if(WP.pad.el.parentNode!==slot)slot.appendChild(WP.pad.el);
-  const k=slot.dataset.k;if(k!==WP.key){WP.key=k;WP.pad.reset()}
+  const k=slot.dataset.k;
+  if(k!==WP.key){WP.key=k;WP.pad.reset();if(WP.so)WP.so.setText(slot.dataset.zh||'')}
+  else if(WP.so)WP.so.update();
   WP.pad.fit();
 }
+/* Stroke order (strokes.js): Watch / Trace / Write use the Stroke pack from Settings → Voice packs. Results don't change the card's progress. */
+const soHooks={
+  mode:()=>S.ui.wmode||'free',
+  setMode:m=>{S.ui.wmode=m;save()},
+  lib:()=>loadScript(['vendor/hanzi-writer.min.js']),
+  hidden:()=>DIR()!=='zh'&&!flipped,
+  pack(){
+    if(!PWA)return{state:'off',text:'Stroke order works in the installed app or at avikbik.github.io/fanyi-73, not in this preview.'};
+    if(!VP.ready){if(VP.err)return{state:'off',text:VP.err};voiceInit();return{state:'busy',text:'Looking for the Stroke pack…'}}
+    const p=VP.list.find(x=>x.id==='strokes');
+    if(!p)return{state:'off',text:'Connect to the internet once to get the Stroke pack. After that, stroke order works with no internet.'};
+    if(VP.busy==='strokes')return{state:'busy',text:`Downloading the Stroke pack: ${mb(VP.done)} of ${mb(VP.total)}`};
+    if(p.installed)return{state:'ok'};
+    if(VP.busy)return{state:'busy',text:'Waiting for another download in Settings → Voice packs to finish…'};
+    return{state:'need',size:mb(p.bytes-(VP.staged[p.id]||0))};
+  },
+  getPack:()=>voiceGet(['strokes']).then(()=>{if(VP.err)flash(VP.err)}),
+};
 /* ---------- Library: your book PDFs, on this device, read offline ---------- */
 const BK={list:null,loading:false,msg:'',open:null,reader:null,el:null,scroll:0,del:null,err:'',txt:null};
 /* Copy text from a book: the page's own text, or for a scanned page, text read from its picture by the camera reader.
@@ -1819,7 +1851,7 @@ function cardsView(){
     h+=cardBack(c)+`
     <div class="row"><button class="btn again" data-a="again">Again</button><button class="btn good" data-a="good">Got it</button></div>`;
   }
-  return h+`</div>${ctrlRow('cards',n)}${S.ui.filter==='all'?`<div id="wpSlot" data-k="${esc(viewKey('cards')+'|'+n.pos+'|'+c[7])}"></div>`:''}<p class="note">Card ${n.pos+1} of ${len}. Space flips, arrow keys move, 1 is Again, 2 is Got it.</p>`;
+  return h+`</div>${ctrlRow('cards',n)}${S.ui.filter==='all'?`<div id="wpSlot" data-k="${esc(viewKey('cards')+'|'+n.pos+'|'+c[7])}" data-zh="${esc(c[0])}"></div>`:''}<p class="note">Card ${n.pos+1} of ${len}. Space flips, arrow keys move, 1 is Again, 2 is Got it.</p>`;
 }
 
 /* ---------- pronunciation ---------- */
