@@ -77,6 +77,12 @@ jobs:
           URL="https://fanyi-73-hub.$SUB.workers.dev"
           for i in 1 2 3 4 5 6; do curl -fsS "$URL/api/ping" && break; sleep 10; done
           curl -fsS "$URL/api/class" > /dev/null
+          # A test summary: saved, seen in the owner view, then deleted again
+          T="hubcheck-$(openssl rand -hex 6)"
+          curl -fsS -X POST -H "Content-Type: application/json" --data "{\"id\":\"$T\",\"app\":\"check\",\"dev\":\"other\",\"share\":{\"cls\":false,\"own\":false}}" "$URL/api/sync" > /dev/null
+          curl -fsS -H "X-Owner-Key: $HUB_OWNER_KEY" "$URL/api/owner" | grep -q "$T" || { echo "::error::The owner view did not show the test summary"; exit 1; }
+          curl -fsS -X POST -H "Content-Type: application/json" --data "{\"id\":\"$T\"}" "$URL/api/forget" > /dev/null
+          echo "Saving, owner view and delete all work."
           echo "### Main hub (Cloudflare): $URL" >> "$GITHUB_STEP_SUMMARY"
           echo "Main hub: $URL"
 
@@ -120,17 +126,20 @@ jobs:
             echo "Create project: HTTP $CODE"; head -c 400 /tmp/site.json | sed 's/"[a-f0-9]\{40,\}"/"…"/g'; echo
             SITE=$($N api listSites --data '{"filter":"all","per_page":"100"}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s.slice(s.indexOf("[")));const x=a.find(x=>/^fanyi73-hub-/.test(x.name));console.log(x?x.id+" "+x.name:"")})')
           fi
-          [ -n "$SITE" ] || { echo "::error::Could not create the Netlify project"; exit 1; }
+          if [ -z "$SITE" ]; then
+            echo "::warning::Netlify would not create the backup hub (see the reply above). The main hub works alone; this job tries again on the next run."
+            echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
           echo "NETLIFY_SITE_ID=${SITE%% *}" >> "$GITHUB_ENV"
           echo "SITE_NAME=${SITE##* }" >> "$GITHUB_ENV"
       - name: Owner key and deploy
-        if: steps.keys.outputs.ok == 'true'
+        if: steps.keys.outputs.ok == 'true' && env.SKIP != '1'
         run: |
           N="npx -y netlify-cli@27"
           $N env:set HUB_OWNER_KEY "$HUB_OWNER_KEY" --scope functions --force > /dev/null
           $N deploy --prod --no-build --dir public --functions functions --site "$NETLIFY_SITE_ID" --message "hub ${GITHUB_SHA::7}"
       - name: Check it answers
-        if: steps.keys.outputs.ok == 'true'
+        if: steps.keys.outputs.ok == 'true' && env.SKIP != '1'
         run: |
           URL="https://$SITE_NAME.netlify.app"
           for i in 1 2 3 4 5 6; do curl -fsS "$URL/api/ping" && break; sleep 10; done
