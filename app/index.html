@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="review.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -101,6 +101,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .wpwrap{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:2/1;max-height:42vh;background:#fffdf8 repeat-x left top;border:1px solid #d9cfc4;border-radius:10px;overflow:hidden}
 .wpcanvas{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wpcanvas.erase{cursor:cell}
+.gdbox{padding:6px 2px;text-align:center}.gdtype{display:inline-block;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.gdq{font-size:1.55rem;line-height:1.6;margin:6px 0 4px}.gdq.gdeng{font-size:1.2rem}.gdq .gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--blue);margin:0 4px}
+.gden{color:var(--mute);margin:0 0 8px}.gdopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gdopts.one{grid-template-columns:1fr}
+.gdopt{padding:12px 6px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.25rem;cursor:pointer}.gdopt.gdsent{font-size:1.1rem;text-align:left;padding:10px 12px}
+.gdans{min-height:56px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}
+.gdtiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.gdtile{min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
+span.gdtile{display:inline-flex;align-items:center;cursor:default}.gdtile.on{background:#e6f6f1;border-color:#16876f;color:#0f6b57}.gdtile.used{opacity:.3;cursor:default}
+.gdtile.shake{animation:gdshake .35s;border-color:#c33}@keyframes gdshake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.gdres{border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:left;color:#14213d}.gdres.bad{background:#fdecec}.gdres.ok{background:#e6f6f1}.gdres p{margin:4px 0}.gdres .gdzh{font-size:1.3rem}.gdres .gdpy{color:#5b6784;font-size:.95rem}.gdhl{color:#1d3f9e;text-decoration:underline;text-underline-offset:4px}
+.gdbar{height:6px;background:var(--line);border-radius:3px;margin:0 0 10px}.gdbar i{display:block;height:100%;background:var(--jade);border-radius:3px}
 .wpad [hidden]{display:none!important}
 .wpmodes{margin:0 0 10px}
 .wpstage{max-width:560px;margin:0 auto;text-align:center}
@@ -619,7 +629,7 @@ const allDecks=()=>Object.assign({},BUILTIN,S.decks);
 /* Which way the cards test you (Cards → "Test me on"): 'zh' = see Chinese, recall English (as always);
    'en' = see English, recall the Chinese; 'ls' = listen, then pick or type what you heard. Each way has its own boxes and review dates, so knowing a word when you
    see it never hides that you can't yet recall it. Chinese keeps the original S.boxes / S.srs. */
-const DIR=()=>S.ui.dir==='en'||S.ui.dir==='ls'?S.ui.dir:'zh';
+const DIR=()=>S.ui.dir==='en'||S.ui.dir==='ls'||S.ui.dir==='gr'?S.ui.dir:'zh';
 const SRS=()=>DIR()==='zh'?S.srs:(S.srs2[DIR()]||(S.srs2[DIR()]={}));
 const BOX=()=>DIR()==='zh'?S.boxes:(S.boxes2[DIR()]||(S.boxes2[DIR()]={}));
 const curDeck=()=>allDecks()[S.ui.deck]||BUILTIN.starter;
@@ -1351,6 +1361,7 @@ async function restoreBackup(f){
 /* ---------- flashcards ---------- */
 let flipped=false,resumed=false;
 function rate(good){
+  if(DIR()==='gr'){GD.q=null;GD.res=null;if(GD.round.n>=10)GD.sum=true}
   const n=nav('cards'),id=n.order[n.pos];if(id==null)return;
   const B=BOX(),R=SRS(),b=B[id]||0;B[id]=good?Math.min(4,b+1):0;
   {const td=Review.dayNum();if(!good||Review.isDue(R[id],td))Review.grade(R,id,good?'good':'again',td)} /* a card that isn't due yet keeps its date on Got it */
@@ -1657,6 +1668,7 @@ function rvSettings(){
   <div class="rvbooks">${Object.keys(ds).map(k=>`<label class="rvl"><input type="checkbox" data-rvb="${esc(k)}"${keys.has(k)?' checked':''}${auto?' disabled':''}> ${esc(ds[k].name)}</label>`).join('')}</div></details>`;
 }
 function rvView(){
+  if(DIR()==='gr')return`<div class="panel"><h2>Daily review</h2><p class="sub">Grammar drills join Daily review in the next update. For now, practise them in All cards or Still learning with an NPCR grammar book open.</p><div class="row left"><button class="btn primary" data-a="gd-all">Open All cards</button></div></div>`;
   const td=Review.dayNum();
   if(rvLive()){
     const q=S.rv.q,f=rvFind(q.ids[q.pos]);
@@ -1804,12 +1816,55 @@ function lsResult(c){
 }
 function lsPick(id){const c=curCard();if(!c||flipped)return;LS.picked=id;LS.res={kind:'pick',ok:id===c[7],picked:id};flipped=true;render()}
 function lsCheck(){const c=curCard(),i=$('lsIn');if(!c||flipped||!i)return;const t=i.value.trim();if(!t){i.focus();return}const r=SayIt.checkTyped(lsPy(c),t);LS.res=Object.assign({kind:'type',typed:t},r);flipped=true;render()}
+/* ---------- Test me on: Grammar (drills.js + drills-data.js): drills for the NPCR grammar books ---------- */
+const GDBOOKS=['npcr1g','npcr2g','npcr3g'];
+let GD={id:null,seq:0,q:null,res:null,round:{n:0,right:0,missed:[]},sum:false,loading:false,err:''};
+function gdLoad(){if(GD.loading||window.DRILL_DATA)return;GD.loading=true;loadScript(['drills-data.js']).then(()=>{GD.loading=false;render()}).catch(()=>{GD.loading=false;GD.err='The grammar drills couldn’t load. Connect to the internet once and reopen the app.';render()})}
+function gdSeg(q,fillWith){return Drills.segments(q.s.raw).map(x=>x.gap?(fillWith?`<b class="gdhl">${esc(x.gap)}</b>`:'<span class="gap">&nbsp;</span>'):esc(x.t)).join('')}
+function gdFront(c){
+  if(!window.Drills||!window.DRILL_DATA){if(window.Drills)gdLoad();return`<div class="gdbox"><p class="hint">${esc(GD.err||'Loading the grammar drills…')}</p></div>`}
+  if(GD.sum){const r=GD.round,miss=[...new Set(r.missed)].map(id=>cmap().get(id)).filter(Boolean);
+    return`<div class="gdbox gdsum"><p class="gdq">${r.right} of ${r.n} right</p>${miss.length?`<div class="gdres bad"><p><b>To practise again:</b></p>${miss.map(x=>`<p class="hz">${esc(x[0])}</p>`).join('')}<p class="hint" style="text-align:left;margin:6px 0 0">Tap Again on these, and they stay in Still learning.</p></div>`:'<p class="gden">No mistakes. Well done!</p>'}<div class="row"><button class="btn primary" data-a="gd-more">Another 10</button><button class="btn" data-dir="zh">Back to Chinese</button></div></div>`}
+  const list=DRILL_DATA[c[7]];
+  if(!list){const here=GDBOOKS.includes(S.ui.deck);
+    return`<div class="gdbox"><p class="gden" style="margin-top:6px">${here?'This grammar point has no drills yet.':'Grammar drills are for the NPCR grammar books. Open one:'}</p><div class="row">${here?'':GDBOOKS.map(k=>`<button class="btn" data-a="study" data-d="${k}">${esc(BUILTIN[k].name)}</button>`).join('')}</div><p class="hint">GNP Grammer drills come in the next update.</p></div>`}
+  const seq=(S.gdn||{})[c[7]]||0;
+  if(!GD.q||GD.id!==c[7]||GD.seq!==seq){GD.id=c[7];GD.seq=seq;GD.q=Drills.question(list,seq);GD.res=null}
+  const q=GD.q;
+  let h=`<div class="gdbox"><div class="gdbar" role="progressbar" aria-label="Question ${GD.round.n+1} of 10" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${GD.round.n}"><i style="width:${GD.round.n*10}%"></i></div><span class="gdtype">${esc(q.name)}</span>`;
+  if(q.type==='gap')h+=`<p class="gdq hz" lang="zh-CN">${gdSeg(q)}</p><p class="gden">${esc(q.s.en)}</p><div class="gdopts">${q.options.map((o,i)=>`<button class="gdopt hz" lang="zh-CN" data-a="gd-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="hint">Pick the words that fit.</p>`;
+  else if(q.type==='means')h+=`<p class="gdq gdeng">“${esc(q.s.en)}”</p><div class="gdopts one">${q.options.map((o,i)=>`<button class="gdopt gdsent hz" lang="zh-CN" data-a="gd-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="hint">Pick the Chinese that says this.</p>`;
+  else h+=`<p class="gden" style="margin-top:6px">${esc(q.s.en)}</p><div class="gdans" aria-label="Your sentence">${q.placed.map(k=>`<span class="gdtile on hz">${esc(q.tiles[k].p)}</span>`).join('')}</div><div class="gdtiles">${q.tiles.map((t,i)=>{const u=q.placed.includes(i);return`<button class="gdtile hz${u?' used':''}" lang="zh-CN" data-a="gd-tile" data-i="${i}"${u?' disabled':''}>${esc(t.p)}</button>`}).join('')}</div><p class="hint">Tap the pieces in order.${q.mistakes?` Wrong taps: ${q.mistakes}.`:''}</p>`;
+  return h+`<div class="row"><button class="link" data-a="flip">I don’t know: show the answer</button></div></div>`;
+}
+function gdDone(ok,extra){
+  const c=curCard();if(!c||!GD.q)return;
+  GD.res=Object.assign({ok},extra||{});
+  const r=GD.round;r.n++;if(ok)r.right++;else r.missed.push(c[7]);
+  (S.gdn||(S.gdn={}))[c[7]]=GD.seq+1;save();
+  flipped=true;render();
+}
+function gdPick(i){const q=GD.q;if(!q||!q.options||flipped||GD.res)return;const o=q.options[i];if(o==null)return;gdDone(o===q.right,{picked:o})}
+function gdTap(i,btn){
+  const q=GD.q;if(!q||!q.tiles||flipped||GD.res)return;
+  const r=Drills.tap(q,i);
+  if(r==='no'){if(btn){btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake')}const h=document.querySelector('.gdbox .hint');if(h)h.textContent=`Tap the pieces in order. Wrong taps: ${q.mistakes}.`;return}
+  if(r==='done')return gdDone(q.mistakes===0,{taps:q.mistakes});
+  render();
+}
+function gdResult(c){
+  if(!GD.res||GD.id!==c[7]||!GD.q)return'';
+  const q=GD.q,r=GD.res;
+  const head=r.ok?'✓ Right.':r.gaveUp?'Here is the answer:':q.type==='order'?`✗ Put together with ${r.taps} wrong tap${r.taps===1?'':'s'}.`:`✗ You picked <span class="hz">${esc(r.picked)}</span>.`;
+  return`<div class="gdres ${r.ok?'ok':'bad'}"><p><b>${head}</b></p><p class="hz gdzh" lang="zh-CN">${gdSeg(q,true)}</p><p class="gdpy">${esc(q.s.py)}</p><p>${esc(q.s.en)}</p><div class="row left" style="margin:6px 0 0"><button class="btn" data-a="gd-say">▶ Listen</button></div></div><p class="hint">The grammar point:</p>`;
+}
 // Plays the word once when a new card's front appears (the ▶ button plays it again).
 function lsAuto(){if(DIR()!=='ls'||flipped||S.ui.tab!=='cards'||S.ui.audio)return;const c=curCard();if(!c)return;const k=c[7]+':'+LS.n;if(LS.auto===k)return;LS.auto=k;say(lsText(c))}
 /* The front of a card: Chinese (recall the meaning) or, in "Test me on: English", the English meaning
    (recall the Chinese). The English front leaves out any Chinese in brackets, so it doesn't give the answer away. */
 function enFront(c){const e=(window.CardAudio?CardAudio.cleanEn(c[2]):c[2]).replace(/\s+([:,.;])/g,'$1');return e||c[2]}
 function cardFront(c){
+  if(DIR()==='gr')return gdFront(c);
   if(DIR()==='ls')return lsFront(c);
   if(DIR()==='en')return`<button class="flipzone" data-a="flip" aria-label="Reveal answer"><p class="enq">${esc(enFront(c))}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}<p class="hint">Say or write it in Chinese, then tap to check</p></button>
     <div class="row"><button class="btn primary" data-a="flip">Show answer</button></div>`;
@@ -1819,7 +1874,7 @@ function cardFront(c){
 /* The back of a card: the same in All cards, Still learning and Daily review. */
 function cardBack(c){
     const st=sentOf(c),can=SAMPLE&&navigator.onLine,busy=one.id===c[7];
-    return `${DIR()==='ls'?lsResult(c):''}<p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p><p class="en">${esc(c[2])}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}
+    return `${DIR()==='ls'?lsResult(c):DIR()==='gr'?gdResult(c):''}<p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p><p class="en">${esc(c[2])}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}
     ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p><p class="se">${esc(st[2])}</p></div>`:''}
     ${c[9]?`<details class="notes" open><summary>Detailed notes</summary><div class="nb">${c[9].replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')}</div></details>`:''}
     ${c[8]?`<div class="ex bookex"><p class="hint" style="margin:0 0 4px">From the book (newspaper)</p><p class="zh hz">${esc(c[8][0])}</p><p class="sp">${pyHTML(c[8][1])}</p><p class="se">${esc(c[8][2])}</p></div>`:''}
@@ -2051,7 +2106,7 @@ function renderBar(){
   if(t==='cards'&&S.ui.review)h='';
   if(t==='cards'){const m=S.ui.audio?'audio':S.ui.review?'review':S.ui.filter,nd=Review.dueCount(ds,rvKeys(),SRS(),Review.dayNum());
     h+=`<div class="seg"><button data-f="all" aria-pressed="${m==='all'}">All cards</button><button data-f="learning" aria-pressed="${m==='learning'}">Still learning</button><button data-f="review" aria-pressed="${m==='review'}">Review${nd?`<span class="segn" aria-label=", ${nd} due">${nd}</span>`:''}</button><button data-f="audio" aria-pressed="${m==='audio'}">Audio</button></div>`}
-  if(t==='cards'&&!S.ui.audio)h+=`<div class="seg dirseg" role="group" aria-label="Test me on"><span class="dl">Test me on</span><button data-dir="zh" aria-pressed="${DIR()==='zh'}">Chinese</button><button data-dir="en" aria-pressed="${DIR()==='en'}">English</button><button data-dir="ls" aria-pressed="${DIR()==='ls'}">Listening</button></div>`;
+  if(t==='cards'&&!S.ui.audio)h+=`<div class="seg dirseg" role="group" aria-label="Test me on"><span class="dl">Test me on</span><button data-dir="zh" aria-pressed="${DIR()==='zh'}">Chinese</button><button data-dir="en" aria-pressed="${DIR()==='en'}">English</button><button data-dir="ls" aria-pressed="${DIR()==='ls'}">Listening</button><button data-dir="gr" aria-pressed="${DIR()==='gr'}">Grammar</button></div>`;
   bar.innerHTML=h;
 }
 function render(){
@@ -2097,7 +2152,7 @@ $('decks').addEventListener('change',e=>{
   flipped=false;resumed=false;resetPrac();save();render();
 });
 $('decks').addEventListener('click',e=>{
-  const dbt=e.target.closest('[data-dir]');if(dbt){S.ui.dir=['en','ls'].includes(dbt.dataset.dir)?dbt.dataset.dir:'zh';lsReset();flipped=false;resumed=false;save();render();return}
+  const dbt=e.target.closest('[data-dir]');if(dbt){S.ui.dir=['en','ls','gr'].includes(dbt.dataset.dir)?dbt.dataset.dir:'zh';lsReset();GD.q=null;GD.sum=false;flipped=false;resumed=false;save();render();return}
   const b=e.target.closest('[data-f]');if(!b)return;
   const f=b.dataset.f;S.ui.audio=f==='audio';S.ui.review=f==='review';if(f==='all'||f==='learning')S.ui.filter=f;
   if(f==='review')RVSET=false;
@@ -2181,7 +2236,7 @@ view.addEventListener('click',e=>{
     else if(a==='aud-rep'){audSave({repeat:b.dataset.v});render()}
     return;
   }
-  if(a==='flip'){flipped=true;render()}
+  if(a==='flip'){if(DIR()==='gr'&&!S.ui.review&&!flipped&&GD.q&&!GD.res&&curCard()&&GD.id===curCard()[7]){gdDone(false,{gaveUp:true});return}flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}
   else if(a==='listen-b'){const c=curCard();if(c&&c[8])say(c[8][0])}
@@ -2193,6 +2248,11 @@ view.addEventListener('click',e=>{
   else if(a==='ls-slow'){const c=curCard();if(c)say(lsText(c),true)}
   else if(a==='ls-pick')lsPick(b.dataset.id);
   else if(a==='ls-check')lsCheck();
+  else if(a==='gd-opt')gdPick(+b.dataset.i);
+  else if(a==='gd-tile')gdTap(+b.dataset.i,b);
+  else if(a==='gd-say'){if(GD.q)say(GD.q.s.zh)}
+  else if(a==='gd-more'){GD.sum=false;GD.round={n:0,right:0,missed:[]};render()}
+  else if(a==='gd-all'){S.ui.review=false;S.ui.filter='all';save();render()}
   else if(a==='ls-style'){S.ui.lsType=b.dataset.s==='type'?'type':'pick';save();render();if(S.ui.lsType==='type'){const i=$('lsIn');if(i)i.focus()}}
   else if(a==='rv-start')rvStart();
   else if(a==='rv-end'){S.rv.q=null;flipped=false;save();render()}
@@ -2249,6 +2309,7 @@ document.addEventListener('keydown',e=>{
   const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
   const t=S.ui.tab;
   if(t==='cards'&&!S.ui.audio&&DIR()==='ls'&&!flipped&&LS.opts&&lsStyle()==='pick'&&/^[1-4]$/.test(e.key)){const id=LS.opts[+e.key-1];if(id){lsPick(id);return}}
+  if(t==='cards'&&!S.ui.audio&&!S.ui.review&&DIR()==='gr'&&!flipped&&GD.q&&GD.q.options&&/^[1-4]$/.test(e.key)){gdPick(+e.key-1);return}
   if(t==='cards'&&S.ui.audio){if(audKey(e))return}
   else if(t==='cards'&&S.ui.review){
     if(!rvCard())return;

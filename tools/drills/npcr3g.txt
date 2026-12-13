@@ -1,0 +1,143 @@
+# NPCR3 Grammer practice sentences. One sentence per line:
+# card id ‖ Chinese, pieces split by " / ", gap words in [ ] ‖ pinyin ‖ English ‖ 3 wrong choices split by " ; "
+npcr3g-27-1 ‖ 他 / 把车 / 停[在] / 楼下了 / 。 ‖ Tā bǎ chē tíng zài lóu xià le. ‖ He parked the car downstairs. ‖ 成 ; 给 ; 得
+npcr3g-27-1 ‖ 请 / 把这句话 / 翻译[成] / 英文 / 。 ‖ Qǐng bǎ zhè jù huà fānyì chéng Yīngwén. ‖ Please translate this sentence into English. ‖ 在 ; 给 ; 得
+npcr3g-27-1 ‖ 我 / 把信 / 送[到]了 / 邮局 / 。 ‖ Wǒ bǎ xìn sòngdàole yóujú. ‖ I took the letter to the post office. ‖ 成 ; 给 ; 得
+npcr3g-27-2 ‖ 这个问题 / [更] / 难 / 。 ‖ Zhège wèntí gèng nán. ‖ This question is even harder. ‖ 很更 ; 最更 ; 比
+npcr3g-27-2 ‖ 他 / 是 / 我们班 / [最] / 高的 / 。 ‖ Tā shì wǒmen bān zuì gāo de. ‖ He's the tallest in our class. ‖ 更 ; 比 ; 很最
+npcr3g-27-2 ‖ 秋天 / 是 / 北京 / [最] / 好的季节 / 。 ‖ Qiūtiān shì Běijīng zuì hǎo de jìjié. ‖ Autumn is the best season in Beijing. ‖ 更 ; 比 ; 太
+npcr3g-27-3 ‖ 我们 / 明天 / [见面] / 吧 / 。 ‖ Wǒmen míngtiān jiànmiàn ba. ‖ Let's meet tomorrow. ‖ 见面你 ; 面见 ; 见了面你
+npcr3g-27-3 ‖ 我 / 昨天 / 跟他 / [见了面] / 。 ‖ Wǒ zuótiān gēn tā jiànle miàn. ‖ I met him yesterday. ‖ 见面了他 ; 了见面 ; 见他面
+npcr3g-27-3 ‖ 他 / [帮了] / 我 / 很多 / 忙 / 。 ‖ Tā bāngle wǒ hěn duō máng. ‖ He helped me a lot. ‖ 帮忙了 ; 忙帮了 ; 帮忙
+npcr3g-27-4 ‖ 他 / [一边] / 吃饭 / ， / [一边] / 看电视 / 。 ‖ Tā yìbiān chī fàn, yìbiān kàn diànshì. ‖ He watches TV while he eats. ‖ 又…又 ; 一…就 ; 越…越
+npcr3g-27-4 ‖ 我们 / 一边 / 喝茶 / ， / [一边] / 聊天儿 / 。 ‖ Wǒmen yìbiān hē chá, yìbiān liáotiānr. ‖ We chat over tea. ‖ 又 ; 就 ; 也
+npcr3g-27-4 ‖ 她 / [一边] / 唱歌 / ， / 一边 / 跳舞 / 。 ‖ Tā yìbiān chàng gē, yìbiān tiàowǔ. ‖ She sings as she dances. ‖ 又 ; 一 ; 越
+npcr3g-28-1 ‖ 弟弟 / [没有] / 哥哥 / 那么高 / 。 ‖ Dìdi méiyǒu gēge nàme gāo. ‖ The younger brother isn't as tall as the older one. ‖ 不比 ; 不是 ; 没比
+npcr3g-28-1 ‖ 今天 / [有] / 昨天 / 那么冷 / 吗 / ？ ‖ Jīntiān yǒu zuótiān nàme lěng ma? ‖ Is today as cold as yesterday? ‖ 是 ; 比 ; 在
+npcr3g-28-1 ‖ 我说汉语 / [没有] / 你 / 说得好 / 。 ‖ Wǒ shuō Hànyǔ méiyǒu nǐ shuō de hǎo. ‖ I don't speak Chinese as well as you. ‖ 不是 ; 没比 ; 不有
+npcr3g-28-2 ‖ 这 / [不是] / 你的 / 词典 / [吗] / ？ ‖ Zhè bú shì nǐ de cídiǎn ma? ‖ Isn't this your dictionary? ‖ 没是…吗 ; 不是…呢 ; 是不…吗
+npcr3g-28-2 ‖ 我 / [哪儿] / 有 / 那么多钱 / ？ ‖ Wǒ nǎr yǒu nàme duō qián? ‖ Where would I get that much money? (I don't have it.) ‖ 什么 ; 谁 ; 怎么样
+npcr3g-28-2 ‖ 你 / [不是] / 去过 / 上海 / [吗] / ？ ‖ Nǐ bú shì qùguo Shànghǎi ma? ‖ Haven't you been to Shanghai? ‖ 没是…吗 ; 不是…呢 ; 是不…吗
+npcr3g-28-3 ‖ 我 / [有] / 一件事 / 要告诉你 / 。 ‖ Wǒ yǒu yí jiàn shì yào gàosu nǐ. ‖ I have something to tell you. ‖ 是 ; 在 ; 给
+npcr3g-28-3 ‖ 他 / [没有] / 钱 / 买房子 / 。 ‖ Tā méiyǒu qián mǎi fángzi. ‖ He has no money to buy a house. ‖ 不有 ; 不是 ; 没是
+npcr3g-28-3 ‖ 我们 / [有] / 机会 / 去中国 / 。 ‖ Wǒmen yǒu jīhuì qù Zhōngguó. ‖ We have a chance to go to China. ‖ 是 ; 在 ; 给
+npcr3g-28-4 ‖ 请 / 把窗户 / 打[开] / 。 ‖ Qǐng bǎ chuānghu dǎkāi. ‖ Please open the window. ‖ 上开 ; 得 ; 着
+npcr3g-28-4 ‖ 他 / 穿[上] / 大衣 / 出去了 / 。 ‖ Tā chuānshang dàyī chūqu le. ‖ He put on his coat and went out. ‖ 开 ; 得 ; 过
+npcr3g-28-4 ‖ 你 / 把书 / 合[上] / 吧 / 。 ‖ Nǐ bǎ shū héshang ba. ‖ Close your book. ‖ 开 ; 得 ; 着
+npcr3g-29-1 ‖ 桌子上 / 放[着] / 一本书 / 。 ‖ Zhuōzi shang fàngzhe yì běn shū. ‖ There's a book lying on the table. ‖ 过 ; 得 ; 在
+npcr3g-29-1 ‖ 门口 / 站[着] / 两个人 / 。 ‖ Ménkǒu zhànzhe liǎng ge rén. ‖ Two people are standing at the door. ‖ 过 ; 得 ; 在
+npcr3g-29-1 ‖ 墙上 / 贴[着] / 一张地图 / 。 ‖ Qiáng shang tiēzhe yì zhāng dìtú. ‖ There's a map stuck on the wall. ‖ 过 ; 得 ; 在
+npcr3g-29-2 ‖ 她 / 有 / 一双 / [大大的] / 眼睛 / 。 ‖ Tā yǒu yì shuāng dàdà de yǎnjing. ‖ She has big, big eyes. ‖ 大的大 ; 很大大 ; 大大地
+npcr3g-29-2 ‖ 孩子们 / 玩得 / [高高兴兴的] / 。 ‖ Háizimen wán de gāogāoxìngxìng de. ‖ The children are having a happy time. ‖ 高兴高兴的 ; 很高高兴兴 ; 高高兴的
+npcr3g-29-2 ‖ 他 / 把字 / 写得 / [清清楚楚] / 。 ‖ Tā bǎ zì xiě de qīngqīngchǔchǔ. ‖ He writes his characters very clearly. ‖ 清楚清楚 ; 清清楚 ; 很清清楚楚
+npcr3g-29-3 ‖ 他 / 高兴[地] / 说 / ： / "谢谢！" ‖ Tā gāoxìng de shuō: "Xièxie!" ‖ He said happily: "Thank you!" ‖ 的 ; 得 ; 了
+npcr3g-29-3 ‖ 请你 / 慢慢[地] / 说 / 。 ‖ Qǐng nǐ mànmān de shuō. ‖ Please speak slowly. ‖ 的 ; 得 ; 着
+npcr3g-29-3 ‖ 学生们 / 认真[地] / 听课 / 。 ‖ Xuéshengmen rènzhēn de tīng kè. ‖ The students listen carefully in class. ‖ 的 ; 得 ; 着
+npcr3g-29-4 ‖ 你 / 把桌子 / [擦擦] / 吧 / 。 ‖ Nǐ bǎ zhuōzi cāca ba. ‖ Give the table a wipe. ‖ 擦擦擦 ; 擦了 ; 擦着
+npcr3g-29-4 ‖ 请 / 把这个问题 / [想一想] / 。 ‖ Qǐng bǎ zhège wèntí xiǎng yi xiǎng. ‖ Please think this question over. ‖ 想想一 ; 一想想 ; 想着
+npcr3g-29-4 ‖ 我 / 把衣服 / [洗洗] / 。 ‖ Wǒ bǎ yīfu xǐxi. ‖ I'll give the clothes a wash. ‖ 洗洗洗 ; 洗着 ; 一洗洗
+npcr3g-30-1 ‖ 前边 / 开[过来] / 一辆车 / 。 ‖ Qiánbian kāi guòlai yí liàng chē. ‖ A car is coming towards us. ‖ 来过 ; 过去来 ; 得过来
+npcr3g-30-1 ‖ 我们班 / [来了] / 一个新同学 / 。 ‖ Wǒmen bān láile yí ge xīn tóngxué. ‖ A new classmate has joined our class. ‖ 了来 ; 来着 ; 是来
+npcr3g-30-1 ‖ 楼里 / [搬走了] / 一家人 / 。 ‖ Lóu li bānzǒule yì jiā rén. ‖ A family has moved out of the building. ‖ 走搬了 ; 搬了走 ; 被搬走
+npcr3g-30-2 ‖ 天气 / 冷[了] / 。 ‖ Tiānqì lěng le. ‖ The weather has turned cold. ‖ 的 ; 着 ; 过
+npcr3g-30-2 ‖ 我 / 会 / 游泳 / [了] / 。 ‖ Wǒ huì yóuyǒng le. ‖ I can swim now. ‖ 的 ; 着 ; 过
+npcr3g-30-2 ‖ 他 / 不是 / 学生 / [了] / 。 ‖ Tā bú shì xuésheng le. ‖ He's no longer a student. ‖ 的 ; 着 ; 过
+npcr3g-30-3 ‖ 他 / 累[得] / 不想说话 / 。 ‖ Tā lèi de bù xiǎng shuō huà. ‖ He's so tired he doesn't want to talk. ‖ 的 ; 地 ; 了
+npcr3g-30-3 ‖ 孩子 / 高兴[得] / 跳了起来 / 。 ‖ Háizi gāoxìng de tiàole qǐlai. ‖ The child jumped for joy. ‖ 的 ; 地 ; 了
+npcr3g-30-3 ‖ 我 / 笑[得] / 肚子都疼了 / 。 ‖ Wǒ xiào de dùzi dōu téng le. ‖ I laughed so hard my stomach hurt. ‖ 的 ; 地 ; 着
+npcr3g-30-4 ‖ 这个苹果 / [又] / 大 / [又] / 红 / 。 ‖ Zhège píngguǒ yòu dà yòu hóng. ‖ This apple is big and red. ‖ 也…也 ; 再…再 ; 很…很
+npcr3g-30-4 ‖ 那个饭馆 / 又便宜 / [又] / 好吃 / 。 ‖ Nàge fànguǎn yòu piányi yòu hǎochī. ‖ That restaurant is cheap and good. ‖ 再 ; 还 ; 也是
+npcr3g-30-4 ‖ 他 / [又] / 会说汉语 / ， / 又会说日语 / 。 ‖ Tā yòu huì shuō Hànyǔ, yòu huì shuō Rìyǔ. ‖ He can speak both Chinese and Japanese. ‖ 再 ; 还是 ; 一边
+npcr3g-31-1 ‖ 这个城市 / 有 / [八百万] / 人 / 。 ‖ Zhège chéngshì yǒu bābǎi wàn rén. ‖ This city has eight million people. ‖ 八千千 ; 八万百 ; 八百千
+npcr3g-31-1 ‖ 这辆车 / [二十万] / 块钱 / 。 ‖ Zhè liàng chē èrshí wàn kuài qián. ‖ This car costs 200,000 yuan. ‖ 二百千 ; 二万十 ; 二十千
+npcr3g-31-1 ‖ 世界上 / 有 / [七十多亿] / 人 / 。 ‖ Shìjiè shang yǒu qīshí duō yì rén. ‖ There are over seven billion people in the world. ‖ 七十亿多 ; 七多十亿 ; 七亿十多
+npcr3g-31-2 ‖ 我们班 / 有 / [二十多个] / 学生 / 。 ‖ Wǒmen bān yǒu èrshí duō ge xuésheng. ‖ There are twenty-odd students in our class. ‖ 二十个多 ; 多二十个 ; 二多十个
+npcr3g-31-2 ‖ 他 / 每天 / 睡 / [七八个] / 小时 / 。 ‖ Tā měi tiān shuì qī-bā ge xiǎoshí. ‖ He sleeps seven or eight hours a day. ‖ 七个八 ; 八七个 ; 七和八个
+npcr3g-31-2 ‖ 我 / 晚上 / [十点左右] / 回家 / 。 ‖ Wǒ wǎnshang shí diǎn zuǒyòu huí jiā. ‖ I get home around ten in the evening. ‖ 左右十点 ; 十左右点 ; 十点多左右
+npcr3g-31-3 ‖ [有] / 人 / 找你 / 。 ‖ Yǒu rén zhǎo nǐ. ‖ Someone is looking for you. ‖ 是 ; 在 ; 让
+npcr3g-31-3 ‖ 外边 / [有] / 一个人 / 在等你 / 。 ‖ Wàibian yǒu yí ge rén zài děng nǐ. ‖ There's someone outside waiting for you. ‖ 是 ; 在 ; 让
+npcr3g-31-3 ‖ 我们班 / [有] / 几个同学 / 会说法语 / 。 ‖ Wǒmen bān yǒu jǐ ge tóngxué huì shuō Fǎyǔ. ‖ A few students in our class can speak French. ‖ 是 ; 在 ; 让
+npcr3g-31-4 ‖ [只要] / 你努力 / ， / 就能学好汉语 / 。 ‖ Zhǐyào nǐ nǔlì, jiù néng xuéhǎo Hànyǔ. ‖ As long as you work hard, you can learn Chinese well. ‖ 虽然 ; 因为 ; 不但
+npcr3g-31-4 ‖ 只要 / 不下雨 / ， / 我们 / [就] / 去爬山 / 。 ‖ Zhǐyào bú xià yǔ, wǒmen jiù qù pá shān. ‖ As long as it doesn't rain, we'll go climbing. ‖ 但是 ; 而且 ; 才
+npcr3g-31-4 ‖ [只要] / 有时间 / ， / 他就去游泳 / 。 ‖ Zhǐyào yǒu shíjiān, tā jiù qù yóuyǒng. ‖ Whenever he has time, he goes swimming. ‖ 虽然 ; 不但 ; 因为
+npcr3g-32-1 ‖ 这是 / 我[的] / 书 / 。 ‖ Zhè shì wǒ de shū. ‖ This is my book. ‖ 地 ; 得 ; 了
+npcr3g-32-1 ‖ 他 / 慢慢[地] / 走了 / 。 ‖ Tā mànmān de zǒu le. ‖ He walked off slowly. ‖ 的 ; 得 ; 着
+npcr3g-32-1 ‖ 她 / 唱[得] / 很好听 / 。 ‖ Tā chàng de hěn hǎotīng. ‖ She sings beautifully. ‖ 的 ; 地 ; 了
+npcr3g-32-2 ‖ 我 / [把] / 钥匙 / 忘在家里了 / 。 ‖ Wǒ bǎ yàoshi wàng zài jiā li le. ‖ I left the keys at home. ‖ 被 ; 给 ; 对
+npcr3g-32-2 ‖ 请 / [把] / 这些花 / 送给王老师 / 。 ‖ Qǐng bǎ zhèxiē huā sòng gěi Wáng lǎoshī. ‖ Please give these flowers to Teacher Wang. ‖ 被 ; 跟 ; 对
+npcr3g-32-2 ‖ 他 / [把] / 房间 / 打扫得很干净 / 。 ‖ Tā bǎ fángjiān dǎsǎo de hěn gānjìng. ‖ He cleaned the room spotless. ‖ 被 ; 给 ; 对
+npcr3g-32-3 ‖ 他 / 六点 / [就] / 起床了 / 。 ‖ Tā liù diǎn jiù qǐchuáng le. ‖ He was up as early as six. ‖ 还 ; 才 ; 再
+npcr3g-32-3 ‖ 十点了 / ， / 他 / [还] / 在睡觉 / 。 ‖ Shí diǎn le, tā hái zài shuìjiào. ‖ It's ten o'clock and he's still asleep. ‖ 就 ; 再 ; 又
+npcr3g-32-3 ‖ 我 / [还] / 没 / 吃早饭 / 呢 / 。 ‖ Wǒ hái méi chī zǎofàn ne. ‖ I still haven't had breakfast. ‖ 就 ; 再 ; 又
+npcr3g-33-1 ‖ 黑板上的字 / 你 / 看[得]清楚 / 吗 / ？ ‖ Hēibǎn shang de zì nǐ kàn de qīngchu ma? ‖ Can you see the writing on the board clearly? ‖ 的 ; 地 ; 不得
+npcr3g-33-1 ‖ 这么多作业 / ， / 今天 / 做[不]完 / 。 ‖ Zhème duō zuòyè, jīntiān zuò bu wán. ‖ So much homework, I can't finish it today. ‖ 没 ; 得不 ; 别
+npcr3g-33-1 ‖ 门太小 / ， / 桌子 / 搬[不]进去 / 。 ‖ Mén tài xiǎo, zhuōzi bān bu jìnqu. ‖ The door is too small; the table won't go through. ‖ 没 ; 得不 ; 别
+npcr3g-33-2 ‖ 这个办法 / 是 / 谁 / 想[出来]的 / ？ ‖ Zhège bànfǎ shì shéi xiǎng chūlai de? ‖ Who came up with this idea? ‖ 起来 ; 下去 ; 过来
+npcr3g-33-2 ‖ 我 / 听[出来]了 / ， / 是你 / 。 ‖ Wǒ tīng chūlai le, shì nǐ. ‖ I can tell from your voice it's you. ‖ 起来 ; 下去 ; 过去
+npcr3g-33-2 ‖ 他 / 画[出来]了 / 一张很好的画 / 。 ‖ Tā huà chūlai le yì zhāng hěn hǎo de huà. ‖ He produced a very good painting. ‖ 起来 ; 下去 ; 过去
+npcr3g-33-3 ‖ 这儿的人 / [个个] / 都很热情 / 。 ‖ Zhèr de rén gègè dōu hěn rèqíng. ‖ Everyone here is very warm. ‖ 个 ; 一个个个 ; 每人人
+npcr3g-33-3 ‖ [人人] / 都 / 喜欢 / 他 / 。 ‖ Rénrén dōu xǐhuan tā. ‖ Everyone likes him. ‖ 人们人 ; 每人人 ; 个人
+npcr3g-33-3 ‖ 学生们 / [一个一个] / 地 / 走进教室 / 。 ‖ Xuéshengmen yí ge yí ge de zǒujìn jiàoshì. ‖ The students walk into the classroom one by one. ‖ 一个个一 ; 个个一 ; 一一个个
+npcr3g-33-4 ‖ 这件衣服 / [既] / 便宜 / ， / [又] / 好看 / 。 ‖ Zhè jiàn yīfu jì piányi, yòu hǎokàn. ‖ This piece of clothing is both cheap and good-looking. ‖ 也…也 ; 一…就 ; 越…越
+npcr3g-33-4 ‖ 他 / 既是 / 我的老师 / ， / [又] / 是我的朋友 / 。 ‖ Tā jì shì wǒ de lǎoshī, yòu shì wǒ de péngyou. ‖ He is both my teacher and my friend. ‖ 再 ; 就 ; 才
+npcr3g-33-4 ‖ 学汉语 / [既] / 有意思 / ， / 又有用 / 。 ‖ Xué Hànyǔ jì yǒu yìsi, yòu yǒuyòng. ‖ Learning Chinese is both interesting and useful. ‖ 一 ; 越 ; 也
+npcr3g-34-1 ‖ [这本书] / 我 / 看完了 / 。 ‖ Zhè běn shū wǒ kànwán le. ‖ I've finished reading this book. ‖ 我这本书 ; 看完了这本书 ; 这本书被
+npcr3g-34-1 ‖ 晚饭 / 你 / [吃了] / 没有 / ？ ‖ Wǎnfàn nǐ chīle méiyǒu? ‖ Have you had dinner? ‖ 吃的 ; 吃着 ; 被吃了
+npcr3g-34-1 ‖ [那个电影] / 我们 / 都 / 看过 / 。 ‖ Nàge diànyǐng wǒmen dōu kànguo. ‖ We've all seen that film. ‖ 我们那个电影 ; 都那个电影 ; 那个电影被
+npcr3g-34-2 ‖ 我 / 想 / 买点儿 / [什么] / 送给她 / 。 ‖ Wǒ xiǎng mǎi diǎnr shénme sòng gěi tā. ‖ I'd like to buy her something. ‖ 谁 ; 哪儿 ; 怎么
+npcr3g-34-2 ‖ 周末 / 你 / 去 / [哪儿] / 玩儿了 / 吗 / ？ ‖ Zhōumò nǐ qù nǎr wánr le ma? ‖ Did you go anywhere at the weekend? ‖ 什么 ; 谁 ; 怎么
+npcr3g-34-2 ‖ 好像 / 有 / [谁] / 在叫你 / 。 ‖ Hǎoxiàng yǒu shéi zài jiào nǐ. ‖ It seems someone is calling you. ‖ 什么 ; 哪儿 ; 怎么
+npcr3g-34-3 ‖ 我的钥匙 / 找[着]了 / 。 ‖ Wǒ de yàoshi zhǎozháo le. ‖ I've found my keys. ‖ 住 ; 开 ; 过
+npcr3g-34-3 ‖ 这个词 / 我 / 记不[住] / 。 ‖ Zhège cí wǒ jì bu zhù. ‖ I can't remember this word. ‖ 着 ; 开 ; 过
+npcr3g-34-3 ‖ 请 / 站[住] / ！ ‖ Qǐng zhànzhù! ‖ Please stop! (stand still) ‖ 着 ; 开 ; 过
+npcr3g-34-4 ‖ [下雨了] / ， / 别出去了 / 。 ‖ Xià yǔ le, bié chūqu le. ‖ It's raining, don't go out. ‖ 雨下了 ; 天下雨了 ; 有下雨了
+npcr3g-34-4 ‖ [上课了] / ， / 大家 / 别说话了 / 。 ‖ Shàngkè le, dàjiā bié shuō huà le. ‖ Class has started, everyone stop talking. ‖ 课上了 ; 我们上课了 ; 有上课了
+npcr3g-34-4 ‖ [刮风了] / ， / 多穿点儿衣服 / 。 ‖ Guā fēng le, duō chuān diǎnr yīfu. ‖ The wind's up, wear more clothes. ‖ 风刮了 ; 天刮风了 ; 有刮风了
+npcr3g-34-5 ‖ [连] / 小孩子 / 都 / 知道 / 。 ‖ Lián xiǎo háizi dōu zhīdào. ‖ Even little children know that. ‖ 跟 ; 和 ; 把
+npcr3g-34-5 ‖ 他 / 忙得 / 连饭 / [也] / 没吃 / 。 ‖ Tā máng de lián fàn yě méi chī. ‖ He was so busy he didn't even eat. ‖ 还 ; 就 ; 又
+npcr3g-34-5 ‖ 我 / [连] / 他的名字 / 都不知道 / 。 ‖ Wǒ lián tā de míngzi dōu bù zhīdào. ‖ I don't even know his name. ‖ 跟 ; 把 ; 对
+npcr3g-35-1 ‖ 你 / 想吃 / [什么] / 就吃 / [什么] / 。 ‖ Nǐ xiǎng chī shénme jiù chī shénme. ‖ Eat whatever you like. ‖ 什么…哪儿 ; 谁…什么 ; 怎么…什么
+npcr3g-35-1 ‖ [谁] / 先到 / ， / [谁] / 先吃 / 。 ‖ Shéi xiān dào, shéi xiān chī. ‖ Whoever arrives first eats first. ‖ 谁…他 ; 什么…什么 ; 哪儿…谁
+npcr3g-35-1 ‖ 你 / [怎么] / 说 / ， / 我就 / [怎么] / 做 / 。 ‖ Nǐ zěnme shuō, wǒ jiù zěnme zuò. ‖ I'll do it however you say. ‖ 什么…怎么 ; 怎么…什么 ; 哪儿…哪儿
+npcr3g-35-2 ‖ 我们班 / [三分之一] / 的学生 / 是女生 / 。 ‖ Wǒmen bān sān fēn zhī yī de xuésheng shì nǚshēng. ‖ A third of the students in our class are girls. ‖ 一分之三 ; 三之一分 ; 一之三分
+npcr3g-35-2 ‖ 今年 / 东西 / 贵了 / [百分之十] / 。 ‖ Jīnnián dōngxi guìle bǎi fēn zhī shí. ‖ Prices have gone up ten per cent this year. ‖ 十分之百 ; 百之十分 ; 十百分之
+npcr3g-35-2 ‖ 这个城市 / 的人口 / 是那个的 / [两倍] / 。 ‖ Zhège chéngshì de rénkǒu shì nàge de liǎng bèi. ‖ This city's population is twice that one's. ‖ 二个倍 ; 倍两 ; 两个倍
+npcr3g-35-3 ‖ 我 / [一点儿] / 也 / 不累 / 。 ‖ Wǒ yìdiǎnr yě bú lèi. ‖ I'm not at all tired. ‖ 有一点儿 ; 一下儿 ; 很
+npcr3g-35-3 ‖ 他 / 一个朋友 / [都] / 没有 / 。 ‖ Tā yí ge péngyou dōu méiyǒu. ‖ He doesn't have a single friend. ‖ 就 ; 还 ; 很
+npcr3g-35-3 ‖ 教室里 / [一个人] / 也没有 / 。 ‖ Jiàoshì li yí ge rén yě méiyǒu. ‖ There's not a single person in the classroom. ‖ 有一个人 ; 一些人 ; 每个人
+npcr3g-35-4 ‖ [就是] / 下雨 / ， / 我 / 也要去 / 。 ‖ Jiùshì xià yǔ, wǒ yě yào qù. ‖ Even if it rains, I'm still going. ‖ 如果 ; 因为 ; 只要
+npcr3g-35-4 ‖ 就是 / 很忙 / ， / 他 / [也] / 每天锻炼 / 。 ‖ Jiùshì hěn máng, tā yě měi tiān duànliàn. ‖ Even when he's busy, he still exercises every day. ‖ 就 ; 才 ; 都是
+npcr3g-35-4 ‖ [就是] / 再贵 / ， / 我也想买 / 。 ‖ Jiùshì zài guì, wǒ yě xiǎng mǎi. ‖ Even if it's more expensive, I still want to buy it. ‖ 如果 ; 只要 ; 虽然
+npcr3g-36-1 ‖ 这么多菜 / ， / 我 / 吃不[了] / 。 ‖ Zhème duō cài, wǒ chī bu liǎo. ‖ So many dishes — I can't eat them all. ‖ 动 ; 住 ; 着
+npcr3g-36-1 ‖ 这个箱子 / 太重了 / ， / 我 / 拿不[动] / 。 ‖ Zhège xiāngzi tài zhòng le, wǒ ná bu dòng. ‖ This case is too heavy; I can't carry it. ‖ 了 ; 下 ; 住
+npcr3g-36-1 ‖ 房间太小 / ， / 住不[下] / 五个人 / 。 ‖ Fángjiān tài xiǎo, zhù bu xià wǔ ge rén. ‖ The room is too small for five people. ‖ 了 ; 动 ; 住
+npcr3g-36-2 ‖ 他 / 一听 / 就笑[起来] / 了 / 。 ‖ Tā yì tīng jiù xiào qǐlai le. ‖ He burst out laughing as soon as he heard it. ‖ 下去 ; 出来 ; 过来
+npcr3g-36-2 ‖ 天气 / 慢慢 / 暖和[起来] / 了 / 。 ‖ Tiānqì mànmān nuǎnhuo qǐlai le. ‖ The weather is gradually getting warmer. ‖ 下去 ; 出来 ; 过去
+npcr3g-36-2 ‖ 大家 / 都 / 唱[起来] / 了 / 。 ‖ Dàjiā dōu chàng qǐlai le. ‖ Everyone started singing. ‖ 下去 ; 出来 ; 过去
+npcr3g-36-3 ‖ 他 / [一] / 下课 / [就] / 回家 / 。 ‖ Tā yí xiàkè jiù huí jiā. ‖ He goes home as soon as class ends. ‖ 一边…一边 ; 又…又 ; 越…越
+npcr3g-36-3 ‖ 我 / 一看 / [就] / 明白了 / 。 ‖ Wǒ yí kàn jiù míngbai le. ‖ I understood at a glance. ‖ 才 ; 还 ; 再
+npcr3g-36-3 ‖ 天 / [一] / 黑 / ， / 路灯就亮了 / 。 ‖ Tiān yì hēi, lùdēng jiù liàng le. ‖ As soon as it gets dark, the street lights come on. ‖ 又 ; 越 ; 也
+npcr3g-36-4 ‖ [除了] / 他 / 以外 / ， / 我们都去了 / 。 ‖ Chúle tā yǐwài, wǒmen dōu qù le. ‖ Except for him, we all went. ‖ 虽然 ; 因为 ; 不但
+npcr3g-36-4 ‖ 除了 / 中国菜 / 以外 / ， / 我 / [还] / 喜欢吃日本菜 / 。 ‖ Chúle Zhōngguó cài yǐwài, wǒ hái xǐhuan chī Rìběn cài. ‖ Besides Chinese food, I also like Japanese food. ‖ 就 ; 才 ; 再
+npcr3g-36-4 ‖ [除了] / 星期天 / 以外 / ， / 他每天都上班 / 。 ‖ Chúle xīngqītiān yǐwài, tā měi tiān dōu shàngbān. ‖ He works every day except Sunday. ‖ 虽然 ; 只要 ; 因为
+npcr3g-37-1 ‖ 别停 / ， / 请你 / 唱[下去] / 。 ‖ Bié tíng, qǐng nǐ chàng xiàqu. ‖ Don't stop, keep singing. ‖ 起来 ; 出来 ; 过去
+npcr3g-37-1 ‖ 这本书 / 太难了 / ， / 我 / 看不[下去] / 了 / 。 ‖ Zhè běn shū tài nán le, wǒ kàn bu xiàqu le. ‖ This book is too hard; I can't go on reading it. ‖ 起来 ; 出来 ; 过来
+npcr3g-37-1 ‖ 你 / 应该 / 学[下去] / 。 ‖ Nǐ yīnggāi xué xiàqu. ‖ You should keep on learning. ‖ 起来 ; 出来 ; 过去
+npcr3g-37-2 ‖ 这个问题 / [谁] / 都 / 会回答 / 。 ‖ Zhège wèntí shéi dōu huì huídá. ‖ Anyone can answer this question. ‖ 什么 ; 哪儿 ; 怎么
+npcr3g-37-2 ‖ 我 / [哪儿] / 也 / 不想去 / 。 ‖ Wǒ nǎr yě bù xiǎng qù. ‖ I don't want to go anywhere. ‖ 谁 ; 什么 ; 怎么
+npcr3g-37-2 ‖ 他 / [什么] / 都 / 吃 / 。 ‖ Tā shénme dōu chī. ‖ He eats anything. ‖ 谁 ; 哪儿 ; 怎么
+npcr3g-37-3 ‖ 他 / 比我 / 写[得] / 好 / 。 ‖ Tā bǐ wǒ xiě de hǎo. ‖ He writes better than I do. ‖ 的 ; 地 ; 了
+npcr3g-37-3 ‖ 今天 / 比昨天 / [还] / 冷 / 。 ‖ Jīntiān bǐ zuótiān hái lěng. ‖ Today is even colder than yesterday. ‖ 很 ; 最 ; 非常
+npcr3g-37-3 ‖ 妹妹 / 比姐姐 / [更] / 漂亮 / 。 ‖ Mèimei bǐ jiějie gèng piàoliang. ‖ The younger sister is even prettier than the older one. ‖ 很 ; 最 ; 太
+npcr3g-37-4 ‖ 雪 / [越] / 下 / [越] / 大 / 。 ‖ Xuě yuè xià yuè dà. ‖ The snow is getting heavier and heavier. ‖ 又…又 ; 一…就 ; 更…更
+npcr3g-37-4 ‖ 汉语 / [越] / 学 / 越有意思 / 。 ‖ Hànyǔ yuè xué yuè yǒu yìsi. ‖ The more you learn Chinese, the more interesting it gets. ‖ 又 ; 一 ; 更
+npcr3g-37-4 ‖ 他 / 越说 / [越] / 高兴 / 。 ‖ Tā yuè shuō yuè gāoxìng. ‖ The more he talked, the happier he got. ‖ 又 ; 就 ; 更
+npcr3g-38-1 ‖ 我 / 听[得]懂 / ， / 可是 / 说不好 / 。 ‖ Wǒ tīng de dǒng, kěshì shuō bu hǎo. ‖ I can understand it, but I can't speak it well. ‖ 的 ; 地 ; 了
+npcr3g-38-1 ‖ 他 / 从楼上 / 跑[下来] / 了 / 。 ‖ Tā cóng lóu shang pǎo xiàlai le. ‖ He ran down from upstairs. ‖ 来下 ; 下去来 ; 下了来
+npcr3g-38-1 ‖ 我 / 等了 / 他 / [半个小时] / 。 ‖ Wǒ děngle tā bàn ge xiǎoshí. ‖ I waited for him for half an hour. ‖ 半小时个 ; 个半小时 ; 一半小时
+npcr3g-38-2 ‖ 我们 / [谁] / 也 / 不认识 / [谁] / 。 ‖ Wǒmen shéi yě bú rènshi shéi. ‖ None of us knows any of the others. ‖ 谁…他 ; 什么…什么 ; 哪儿…谁
+npcr3g-38-2 ‖ 他 / 想去 / [哪儿] / 就去 / [哪儿] / 。 ‖ Tā xiǎng qù nǎr jiù qù nǎr. ‖ He goes wherever he wants. ‖ 哪儿…什么 ; 谁…哪儿 ; 什么…哪儿
+npcr3g-38-2 ‖ 你 / 有 / [什么] / 问题 / 吗 / ？ ‖ Nǐ yǒu shénme wèntí ma? ‖ Do you have any questions? ‖ 谁 ; 哪儿 ; 怎么
+npcr3g-38-3 ‖ 请你 / 明天 / [再] / 来 / 。 ‖ Qǐng nǐ míngtiān zài lái. ‖ Please come again tomorrow. ‖ 又 ; 还 ; 也
+npcr3g-38-3 ‖ 他 / 昨天 / [又] / 迟到了 / 。 ‖ Tā zuótiān yòu chídào le. ‖ He was late again yesterday. ‖ 再 ; 还 ; 也
+npcr3g-38-3 ‖ 这个电影 / 很好看 / ， / 我想 / [再] / 看一遍 / 。 ‖ Zhège diànyǐng hěn hǎokàn, wǒ xiǎng zài kàn yí biàn. ‖ This film is great; I want to see it again. ‖ 又 ; 还是 ; 也
