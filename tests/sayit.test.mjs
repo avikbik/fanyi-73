@@ -46,3 +46,44 @@ test('listening stops by itself once most of the text was heard', () => {
   assert.equal(S.enough('昨天是礼拜二', '昨天是礼'), false);
   assert.equal(S.enough('昨天是礼拜二', '昨天是礼拜'), true);
 });
+
+/* ---------- how a result with tones is shown (the microphone run is in voice.test.mjs) ---------- */
+import { before, after } from 'node:test';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { serve } from './serve.mjs';
+let srv, browser;
+before(async () => {
+  assert.ok(existsSync(join(resolve('_site'), 'index.html')), 'run npm run build first');
+  srv = await serve({ '/fanyi-73/': resolve('_site') });
+  browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+});
+after(async () => { await browser?.close(); srv?.close(); });
+
+test('Say it shows each syllable’s tone: right, sounded like another tone, and the pitch line', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 900 } }), page = await ctx.newPage();
+  const errors = []; page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(srv.url + '/fanyi-73/'); await page.waitForSelector('#view');
+  await page.click('[data-a="auth-up"]').catch(() => {});
+  await page.fill('#auName', 'Tones'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+  await page.click('#tab-cards');
+  await page.evaluate(() => { S.decks.tt = { name: 'T', cards: [['你好', 'nǐ hǎo', 'hello', '', '', '', '', 'tt-1']] }; S.ui.deck = 'tt'; save(); render(); });
+  await page.click('[data-a="flip"] >> nth=0');
+  await page.evaluate(() => {
+    const res = SayIt.check('你好', 'nǐ hǎo', '你好', () => []);
+    res.items[0].tone = { want: 2, heard: 4, ok: false, pitch: [3, 2, 1, 0, -1, -2, -3] };
+    res.items[1].tone = { want: 3, heard: 3, ok: true, pitch: [-1, -3, -4, -3, -2] };
+    SAY = { id: 'tt-1', mode: 'word', st: 'done', heard: '你好', res, msg: '' }; render();
+  });
+  assert.deepEqual(await page.$$eval('#sayPanel .sy', l => l.map(e => e.className)), ['sy tn', 'sy ok']);
+  assert.deepEqual(await page.$$eval('#sayPanel .sy small', l => l.map(e => e.textContent)), ['sounded like 4th tone', 'tone ✓']);
+  assert.equal(await page.$$eval('#sayPanel .sy svg.pl', l => l.length), 2);
+  assert.match(await page.textContent('#sayPanel .sayscore'), /All 2 characters right · tones 1 of 2\. Listen, then try again\./);
+  assert.match(await page.textContent('#sayPanel'), /Tone checking is a guide/);
+  if (process.env.SHOT) await page.locator('#sayPanel').screenshot({ path: process.env.SHOT });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

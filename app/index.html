@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="review.js"></script><script src="sayit.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="review.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .ex{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .ex .zh{font-size:1.35rem;margin:0}
 .ex .sp{color:var(--mute);margin:2px 0}
-.ex .se{margin:0}.say{margin:12px 0 0;padding:12px;border:1px solid var(--line,#dde);border-radius:14px;text-align:center}.saynow{margin:4px 0;font-weight:600}.saynow .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad,#c33);animation:sayp 1s infinite alternate}@keyframes sayp{to{opacity:.25}}.sayheard{min-height:1.6em;font-size:1.3rem;margin:6px 0}.sayres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}.sy{display:flex;flex-direction:column;align-items:center;min-width:3.2em;padding:6px 6px 4px;border-radius:10px;border:2px solid}.sy b{font-size:1.6rem;font-weight:400}.sy i{font-style:normal;font-size:.8rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.sy small{font-size:.66rem;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.sy.ok{border-color:var(--ok,#1a8);background:#e8f7f1}.sy.no{border-color:var(--bad,#c33);background:#fdecec}.sayscore{font-weight:600;margin:4px 0}.sayscore.good{color:var(--ok,#1a8)}.rvans .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.rvans small{font-size:.72rem;opacity:.75;font-weight:400}.rvsrc{margin:0 0 6px;font-size:.8rem;color:var(--mute,#666);text-align:center}.rvp{text-align:center;margin:0 0 8px}.rvstreak{text-align:center;margin:12px 0 0;font-weight:600}.rvset summary{cursor:pointer;font-weight:600}.rvl{display:flex;gap:8px;align-items:center;margin:8px 0}.rvbooks{columns:2 12em}.rvbooks .rvl{break-inside:avoid;margin:4px 0}.segn{display:inline-block;min-width:1.4em;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--bad,#c33);color:#fff;font-size:.72rem;line-height:1.5}
+.ex .se{margin:0}.say{margin:12px 0 0;padding:12px;border:1px solid var(--line,#dde);border-radius:14px;text-align:center}.saynow{margin:4px 0;font-weight:600}.saynow .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad,#c33);animation:sayp 1s infinite alternate}@keyframes sayp{to{opacity:.25}}.sayheard{min-height:1.6em;font-size:1.3rem;margin:6px 0}.sayres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}.sy{display:flex;flex-direction:column;align-items:center;min-width:3.2em;padding:6px 6px 4px;border-radius:10px;border:2px solid}.sy b{font-size:1.6rem;font-weight:400}.sy i{font-style:normal;font-size:.8rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.sy small{font-size:.66rem;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.sy.ok{border-color:var(--ok,#1a8);background:#e8f7f1}.sy.no{border-color:var(--bad,#c33);background:#fdecec}.sy.tn{border-color:#d08a00;background:#fff6e0}.sy .pl{margin:2px 0;color:#345}.sayscore{font-weight:600;margin:4px 0}.sayscore.good{color:var(--ok,#1a8)}.rvans .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.rvans small{font-size:.72rem;opacity:.75;font-weight:400}.rvsrc{margin:0 0 6px;font-size:.8rem;color:var(--mute,#666);text-align:center}.rvp{text-align:center;margin:0 0 8px}.rvstreak{text-align:center;margin:12px 0 0;font-weight:600}.rvset summary{cursor:pointer;font-weight:600}.rvl{display:flex;gap:8px;align-items:center;margin:8px 0}.rvbooks{columns:2 12em}.rvbooks .rvl{break-inside:avoid;margin:4px 0}.segn{display:inline-block;min-width:1.4em;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--bad,#c33);color:#fff;font-size:.72rem;line-height:1.5}
 .notes{border-top:1px solid var(--line);margin-top:14px;padding-top:6px;text-align:left}
 .notes>summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--accent,inherit)}
 .notes .nb{font-size:.95rem;line-height:1.55}
@@ -1659,22 +1659,44 @@ function sayPanel(c){
   if(SAY.st==='listen')return h+`<p class="saynow"><span class="dot"></span> Listening… say <b class="hz">${esc(t.text)}</b></p><p class="sayheard hz" id="sayHeard">${esc(SAY.heard)}</p><div class="row"><button class="btn" data-a="say-stop">Stop</button></div></div>`;
   if(SAY.st==='done'&&r){
     const all=r.total&&r.right===r.total;
-    h+=`<div class="sayres hz">${r.items.map(x=>`<span class="sy ${x.ok?'ok':'no'}"><b>${esc(x.ch)}</b><i>${esc(x.py)}</i><small>${x.ok?(x.same?'sounds right':'✓'):x.got?'heard '+esc(x.got):'missed'}</small></span>`).join('')}</div>
-    <p class="sayscore ${all?'good':''}">${!r.heard?'I didn’t hear any Chinese. Hold the phone closer and try again.':all?`All ${r.total} right. 很好!`:`${r.right} of ${r.total} right. Listen, then try again.`}</p>
+    const tj=r.items.filter(x=>x.tone&&x.tone.ok!=null),tr=tj.filter(x=>x.tone.ok).length,toneBad=tj.length-tr;
+    h+=`<div class="sayres hz">${r.items.map(x=>{const tn=x.tone,off=tn&&tn.ok===false;
+      return`<span class="sy ${x.ok?(off?'tn':'ok'):'no'}"><b>${esc(x.ch)}</b><i>${esc(x.py)}</i>${tn&&tn.pitch.length>2?pitchSVG(tn):''}<small>${!x.ok?(x.got?'heard '+esc(x.got):'missed'):off?'sounded like '+toneName(tn.heard):tn&&tn.ok?'tone ✓':tn&&tn.want===0?'light tone':x.same?'sounds right':'✓'}</small></span>`}).join('')}</div>
+    <p class="sayscore ${all&&!toneBad?'good':''}">${!r.heard?'I didn’t hear any Chinese. Hold the phone closer and try again.':`${all?`All ${r.total} characters right`:`${r.right} of ${r.total} characters right`}${tj.length?` · tones ${tr} of ${tj.length}`:''}.${all&&!toneBad?' 很好!':' Listen, then try again.'}`}</p>
     ${r.heard?`<p class="sub" style="margin:0">Heard: <span class="hz">${esc(r.heard)}</span></p>`:''}
-    <p class="hint" style="margin:6px 0 0">This checks the sounds of each character. Tone checking comes next.</p>`;
+    <p class="hint" style="margin:6px 0 0">${tj.length?'The line in each box is your pitch; the faint line is the tone’s shape. Tone checking is a guide: a machine can mishear tones, so listen and compare too.':r.toneSkip?'To check tones, say only the '+(SAY.mode==='sentence'?'sentence':'word')+', with nothing before or after it.':'Tones are checked when every syllable can be measured. Speak a little louder and slower.'}</p>`;
   }
   if(SAY.msg)h+=`<p class="err" role="alert">${esc(SAY.msg)}</p>`;
   return h+`<div class="row"><button class="btn" data-a="${SAY.mode==='sentence'?'listen-s':'listen'}">Listen</button><button class="btn primary" data-a="say-go">🎤 ${SAY.st==='done'?'Try again':'Start'}</button></div></div>`;
+}
+const toneName=t=>['light','1st','2nd','3rd','4th'][t]+' tone';
+// Your pitch (solid) over the tone's usual shape (faint), in a small box: −8 to +8 semitones from your middle pitch.
+const TSHAPE={1:[2,2,2],2:[-2,-0.5,2.5],3:[-1,-4,-2],4:[3,0,-3.5]};
+function pitchSVG(tn){
+  const W=48,H=24,y=v=>(H/2-Math.max(-8,Math.min(8,v))*H/17).toFixed(1),p=tn.pitch,n=p.length;
+  const mine=p.map((v,i)=>`${(i*W/(n-1)).toFixed(1)},${y(v)}`).join(' ');
+  const sh=TSHAPE[tn.want],want=sh?sh.map((v,i)=>`${i*W/2},${y(v)}`).join(' '):'';
+  return`<svg class="pl" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${want?`<polyline points="${want}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}<polyline points="${mine}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 }
 function sayStopMic(){const m=SAYMIC;SAYMIC=null;if(!m)return;clearTimeout(m.timer);try{m.node.disconnect();m.src.disconnect()}catch(e){}m.stream.getTracks().forEach(t=>t.stop());m.ctx.close().catch(()=>{});m.w.removeEventListener('message',m.on)}
 async function sayFinish(c,extra){
   if(!SAYMIC)return;const m=SAYMIC;sayStopMic();
   let heard=m.lines.join('');
-  try{if(extra==null){const d=await ask1(m.w,{type:'flush'},'flushed');heard+=d.text||''}}catch(e){}
+  try{if(extra==null){const d=await ask1(m.w,{type:'flush'},'flushed');heard+=d.text||'';for(const x of d.segs||[])if(/[一-鿿]/.test(x.text)){m.segs.push(x.samples);m.texts.push(x.text)}}}catch(e){}
   if(CED.state==='none')await loadDict().catch(()=>{});
   const t=sayTarget(c,SAY.mode);
-  SAY.res=SayIt.check(t.text,t.py,heard,sayReadings);SAY.st='done';render();
+  const res=SayIt.check(t.text,t.py,heard,sayReadings);
+  // Tones: only when every character has its pinyin on the card (so each expected tone is known) and nothing but the
+  // card's text was said (extra words would shift the syllables).
+  const only=SayIt.hanOf(heard).length===res.total&&!/[a-z0-9]/i.test(m.texts.join(''));
+  res.toneSkip=res.right&&!only;
+  try{if(res.right&&only&&res.items.every(x=>x.py)){
+    // only the stretches of speech the recogniser used (16 kHz), with a short pause between them
+    const gap=new Float32Array(1600),parts=m.segs.flatMap(x=>[x,gap]),a=new Float32Array(parts.reduce((s,x)=>s+x.length,0));let o=0;for(const x of parts){a.set(x,o);o+=x.length}
+    const tn=Tones.checkTones(a,16000,res.items.map(x=>x.ch),res.items.map(x=>SayIt.toneOf(x.py)));
+    if(tn.ok)res.items.forEach((x,i)=>{const r=tn.items[i];if(r&&x.ok){x.tone=r}})
+  }}catch(e){}
+  SAY.res=res;SAY.st='done';render();
 }
 async function sayGo(){
   const c=curCard();if(!c||SAYMIC||SAY.st==='prep')return;
@@ -1689,10 +1711,10 @@ async function sayGo(){
     if(SAY.id!==c[7]||SAY.st!=='prep'){stream.getTracks().forEach(t=>t.stop());return}
     const ctx=new AudioContext({sampleRate:16000}),src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1);
     const t=sayTarget(c,SAY.mode);
-    const m={w,ctx,src,node,stream,lines:[],timer:0,on:null};
+    const m={w,ctx,src,node,stream,lines:[],segs:[],texts:[],timer:0,on:null};
     m.on=e=>{const d=e.data;if(SAYMIC!==m)return;
       if(d.type==='partial'){SAY.heard=m.lines.join('')+d.text;const h=$('sayHeard');if(h)h.textContent=SAY.heard}
-      else if(d.type==='final'){m.lines.push(d.text);SAY.heard=m.lines.join('');if(SayIt.enough(t.text,SAY.heard))sayFinish(c,'');else{const h=$('sayHeard');if(h)h.textContent=SAY.heard}}};
+      else if(d.type==='final'){m.lines.push(d.text);if(d.samples&&/[一-鿿]/.test(d.text)){m.segs.push(d.samples);m.texts.push(d.text)}SAY.heard=m.lines.join('');if(SayIt.enough(t.text,SAY.heard))sayFinish(c,'');else{const h=$('sayHeard');if(h)h.textContent=SAY.heard}}};
     w.addEventListener('message',m.on);
     node.onaudioprocess=e=>{if(SAYMIC===m)w.postMessage({type:'audio',rate:ctx.sampleRate,samples:new Float32Array(e.inputBuffer.getChannelData(0))})};
     src.connect(node);node.connect(ctx.destination);

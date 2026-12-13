@@ -220,8 +220,11 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.equal(said.heard, '昨天是礼拜二', JSON.stringify(said));
   assert.deepEqual([said.right, said.total], [6, 6]);
   assert.deepEqual(said.items.map(x => x.py), ['zuó', 'tiān', 'shì', 'lǐ', 'bài', 'èr']);
-  assert.match(await page.textContent('#sayPanel .sayscore'), /All 6 right/);
-  assert.equal(await page.$$eval('#sayPanel .sy.ok', l => l.length), 6);
+  assert.match(await page.textContent('#sayPanel .sayscore'), /All 6 characters right/);
+  // The test clip goes on in English after 昨天是礼拜二, so tones are not judged: the screen asks to say only the card.
+  assert.equal(said.toneSkip, true);
+  assert.ok(said.items.every(x => !x.tone));
+  assert.match(await page.textContent('#sayPanel'), /To check tones, say only the word/);
   await page.click('[data-a="good"]');
   said = await sayOnce();
   assert.equal(said.right, 6, 'a different character with the same sound counts');
@@ -230,7 +233,7 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('[data-a="good"]');
   said = await sayOnce();
   assert.deepEqual(said.items.map(x => x.ok), [false, true, true, true, true, false], JSON.stringify(said));
-  assert.match(await page.textContent('#sayPanel .sayscore'), /4 of 6 right/);
+  assert.match(await page.textContent('#sayPanel .sayscore'), /4 of 6 characters right/);
   assert.equal(await page.$$eval('#sayPanel .sy.no', l => l.length), 2);
   // The microphone is off after each try, and moving to another card closes Say it.
   assert.equal(await page.evaluate(() => SAYMIC), null);
