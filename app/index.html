@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="progress.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -35,9 +35,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
 .panel+.panel{margin-top:14px}
 .pg h3{margin:0 0 8px;font-size:1rem}.pghi{font-family:"Noto Serif SC",serif;font-size:2.2rem;font-weight:700;text-align:center;margin:0}.pgtoday{text-align:center;margin:4px 0 14px}.pg .row{justify-content:center;flex-wrap:wrap}.pgrow{display:flex;gap:8px;margin:0 0 16px}.pgk{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--surface)}.pgk b{display:block;font-size:1.5rem}.pgk small{color:var(--mute);font-size:.8rem;line-height:1.2;display:block}
-.pgch{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:16px;border-bottom:1px solid var(--line)}.pgch div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.pgch em{font-style:normal;font-size:.68rem;color:var(--mute)}.pgch i{display:block;width:100%;background:var(--jade)}.pgch i:first-of-type{border-radius:4px 4px 0 0}.pgch i.r{background:#e3a3a3}.pgch.due{height:90px}.pgch.due i{background:var(--blue)}.pgdays{display:flex;gap:5px;font-size:.7rem;color:var(--mute);margin:3px 0 0}.pgdays span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.pgch{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:16px;border-bottom:1px solid var(--line)}.pgch div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.pgch em{font-style:normal;font-size:.68rem;color:var(--mute)}.pgch i{display:block;width:100%;background:var(--jade)}.pgch i:first-of-type{border-radius:4px 4px 0 0}.pgch i.r{background:#e3a3a3}.pgch.due{height:90px}.pgch.mini{height:70px;gap:2px}.pgch.mini em{display:none}.pgch.due i{background:var(--blue)}.pgdays{display:flex;gap:5px;font-size:.7rem;color:var(--mute);margin:3px 0 0}.pgdays span{flex:1;text-align:center;min-width:0;overflow:hidden}
 .pgkey{display:flex;gap:14px;font-size:.78rem;color:var(--mute);margin:6px 0 14px}.pgkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .pgbk{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:var(--ink);cursor:pointer}.pgbn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 5px}.pgbn small,.pgsub{color:var(--mute);font-size:.8rem}.pgsub{display:block;margin-top:4px}.pgst{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.pgst i{display:block}.pgst .k{background:var(--jade)}.pgst .l{background:#e8b04a}
+.cm h3{margin:0 0 6px;font-size:1rem}.cmrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cmrow:last-of-type{border-bottom:0}.cmav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}.cmrow b{font-weight:600}.cmrow small{display:block;color:var(--mute);font-size:.8rem}.cmrow .r{margin-left:auto;text-align:right;font-size:.85rem}.cmme{background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:10px;padding:0 8px}
+.hubask{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center}.hubask .panel{border-radius:18px 18px 0 0;width:100%;max-width:640px;box-sizing:border-box;max-height:90vh;overflow:auto}.hubl{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.hubl input{width:20px;height:20px;margin-top:3px;flex:none}.hubl small{display:block;color:var(--mute);font-size:.82rem}.hubown{margin-top:14px}.hubown summary{cursor:pointer;color:var(--mute)}.hubkey{flex:1;min-width:0;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.ow h3{margin:0 0 6px;font-size:1rem}.ow .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.ow .t{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.ow .t b{display:block;font-size:1.5rem}.ow .t small{color:var(--mute);font-size:.8rem}.owh,.owr summary{display:grid;grid-template-columns:2.2fr 1.3fr .8fr 1fr 1fr;gap:4px;font-size:.82rem;padding:7px 2px;border-bottom:1px solid var(--line)}.owh{color:var(--mute);font-weight:600}.owh span:not(:first-child),.owr summary span:not(:first-child){text-align:right}.owr summary{cursor:pointer;list-style:none}.owr summary::-webkit-details-marker{display:none}.owd{padding:8px 2px 12px;border-bottom:1px solid var(--line)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .pgways{width:100%;border-collapse:collapse;font-size:.9rem}.pgways th{font-weight:600;color:var(--mute);font-size:.8rem}.pgways td,.pgways th{padding:6px 4px;border-bottom:1px solid var(--line)}.pgways td:not(:first-child),.pgways th:not(:first-child){text-align:right}
 .big{font-size:clamp(4rem,22vw,6.5rem);line-height:1.1;text-align:center;margin:10px 0;font-weight:700;overflow-wrap:anywhere}
 .mid{font-size:2.4rem;text-align:center;font-weight:700;margin:0;overflow-wrap:anywhere}
@@ -299,7 +302,7 @@ const bigFS=s=>{const n=[...s].length;return n<=2?'':`font-size:${Math.max(1.7,M
 const midFS=s=>{const n=[...s].length;return n<=4?'':`font-size:${Math.max(1.4,Math.min(2.4,9.6/n)).toFixed(2)}rem`};
 
 /* ---------- saved state (IndexedDB, with localStorage as fallback) ---------- */
-function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false,srs:{},srs2:{en:{},ls:{}},boxes2:{en:{},ls:{}},rv:{last:0,streak:0,newDay:0,newN:0,nm:{},perDay:10,books:null,he:false,q:null},log:{}}}
+function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false,srs:{},srs2:{en:{},ls:{}},boxes2:{en:{},ls:{}},rv:{last:0,streak:0,newDay:0,newN:0,nm:{},perDay:10,books:null,he:false,q:null},log:{},hub:{asked:false,cls:false,own:false,anon:true}}}
 const PWA=!!window.__PWA;
 // Filled in by build.mjs: the build date and the code version (first characters of the commit).
 const APPVER='__APPVER__'.startsWith('__')?'development copy':'__APPVER__';
@@ -486,7 +489,7 @@ function authHTML(full){
 // Settings has three screens: Settings (voice packs, files, backups), Account (sign in, switch) and Get the app.
 // Account used to be its own tab; it keeps its internal name 'acct' so everything that opens it still works.
 // Save used to be its own tab too; it keeps its internal name 'save' and now sits in Settings as "Save & backup".
-function setSubs(){const t=S.ui.tab==='acct'?(S.ui.asub==='get'?'get':'acct'):S.ui.tab==='save'?'save':'lib';const b=(v,l)=>`<button role="tab" data-a="${v==='lib'?'set-sub':v==='save'?'save-sub':'acct-sub'}" data-s="${v}" aria-pressed="${t===v}" aria-selected="${t===v}">${l}</button>`;return`<div class="seg" role="tablist" aria-label="Settings" style="margin-bottom:10px">${b('lib','Settings')}${b('acct','Account')}${b('save','Save &amp; backup')}${b('get','Get the app')}</div>`}
+function setSubs(){const t=S.ui.tab==='acct'?(S.ui.asub==='get'?'get':'acct'):S.ui.tab==='save'?'save':S.ui.tab==='owner'?'owner':'lib';const b=(v,l)=>`<button role="tab" data-a="${v==='lib'?'set-sub':v==='save'?'save-sub':v==='owner'?'owner-sub':'acct-sub'}" data-s="${v}" aria-pressed="${t===v}" aria-selected="${t===v}">${l}</button>`;return`<div class="seg" role="tablist" aria-label="Settings" style="margin-bottom:10px">${b('lib','Settings')}${b('acct','Account')}${b('save','Save &amp; backup')}${b('get','Get the app')}${window.Hub&&Hub.enabled()&&Hub.ownerKey()?b('owner','Owner'):''}</div>`}
 const acctSubs=setSubs;
 const PC_REL='https://github.com/avikbik/fanyi-73/releases/download/offline-pc/';
 const VIVO=/VivoBrowser/i.test(navigator.userAgent);
@@ -2072,6 +2075,7 @@ function libView(){
     h+='</div></div>';
   }
   h+=`</div><div class="panel"><h2>Keep it offline</h2><p class="sub">Open Save & backup to store your changes and check they were written, or to download a backup file.</p><div class="row left" style="margin-top:0"><button class="btn primary" data-a="gosave">Go to Save</button></div></div>`;
+  h+=hubSettingsHTML();
   h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p></div>`;
   return h;
 }
@@ -2106,7 +2110,7 @@ function saveView(){
 // Shows what is due today, the streak, a 2-week chart from the daily answer log (S.log), what is coming up in
 // Daily review, and known / learning / new for each book and lesson. Tapping a lesson opens it in Cards.
 const PG={book:null};
-const logAns=good=>{Progress.logAnswer(S.log||(S.log={}),Review.dayNum(),DIR(),good)};
+const logAns=good=>{Progress.logAnswer(S.log||(S.log={}),Review.dayNum(),DIR(),good);if(window.Hub)hubDirty()};
 const WAYN={zh:'Chinese → meaning',en:'English → Chinese',ls:'Listening',gr:'Grammar'};
 function withDir(d,f){const o=S.ui.dir;S.ui.dir=d;try{return f()}finally{S.ui.dir=o}}
 const pgShort=cat=>String(cat||'').split(' · ')[0];
@@ -2142,7 +2146,7 @@ function progView(){
   if(due.gr)parts.push(`<b>${rvPl(due.gr,'grammar point')}</b>`);
   const today=parts.length?`Today: ${parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]} to review${nw?` · ${nw} new`:''}`:`Nothing due today${nw?`. ${nw} new cards are ready`:''}.`;
   const cont=ds[S.ui.deck]?`${esc(ds[S.ui.deck].name)}${S.ui.cat!=='All'?' · '+esc(pgShort(S.ui.cat)):''}`:'';
-  let h=`<div class="panel pg"><p class="pghi">你好${UNAME?', '+esc(UNAME):''}</p><p class="pgtoday" id="pgToday">${today}</p>
+  let h=hubAskHTML()+`<div class="panel pg"><p class="pghi">你好${UNAME?', '+esc(UNAME):''}</p><p class="pgtoday" id="pgToday">${today}</p>
   <div class="row" style="margin:0 0 14px"><button class="btn primary" data-a="pg-review">${parts.length||nw?'Start today’s review':'Open Daily review'}</button>${cont?`<button class="btn" data-a="pg-cont">Continue ${cont}</button>`:''}</div>`;
   const st=Math.max(Progress.streak(log,td),Review.streakNow(S.rv,td)),known=Object.values(S.boxes).filter(b=>b>=3).length,pct=Progress.rightPct(log,td);
   h+=`<div class="pgrow"><div class="pgk"><b>${st?'🔥 ':''}${st}</b><small>day${st===1?'':'s'} in a row</small></div><div class="pgk"><b id="pgKnown">${pgNum(known)}</b><small>cards known</small></div><div class="pgk"><b>${pct==null?'—':pct+'%'}</b><small>right this week</small></div></div>`;
@@ -2150,6 +2154,7 @@ function progView(){
   h+=`<h3>Cards answered, last 2 weeks</h3>${any?pgChart(two,two.map(v=>Progress.dayLetter(v.day)))+`<p class="pgkey"><span><i style="background:var(--jade)"></i>Got it</span><span><i style="background:#e3a3a3"></i>Again</span></p>`:'<p class="sub">Your answers from today on show up here, day by day.</p>'}`;
   const up=[0,0,0,0,0,0,0];for(const d of Progress.WAYS){const u=withDir(d,()=>Progress.upcoming(rvDecks(),rvKeys(),SRS(),td,7));u.forEach((n,i)=>up[i]+=n)}
   h+=`<h3>Coming up in Daily review</h3>${up.some(Boolean)?pgChart(up.map(n=>({got:n,again:0})),up.map((n,i)=>i?Progress.dayName(td+i):'Today'),'due'):'<p class="sub">Nothing scheduled yet. Cards you study get a review date.</p>'}</div>`;
+  h+=hubLearnersHTML();
   const keys=pgStarted();
   h+=`<div class="panel pg"><h3>Your books</h3>`;
   if(!keys.length)h+=`<p class="sub" style="margin:0">Study a few cards and your books show up here.</p>`;
@@ -2179,6 +2184,119 @@ function pgAct(a,b){
   if(a==='pg-cont'){S.ui.review=false;S.ui.audio=false;setTab('cards');return}
   if(a==='pg-review'){S.ui.dir=pgReviewWay(pgDue());S.ui.review=true;S.ui.audio=false;RVSET=false;GD.q=null;GD.sum=false;setTab('cards');return}
 }
+/* ---------- Learners and the hub (app/hub.js): counting learners, sharing progress, the Owner view ---------- */
+// Each account chooses once (nothing ticked): show my progress to other learners, send it to Bikash. An anonymous
+// count (random device number, app version, device type, installed) is sent unless switched off. Never words,
+// decks, notes, books, recordings, photos or passwords. Without a connection or a hub, nothing changes.
+const HUBS={busy:false,dirty:true,last:0,timer:0,cls:null,clsAt:0,clsBusy:false,own:null,ownAt:0,ownBusy:false,pc:null,msg:'',omsg:'',open:null};
+const hubPrefs=()=>S.hub||(S.hub={asked:false,cls:false,own:false,anon:true});
+function hubSummary(){
+  const h=hubPrefs(),share={cls:!!h.cls,own:!!h.own},td=Review.dayNum();
+  const o={v:1,id:Hub.recordId(UID),app:APPVER,dev:Hub.deviceType(),inst:STANDALONE||location.port==='7373',share};
+  if(share.cls||share.own){
+    const ds=allDecks(),known={};
+    for(const w of Progress.WAYS){const B=w==='zh'?S.boxes:((S.boxes2||{})[w]||{});known[w]=Object.values(B).filter(b=>b>=3).length}
+    const d=ds[S.ui.deck];
+    o.name=UNAME||'A learner';
+    o.p={streak:Math.max(Progress.streak(S.log||{},td),Review.streakNow(S.rv,td)),known,days:Progress.days(S.log||{},td,28).map(x=>[x.got,x.again]),
+      book:d?d.name:'',lesson:S.ui.cat!=='All'?pgShort(S.ui.cat):'',
+      books:pgStarted().map(k=>{const {B,R}=pgData(k),r=Progress.bookCounts(ds[k].cards,B,R);return{n:ds[k].name,k:r.known,t:r.total}})};
+  }
+  return o;
+}
+function hubSync(force){
+  if(!ready||!window.Hub||!Hub.enabled()||!navigator.onLine||HUBS.busy)return;
+  const h=hubPrefs();if(!h.asked||(!h.anon&&!h.cls&&!h.own))return; /* nothing at all until the learner has seen the question */
+  if(!force&&Date.now()-HUBS.last<15*60e3)return;
+  HUBS.busy=true;
+  Hub.send(hubSummary()).then(i=>{HUBS.busy=false;if(i>=0){HUBS.last=Date.now();HUBS.dirty=false;HUBS.via=i}else HUBS.via=-1});
+}
+function hubDirty(){HUBS.dirty=true;clearTimeout(HUBS.timer);HUBS.timer=setTimeout(()=>hubSync(false),120e3)}
+function hubClass(force){
+  if(!window.Hub||!Hub.enabled()||HUBS.clsBusy)return;
+  if(!HUBS.cls){try{HUBS.cls=JSON.parse(localStorage.getItem('fanyi-hub-class')||'null')}catch(e){}}
+  if(!navigator.onLine||(!force&&Date.now()-HUBS.clsAt<10*60e3))return;
+  HUBS.clsBusy=true;HUBS.clsAt=Date.now();
+  Hub.learners(UID).then(c=>{HUBS.clsBusy=false;if(c){HUBS.cls=c;try{localStorage.setItem('fanyi-hub-class',JSON.stringify(c))}catch(e){}if(S.ui.tab==='prog')render()}},()=>{HUBS.clsBusy=false});
+}
+function hubAskHTML(){
+  if(!window.Hub||!Hub.enabled()||hubPrefs().asked)return'';
+  return`<div class="hubask" role="dialog" aria-labelledby="hubAskT"><div class="panel"><h2 id="hubAskT">Learn together?</h2>
+  <p class="sub" style="margin:0">Fānyì 73 can send a small summary of your progress when you’re online: your name, streak, cards known, cards answered and which lesson you’re on. Never your words, notes, books or recordings.</p>
+  <label class="hubl"><input type="checkbox" id="hubCls"><span><b>Show my progress to other learners</b><small>Your name and summary appear in “Learners this week”.</small></span></label>
+  <label class="hubl"><input type="checkbox" id="hubOwn"><span><b>Send it to Bikash, the app’s maker</b><small>Helps him see how the app is used.</small></span></label>
+  <p class="sub" style="margin:0">After you answer, an anonymous count is also sent (a random device number, app version and device type), so Bikash knows how many people use the app. You can switch that off in Settings.</p>
+  <div class="row left"><button class="btn primary" data-a="hub-save">Save my choice</button><button class="btn" data-a="hub-not">Not now</button></div>
+  <p class="sub" style="margin:8px 0 0">You can change this any time in Settings → Sharing. The app works fully offline either way.</p></div></div>`;
+}
+const hubAv=(n,i)=>`<span class="cmav" style="background:${['#16876f','#1d3f9e','#b87a00','#8a4fbf','#c0453a','#2b7f9e'][i%6]}" aria-hidden="true">${esc((n||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+function hubLearnersHTML(){
+  if(!window.Hub||!Hub.enabled())return'';
+  hubClass(false);
+  const c=HUBS.cls,h=hubPrefs();
+  let x=`<div class="panel pg cm" id="hubLearners"><h3>Learners this week</h3>`;
+  if(!c)return x+`<p class="sub" style="margin:0">${navigator.onLine?'Loading…':'Connect to the internet to see other learners.'}</p></div>`;
+  x+=`<p class="sub" style="margin:0 0 6px">${c.learners?`${rvPl(c.learners,'learner')} shared this week · ${pgNum(c.cards)} cards answered together`:'Nobody has shared progress this week yet.'}</p>`;
+  const top=c.top||[],mi=top.findIndex(r=>r.me),show=top.slice(0,5);
+  if(mi>=5)show.push(top[mi]);
+  show.forEach((r,i)=>{x+=`<div class="cmrow${r.me?' cmme':''}">${hubAv(r.me?UNAME:r.name,i)}<span><b>${r.me?'You':esc(r.name)}</b><small>${esc([r.book,r.lesson].filter(Boolean).join(' · '))}</small></span><span class="r">${r.streak?'🔥 '+rvPl(r.streak,'day'):''}<small>${pgNum(r.week)} this week · ${pgNum(r.known)} known</small></span></div>`});
+  x+=`<p class="sub" style="margin:8px 0 0">${h.cls?'':'You aren’t shown. '}Only people who chose to share are listed. ${HUBS.clsAt&&c.at?'Updated when you’re online.':''} <button class="link" data-a="hub-settings">Sharing settings</button></p></div>`;
+  return x;
+}
+function hubSettingsHTML(){
+  if(!window.Hub||!Hub.enabled())return'';
+  const h=hubPrefs(),ck=v=>v?' checked':'';
+  return`<div class="panel" id="hubSet"><h2>Sharing</h2><p class="sub">Sent only when you’re online. Never your words, notes, books or recordings.</p>
+  <label class="hubl"><input type="checkbox" data-hub="cls"${ck(h.cls)}><span><b>Show my progress to other learners</b><small>Your name, streak, cards known and lesson in “Learners this week”.</small></span></label>
+  <label class="hubl"><input type="checkbox" data-hub="own"${ck(h.own)}><span><b>Send my progress to Bikash, the app’s maker</b><small>He sees the same summary in his Owner view.</small></span></label>
+  <label class="hubl"><input type="checkbox" data-hub="anon"${ck(h.anon)}><span><b>Count this device anonymously</b><small>A random device number, app version and device type. No name and no progress.</small></span></label>
+  <div class="row left"><button class="btn" data-a="hub-forget">Delete my shared data</button></div>
+  ${HUBS.msg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(HUBS.msg)}</p>`:''}
+  <details class="hubown"${Hub.ownerKey()||HUBS.omsg?' open':''}><summary>I’m the app’s owner</summary>${Hub.ownerKey()?`<p class="sub" style="margin:8px 0 0">The Owner view is on for this device (Settings → Owner). <button class="link" data-a="hub-owner-off">Turn it off here</button></p>`:`<p class="sub" style="margin:8px 0">Enter the owner key to see everyone’s summaries on this device.</p><div class="row left" style="margin:0"><input type="password" id="hubKey" autocomplete="off" aria-label="Owner key" class="hubkey"><button class="btn" data-a="hub-owner-on">Open Owner view</button></div>`}
+  ${HUBS.omsg?`<p class="sub" role="status" style="margin:8px 0 0">${esc(HUBS.omsg)}</p>`:''}</details></div>`;
+}
+const hubAgo=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/6e4);return m<2?'now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const hubDev={android:'Android',ios:'iPhone/iPad',windows:'Windows PC',mac:'Mac',linux:'Linux',other:'other device'};
+function hubOwnerLoad(force){
+  if(HUBS.ownBusy||(!force&&HUBS.own&&Date.now()-HUBS.ownAt<60e3))return;
+  HUBS.ownBusy=true;HUBS.omsg='';
+  Promise.all([Hub.owner(),HUBS.pc==null||force?Hub.pcDownloads():HUBS.pc]).then(([o,pc])=>{HUBS.ownBusy=false;HUBS.ownAt=Date.now();if(pc!=null)HUBS.pc=pc;if(o)HUBS.own=o;else HUBS.omsg=navigator.onLine?'Couldn’t reach the hubs, or the owner key is wrong.':'Connect to the internet to see who uses the app.';if(S.ui.tab==='owner')render()});
+}
+function ownerHubView(){
+  let h=setSubs();
+  if(!Hub.ownerKey())return h+`<div class="panel"><p class="sub" style="margin:0">Enter the owner key in Settings → Sharing first.</p></div>`;
+  hubOwnerLoad(false);
+  const o=HUBS.own;
+  h+=`<div class="panel ow"><h2>Who uses Fānyì 73</h2><p class="sub">Only you see this. ${o?'Updated '+hubAgo(o.at)+(o.hubs<2&&Hub.urls().length>1?' (one hub didn’t answer)':''):HUBS.ownBusy?'Loading…':''} · <button class="link" data-a="hub-owner-refresh">Refresh</button></p>`;
+  if(HUBS.omsg)h+=`<p class="sub" role="status">${esc(HUBS.omsg)}</p>`;
+  if(o){
+    const t=(n,l)=>`<div class="t"><b>${n==null?'—':pgNum(n)}</b><small>${l}</small></div>`;
+    h+=`<div class="tiles">${t(o.devices,'devices that opened the app')}${t(o.installed,'installed as an app')}${t(o.today,'active today')}${t(o.week,'active this week')}${t(HUBS.pc,'PC zip / CD downloads')}${t(o.sharing,'agreed to share progress')}</div>`;
+    h+=`<h3>Learners</h3><div class="owl"><div class="owh"><span>Name</span><span>Last online</span><span>Streak</span><span>Known</span><span>This week</span></div>`;
+    for(const r of o.list){
+      const p=r.p,nm=r.name?esc(r.name):`A learner (${hubDev[r.dev]||r.dev})`,dot=Date.now()-r.last<864e5?'#16876f':Date.now()-r.last<7*864e5?'#b87a00':'#c4cbdb';
+      h+=`<details class="owr"><summary><span><i class="dot" style="background:${dot}"></i>${nm}</span><span>${hubAgo(r.last)}</span><span>${p?p.streak:'—'}</span><span>${p?pgNum(p.known.zh):'—'}</span><span>${p?pgNum(r.week):'—'}</span></summary><div class="owd">`;
+      h+=`<p class="sub" style="margin:0 0 6px">${hubDev[r.dev]||r.dev}${r.inst?', installed':''} · version ${esc(r.app||'?')} · first seen ${hubAgo(r.first)}${r.share?` · shares with ${[r.share.cls?'learners':'',r.share.own?'you':''].filter(Boolean).join(' and ')||'nobody (count only)'}`:''}</p>`;
+      if(p){
+        h+=`<p class="sub" style="margin:0 0 6px">Now on: ${esc([p.book,p.lesson].filter(Boolean).join(' · ')||'—')} · known: ${Progress.WAYS.map(w=>WAYN[w]+' '+pgNum(p.known[w])).join(', ')}</p>`;
+        if(p.days&&p.days.length)h+=pgChart(p.days.map(d=>({got:d[0],again:d[1]})),p.days.map(()=>''),'mini');
+        for(const b of p.books||[])h+=`<div class="pgbn" style="margin:6px 0 2px"><span>${esc(b.n)}</span><small>${pgNum(b.k)} of ${pgNum(b.t)} known</small></div>${pgBar({known:b.k,learning:0,total:b.t||1})}`;
+      }
+      h+='</div></details>';
+    }
+    h+=`</div><p class="sub" style="margin:10px 0 0">Tap a learner to see their books and the last 4 weeks. App versions in use: ${Object.entries(o.versions).sort((a,b)=>b[1]-a[1]).map(([v,n])=>esc(v)+' ('+n+')').join(', ')||'—'}.</p>`;
+  }
+  return h+'</div>';
+}
+function hubAct(a,b){
+  const h=hubPrefs();
+  if(a==='hub-save'||a==='hub-not'){h.asked=true;h.cls=a==='hub-save'&&!!($('hubCls')&&$('hubCls').checked);h.own=a==='hub-save'&&!!($('hubOwn')&&$('hubOwn').checked);save();render();hubSync(true);hubClass(true);return}
+  if(a==='hub-settings'){setTab('lib');setTimeout(()=>{const p=$('hubSet');if(p)p.scrollIntoView({block:'start'})},50);return}
+  if(a==='hub-forget'){HUBS.msg='Deleting…';render();Hub.forget(UID).then(ok=>{h.cls=false;h.own=false;h.asked=true;save();HUBS.msg=ok?'Your shared data was deleted from the hubs. Turn sharing on again any time.':'Couldn’t reach every hub. Sharing is off; try again when you’re online.';render()});return}
+  if(a==='hub-owner-on'){const k=($('hubKey')&&$('hubKey').value||'').trim();if(!k)return;HUBS.omsg='Checking…';render();Hub.owner(k).then(o=>{if(o){Hub.setOwnerKey(k);HUBS.own=o;HUBS.ownAt=Date.now();HUBS.omsg='';setTab('owner')}else{HUBS.omsg=navigator.onLine?'That key didn’t work.':'Connect to the internet first.';render()}});return}
+  if(a==='hub-owner-off'){Hub.setOwnerKey(null);HUBS.own=null;HUBS.omsg='';render();return}
+  if(a==='hub-owner-refresh'){hubOwnerLoad(true);render();return}
+}
 /* ---------- render + events ---------- */
 function stats(){
   const so=UID?`<br><button class="link" data-a="goacct" style="font-size:.8rem">${esc(UNAME)}</button>`:`<br><button class="link" data-a="goacct" style="font-size:.8rem">Sign in</button>`;
@@ -2187,7 +2305,7 @@ function stats(){
 }
 function renderBar(){
   const bar=$('decks'),t=S.ui.tab;
-  if(t==='prog'||t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'||t==='books'){bar.innerHTML='';return}
+  if(t==='prog'||t==='owner'||t==='lib'||t==='save'||t==='acct'||t==='ana'||t==='int'||t==='books'){bar.innerHTML='';return}
   const ds=allDecks(),cs=cats();
   let h=`<div class="deckbar"><select id="deckSel" aria-label="Deck">${Object.keys(ds).map(k=>`<option value="${esc(k)}"${k===S.ui.deck?' selected':''}>${esc(ds[k].name)} (${ds[k].cards.length})</option>`).join('')}</select>`;
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
@@ -2208,7 +2326,7 @@ function render(){
   if(!flipped&&LS.res)lsReset();
   if(SAY.id){const c=S.ui.tab==='cards'&&!S.ui.audio&&flipped?curCard():null;if(!c||c[7]!==SAY.id)sayReset()}
   if(AUD&&AUD.state.state!=='stop'&&!(S.ui.tab==='cards'&&S.ui.audio))AUD.stop();
-  for(const t of['prog','cards','int','ana','books','lib'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&(S.ui.tab==='acct'||S.ui.tab==='save')));
+  for(const t of['prog','cards','int','ana','books','lib'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&(S.ui.tab==='acct'||S.ui.tab==='save'||S.ui.tab==='owner')));
   renderBar();
   const t=S.ui.tab;
   let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+backupBanner();
@@ -2216,7 +2334,7 @@ function render(){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
   }
-  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='prog'?progView():t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='acct'?accountView():t==='books'?booksView():libView());
+  view.innerHTML=top+(storageWarn?'<div class="banner warn"><span>This browser blocked saving. Your progress won’t be kept after you close the page.</span></div>':'')+(t==='prog'?progView():t==='cards'?cardsView():t==='int'?intView():t==='ana'?anaView():t==='save'?saveView():t==='owner'?ownerHubView():t==='acct'?accountView():t==='books'?booksView():libView());
   if(t==='books')bkMount();
   if(t==='cards'&&!S.ui.audio)wpMount();
   if(t==='cards')lsAuto();
@@ -2250,6 +2368,7 @@ $('decks').addEventListener('click',e=>{
 view.addEventListener('input',e=>{if(e.target.id==='scrubIn'){scrubShow(e.target);return}
   if(e.target.id==='audGap1'||e.target.id==='audGap2'){const g=+e.target.value,l=$(e.target.id==='audGap1'?'audG1L':'audG2L');if(l)l.textContent=(e.target.id==='audGap1'?'Pause between Chinese and English: ':'Pause before the next word: ')+g.toFixed(1)+' s';return}if(e.target.dataset&&e.target.dataset.cam!==undefined&&window.Camera)Camera.input(e.target)});
 view.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.hub){const h=hubPrefs();h[e.target.dataset.hub]=e.target.checked;h.asked=true;HUBS.msg='';save();hubSync(true);if(e.target.dataset.hub==='cls')HUBS.clsAt=0;return}
   {const id=e.target.id,rb=e.target.dataset&&e.target.dataset.rvb;
   if(id==='rvNew'||id==='rvHE'||id==='rvAuto'||rb){RVSET=true;
     if(id==='rvNew')S.rv.perDay=+e.target.value;
@@ -2299,6 +2418,8 @@ view.addEventListener('click',e=>{
   if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';if(S.ui.tab!=='acct')setTab('acct');else{save();render()}return}
   if(a==='set-sub'){setTab('lib');return}
   if(a==='save-sub'){setTab('save');return}
+  if(a==='owner-sub'){setTab('owner');return}
+  if(a.startsWith('hub-')){hubAct(a,b);return}
   if(a.startsWith('pg-')){pgAct(a,b);return}
   if(a==='bk-open'){bkOpen(b.dataset.id);return}
   if(a==='bk-close'){bkClose();return}
@@ -2418,7 +2539,8 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='ArrowLeft'){go('prac',-1);resetPrac();resumed=false;render()}
   }
 });
-addEventListener('online',()=>{render();kick()});addEventListener('offline',render);
+addEventListener('online',()=>{render();kick();if(ready&&window.Hub)hubSync(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ready&&window.Hub&&HUBS.dirty&&Date.now()-HUBS.last>120e3)hubSync(true)});addEventListener('offline',render);
 
 /* ---------- start ---------- */
 let booted=false;
@@ -2465,6 +2587,7 @@ async function boot(){
   render();kick();if(S.ui.tab==='ana')loadDict();
   updateWatch();persistCheck(false).then(()=>{if(S.ui.tab==='save')render()});
   setTimeout(dictPrefetch,4000);
+  if(window.Hub&&Hub.enabled())setTimeout(()=>hubSync(true),3000);
 }
 (async()=>{
   let sid=null;try{sid=localStorage.getItem('fanyi-session')||sessionStorage.getItem('fanyi-session')}catch(e){}

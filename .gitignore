@@ -1,3 +1,9 @@
 node_modules/
 _site/
 dist/
+hub/cloudflare/wrangler.toml
+hub/cloudflare/.dev.vars
+hub/cloudflare/.wrangler/
+hub/netlify/node_modules/
+.netlify/
+hub/netlify/.netlify/
