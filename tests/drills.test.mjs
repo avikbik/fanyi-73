@@ -162,11 +162,37 @@ test('Test me on: Grammar in the app', async () => {
   await page.waitForSelector('.gdres.bad');
   assert.match(await page.textContent('.gdres'), /Here is the answer/);
 
-  // Daily review points to All cards for now
+  // Daily review: grammar points from the grammar books, one practice question each
   await page.click('[data-a="good"]');
   await page.evaluate(() => { S.ui.review = true; render(); });
-  assert.match(await page.textContent('#view'), /Grammar drills join Daily review/);
-  await page.click('[data-a="gd-all"]');
+  await page.waitForSelector('#rvCount');
+  assert.match(await page.textContent('#rvCount'), /grammar points? due today/);
+  assert.deepEqual(await page.$$eval('[data-rvb]', x => x.map(i => i.dataset.rvb)), ['npcr1g', 'npcr2g', 'npcr3g', 'gnpg'], 'only grammar books to choose');
+  assert.deepEqual(await page.evaluate(() => rvKeys()), ['npcr2g'], 'the grammar book already started');
+  await page.click('[data-a="rv-start"]');
+  await page.waitForSelector('.gdtype');
+  assert.equal(await page.$$eval('.gdbar', x => x.length), 0, 'no 10-question bar in Daily review');
+  assert.match(await page.textContent('#rvLeft'), /grammar points? left/);
+  const left0 = await page.evaluate(() => S.rv.q.ids.length - S.rv.q.pos);
+  const rid = await page.evaluate(() => curCard()[7]);
+  await answer(page, true);
+  assert.ok(await page.isVisible('.gdres.ok'));
+  await page.click('[data-a="rv-good"]');
+  const after = await page.evaluate(id => ({ left: S.rv.q ? S.rv.q.ids.length - S.rv.q.pos : 0, d: S.srs2.gr[id].d, today: Review.dayNum(), zh: !!S.srs[id] }), rid);
+  assert.equal(after.left, left0 - 1);
+  assert.ok(after.d > after.today, 'a right answer moves the point to a later day');
+  assert.equal(after.zh, false, 'the Chinese-way schedule is untouched');
+  // "I don't know" in Daily review shows the answer, then Again keeps it for today
+  if (after.left) {
+    await page.waitForSelector('.gdtype');
+    const rid2 = await page.evaluate(() => curCard()[7]);
+    await page.click('.gdbox [data-a="flip"]');
+    await page.waitForSelector('.gdres.bad');
+    await page.click('[data-a="rv-again"]');
+    assert.equal(await page.evaluate(id => S.srs2.gr[id].d === Review.dayNum() && S.rv.q.ids.at(-1) === id, rid2), true);
+  }
+  await page.click('[data-a="rv-end"]');
+  await page.evaluate(() => { S.ui.review = false; S.ui.filter = 'all'; render(); });
   await page.waitForSelector('.gdtype');
 
   // GNP Grammer: its drills work too, and the newspaper example stays on the back
