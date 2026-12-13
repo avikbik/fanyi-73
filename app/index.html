@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="review.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="review.js"></script><script src="sayit.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .ex{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .ex .zh{font-size:1.35rem;margin:0}
 .ex .sp{color:var(--mute);margin:2px 0}
-.ex .se{margin:0}.rvans .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.rvans small{font-size:.72rem;opacity:.75;font-weight:400}.rvsrc{margin:0 0 6px;font-size:.8rem;color:var(--mute,#666);text-align:center}.rvp{text-align:center;margin:0 0 8px}.rvstreak{text-align:center;margin:12px 0 0;font-weight:600}.rvset summary{cursor:pointer;font-weight:600}.rvl{display:flex;gap:8px;align-items:center;margin:8px 0}.rvbooks{columns:2 12em}.rvbooks .rvl{break-inside:avoid;margin:4px 0}.segn{display:inline-block;min-width:1.4em;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--bad,#c33);color:#fff;font-size:.72rem;line-height:1.5}
+.ex .se{margin:0}.say{margin:12px 0 0;padding:12px;border:1px solid var(--line,#dde);border-radius:14px;text-align:center}.saynow{margin:4px 0;font-weight:600}.saynow .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad,#c33);animation:sayp 1s infinite alternate}@keyframes sayp{to{opacity:.25}}.sayheard{min-height:1.6em;font-size:1.3rem;margin:6px 0}.sayres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}.sy{display:flex;flex-direction:column;align-items:center;min-width:3.2em;padding:6px 6px 4px;border-radius:10px;border:2px solid}.sy b{font-size:1.6rem;font-weight:400}.sy i{font-style:normal;font-size:.8rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.sy small{font-size:.66rem;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.sy.ok{border-color:var(--ok,#1a8);background:#e8f7f1}.sy.no{border-color:var(--bad,#c33);background:#fdecec}.sayscore{font-weight:600;margin:4px 0}.sayscore.good{color:var(--ok,#1a8)}.rvans .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.rvans small{font-size:.72rem;opacity:.75;font-weight:400}.rvsrc{margin:0 0 6px;font-size:.8rem;color:var(--mute,#666);text-align:center}.rvp{text-align:center;margin:0 0 8px}.rvstreak{text-align:center;margin:12px 0 0;font-weight:600}.rvset summary{cursor:pointer;font-weight:600}.rvl{display:flex;gap:8px;align-items:center;margin:8px 0}.rvbooks{columns:2 12em}.rvbooks .rvl{break-inside:avoid;margin:4px 0}.segn{display:inline-block;min-width:1.4em;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--bad,#c33);color:#fff;font-size:.72rem;line-height:1.5}
 .notes{border-top:1px solid var(--line);margin-top:14px;padding-top:6px;text-align:left}
 .notes>summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--accent,inherit)}
 .notes .nb{font-size:.95rem;line-height:1.55}
@@ -1643,6 +1643,64 @@ function rvView(){
   <p class="sub" style="margin:6px 0 0">Cards you remember come back after longer and longer gaps. Cards you miss come back today. Answering cards in All cards counts too.</p></div>`;
   return h+`<div class="panel">${rvSettings()}</div>`;
 }
+/* ---------- Say it: speak the card, checked offline by the speech pack (app/sayit.js) ---------- */
+// Uses the same offline recogniser as the Interpreter. Nothing is recorded or kept: the sound goes straight to the
+// recogniser on the phone and only the words it heard are shown.
+let SAY={id:null,mode:'word',st:'idle',heard:'',res:null,msg:''},SAYMIC=null;
+const sayTarget=(c,m)=>{const st=sentOf(c);return m==='sentence'&&st?{text:st[0],py:st[1]}:{text:c[0],py:c[1]}};
+const sayReadings=ch=>CED.map?(CED.map.get(ch)||[]).map(x=>x.p):[];
+function sayPacksOK(){const l=VP.list||[],g=id=>l.find(p=>p.id===id);return !!(g('engine')&&g('engine').current&&g('asr-para')&&g('asr-para').current)}
+function sayPanel(c){
+  if(SAY.id!==c[7])return'';
+  const st=sentOf(c),t=sayTarget(c,SAY.mode),r=SAY.res;
+  let h=`<div class="say" id="sayPanel" aria-live="polite">${st?`<div class="seg" style="margin:0 0 8px"><button data-a="say-mode" data-m="word" aria-pressed="${SAY.mode==='word'}">Word</button><button data-a="say-mode" data-m="sentence" aria-pressed="${SAY.mode==='sentence'}">Sentence</button></div>`:''}`;
+  if(SAY.st==='need')return h+`<p class="sub">Say it listens with the offline speech pack (about 83 MB, downloaded once). Download it in Settings → Voice packs, then come back to this card.</p><div class="row"><button class="btn primary" data-a="go-lib">Open Settings</button></div></div>`;
+  if(SAY.st==='prep')return h+`<p class="sub">Getting the speech recogniser ready…</p></div>`;
+  if(SAY.st==='listen')return h+`<p class="saynow"><span class="dot"></span> Listening… say <b class="hz">${esc(t.text)}</b></p><p class="sayheard hz" id="sayHeard">${esc(SAY.heard)}</p><div class="row"><button class="btn" data-a="say-stop">Stop</button></div></div>`;
+  if(SAY.st==='done'&&r){
+    const all=r.total&&r.right===r.total;
+    h+=`<div class="sayres hz">${r.items.map(x=>`<span class="sy ${x.ok?'ok':'no'}"><b>${esc(x.ch)}</b><i>${esc(x.py)}</i><small>${x.ok?(x.same?'sounds right':'✓'):x.got?'heard '+esc(x.got):'missed'}</small></span>`).join('')}</div>
+    <p class="sayscore ${all?'good':''}">${!r.heard?'I didn’t hear any Chinese. Hold the phone closer and try again.':all?`All ${r.total} right. 很好!`:`${r.right} of ${r.total} right. Listen, then try again.`}</p>
+    ${r.heard?`<p class="sub" style="margin:0">Heard: <span class="hz">${esc(r.heard)}</span></p>`:''}
+    <p class="hint" style="margin:6px 0 0">This checks the sounds of each character. Tone checking comes next.</p>`;
+  }
+  if(SAY.msg)h+=`<p class="err" role="alert">${esc(SAY.msg)}</p>`;
+  return h+`<div class="row"><button class="btn" data-a="${SAY.mode==='sentence'?'listen-s':'listen'}">Listen</button><button class="btn primary" data-a="say-go">🎤 ${SAY.st==='done'?'Try again':'Start'}</button></div></div>`;
+}
+function sayStopMic(){const m=SAYMIC;SAYMIC=null;if(!m)return;clearTimeout(m.timer);try{m.node.disconnect();m.src.disconnect()}catch(e){}m.stream.getTracks().forEach(t=>t.stop());m.ctx.close().catch(()=>{});m.w.removeEventListener('message',m.on)}
+async function sayFinish(c,extra){
+  if(!SAYMIC)return;const m=SAYMIC;sayStopMic();
+  let heard=m.lines.join('');
+  try{if(extra==null){const d=await ask1(m.w,{type:'flush'},'flushed');heard+=d.text||''}}catch(e){}
+  if(CED.state==='none')await loadDict().catch(()=>{});
+  const t=sayTarget(c,SAY.mode);
+  SAY.res=SayIt.check(t.text,t.py,heard,sayReadings);SAY.st='done';render();
+}
+async function sayGo(){
+  const c=curCard();if(!c||SAYMIC||SAY.st==='prep')return;
+  SAY={id:c[7],mode:SAY.id===c[7]?SAY.mode:'word',st:'prep',heard:'',res:null,msg:''};render();
+  if(!VP.ready){await voiceInit();}
+  if(!sayPacksOK()){SAY.st='need';render();return}
+  const w=worker('asr');
+  try{
+    await ask1(w,{type:'init'},'ready');
+    if(CED.state==='none')loadDict().catch(()=>{});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+    if(SAY.id!==c[7]||SAY.st!=='prep'){stream.getTracks().forEach(t=>t.stop());return}
+    const ctx=new AudioContext({sampleRate:16000}),src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1);
+    const t=sayTarget(c,SAY.mode);
+    const m={w,ctx,src,node,stream,lines:[],timer:0,on:null};
+    m.on=e=>{const d=e.data;if(SAYMIC!==m)return;
+      if(d.type==='partial'){SAY.heard=m.lines.join('')+d.text;const h=$('sayHeard');if(h)h.textContent=SAY.heard}
+      else if(d.type==='final'){m.lines.push(d.text);SAY.heard=m.lines.join('');if(SayIt.enough(t.text,SAY.heard))sayFinish(c,'');else{const h=$('sayHeard');if(h)h.textContent=SAY.heard}}};
+    w.addEventListener('message',m.on);
+    node.onaudioprocess=e=>{if(SAYMIC===m)w.postMessage({type:'audio',rate:ctx.sampleRate,samples:new Float32Array(e.inputBuffer.getChannelData(0))})};
+    src.connect(node);node.connect(ctx.destination);
+    m.timer=setTimeout(()=>sayFinish(c),SAY.mode==='sentence'?15000:6000);
+    SAYMIC=m;SAY.st='listen';render();
+  }catch(e){sayStopMic();SAY.st='idle';SAY.msg=e&&e.name==='NotAllowedError'?'Allow the microphone to use Say it.':'Say it couldn’t start: '+(e&&e.message||e);render()}
+}
+function sayReset(){sayStopMic();SAY={id:null,mode:'word',st:'idle',heard:'',res:null,msg:''}}
 /* The back of a card: the same in All cards, Still learning and Daily review. */
 function cardBack(c){
     const st=sentOf(c),can=SAMPLE&&navigator.onLine,busy=one.id===c[7];
@@ -1650,8 +1708,8 @@ function cardBack(c){
     ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p><p class="se">${esc(st[2])}</p></div>`:''}
     ${c[9]?`<details class="notes" open><summary>Detailed notes</summary><div class="nb">${c[9].replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')}</div></details>`:''}
     ${c[8]?`<div class="ex bookex"><p class="hint" style="margin:0 0 4px">From the book (newspaper)</p><p class="zh hz">${esc(c[8][0])}</p><p class="sp">${pyHTML(c[8][1])}</p><p class="se">${esc(c[8][2])}</p></div>`:''}
-    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}${c[8]?'<button class="btn" data-a="listen-b">Newspaper</button>':''}<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0],ANDROID))}">Pleco</a>${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
-    ${one.err&&!one.id?`<p class="err" role="alert">${esc(one.err)}</p>`:''}`;
+    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}${c[8]?'<button class="btn" data-a="listen-b">Newspaper</button>':''}${PWA?'<button class="btn" data-a="say-open">🎤 Say it</button>':''}<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0],ANDROID))}">Pleco</a>${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
+    ${one.err&&!one.id?`<p class="err" role="alert">${esc(one.err)}</p>`:''}${sayPanel(c)}`;
 }
 function cardsView(){
   if(S.ui.audio)return audView();
@@ -1888,6 +1946,7 @@ function render(){
   const at=$('anaText');if(at)ANA.text=at.value;const ad=$('anaDeck');if(ad)ANA.deck=ad.value;
   const ak=$('aiKey');if(ak){AI.key=ak.value;AI.model=$('aiModel').value}
   fixUI();stats();
+  if(SAY.id){const c=S.ui.tab==='cards'&&!S.ui.audio&&flipped?curCard():null;if(!c||c[7]!==SAY.id)sayReset()}
   if(AUD&&AUD.state.state!=='stop'&&!(S.ui.tab==='cards'&&S.ui.audio))AUD.stop();
   for(const t of['cards','int','ana','books','lib','save'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&S.ui.tab==='acct'));
   renderBar();
@@ -2008,6 +2067,10 @@ view.addEventListener('click',e=>{
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}
   else if(a==='listen-b'){const c=curCard();if(c&&c[8])say(c[8][0])}
+  else if(a==='say-open'){const c=curCard();if(!c)return;if(SAY.id===c[7]){sayReset()}else{sayReset();SAY.id=c[7]}render()}
+  else if(a==='say-go')sayGo();
+  else if(a==='say-stop'){const c=curCard();if(c)sayFinish(c)}
+  else if(a==='say-mode'){if(SAYMIC)return;SAY.mode=b.dataset.m;SAY.st='idle';SAY.res=null;render()}
   else if(a==='rv-start')rvStart();
   else if(a==='rv-end'){S.rv.q=null;flipped=false;save();render()}
   else if(a.startsWith('rv-'))rvAnswer(a.slice(3));

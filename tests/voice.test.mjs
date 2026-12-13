@@ -71,6 +71,11 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.fill('#auName', 'Voice'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
   await page.click('#authForm button[type=submit]');
   await page.waitForFunction(() => ready);
+  // Before the packs are downloaded, Say it on a card points to the speech pack.
+  await page.click('#tab-cards'); await page.click('[data-a="flip"] >> nth=0');
+  await page.click('[data-a="say-open"]'); await page.click('[data-a="say-go"]');
+  await page.waitForSelector('#sayPanel [data-a="go-lib"]', { timeout: 30000 });
+  assert.match(await page.textContent('#sayPanel'), /offline speech pack/);
   await page.click('#tab-lib');
   // Before the packs are downloaded, the Interpreter tab points to them.
   await page.click('#tab-int');
@@ -200,6 +205,38 @@ test('download all packs, run the speed test, then run it again offline', { time
   // Packs are stored once: nothing under models/ is copied into the app's offline cache.
   const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat());
   assert.ok(cached.length > 5 && !cached.some(u => u.includes('/models/')), cached.filter(u => u.includes('/models/')).join(' '));
+
+  // Say it on a flashcard, still offline: the test clip plays as the microphone and starts with 昨天是礼拜二.
+  await page.evaluate(() => { S.decks.sayt = { name: 'Say it test', cards: [['昨天是礼拜二', "zuótiān shì lǐbài'èr", 'Yesterday was Tuesday', '', '', '', '', 'sayt-1'], ['昨天事礼拜二', "zuótiān shì lǐbài'èr", 'same sounds', '', '', '', '', 'sayt-2'], ['明天是礼拜三', 'míngtiān shì lǐbàisān', 'Tomorrow is Wednesday', '', '', '', '', 'sayt-3']] }; save(); });
+  await page.click('#tab-cards');
+  await page.selectOption('#deckSel', 'sayt');
+  const sayOnce = async () => {
+    await page.click('[data-a="flip"] >> nth=0');
+    await page.click('[data-a="say-open"]'); await page.click('[data-a="say-go"]');
+    await page.waitForFunction(() => SAY.st === 'done', null, { timeout: 60000 });
+    return page.evaluate(() => SAY.res);
+  };
+  let said = await sayOnce();
+  assert.equal(said.heard, '昨天是礼拜二', JSON.stringify(said));
+  assert.deepEqual([said.right, said.total], [6, 6]);
+  assert.deepEqual(said.items.map(x => x.py), ['zuó', 'tiān', 'shì', 'lǐ', 'bài', 'èr']);
+  assert.match(await page.textContent('#sayPanel .sayscore'), /All 6 right/);
+  assert.equal(await page.$$eval('#sayPanel .sy.ok', l => l.length), 6);
+  await page.click('[data-a="good"]');
+  said = await sayOnce();
+  assert.equal(said.right, 6, 'a different character with the same sound counts');
+  assert.deepEqual(said.items.filter(x => x.same).map(x => [x.ch, x.got]), [['事', '是']]);
+  assert.match(await page.textContent('#sayPanel'), /sounds right/);
+  await page.click('[data-a="good"]');
+  said = await sayOnce();
+  assert.deepEqual(said.items.map(x => x.ok), [false, true, true, true, true, false], JSON.stringify(said));
+  assert.match(await page.textContent('#sayPanel .sayscore'), /4 of 6 right/);
+  assert.equal(await page.$$eval('#sayPanel .sy.no', l => l.length), 2);
+  // The microphone is off after each try, and moving to another card closes Say it.
+  assert.equal(await page.evaluate(() => SAYMIC), null);
+  await page.click('[data-a="prev"]');
+  assert.equal(await page.$('#sayPanel'), null);
+  await page.evaluate(() => { delete S.decks.sayt; S.ui.deck = 'starter'; save(); render(); });
 
   // Live interpreter, still offline: a typed sentence each way, then the test clip as the microphone.
   // The live interpreter is in its own Interpreter tab (the Speak tab is gone), not in Library.
