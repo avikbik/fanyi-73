@@ -1,0 +1,113 @@
+# NPCR2 Grammar practice sentences. One sentence per line:
+# card id ‖ Chinese, pieces split by " / ", gap words in [ ] ‖ pinyin ‖ English ‖ 3 wrong choices split by " ; "
+npcr2g-15-1 ‖ 她 / 汉字 / 写[得] / 很漂亮 / 。 ‖ Tā Hànzì xiě de hěn piàoliang. ‖ She writes characters beautifully. ‖ 的 ; 地 ; 了
+npcr2g-15-1 ‖ 我爸爸 / 开车 / 开[得] / 不快 / 。 ‖ Wǒ bàba kāi chē kāi de bú kuài. ‖ My father doesn't drive fast. ‖ 的 ; 地 ; 了
+npcr2g-15-1 ‖ 你 / 昨天 / 睡[得] / 好不好 / ？ ‖ Nǐ zuótiān shuì de hǎo bu hǎo? ‖ Did you sleep well last night? ‖ 的 ; 地 ; 了
+npcr2g-15-2 ‖ 他 / 回 / 家 / [了] / 。 ‖ Tā huí jiā le. ‖ He has gone home. ‖ 的 ; 着 ; 吗
+npcr2g-15-2 ‖ 我 / 买 / 票 / [了] / 。 ‖ Wǒ mǎi piào le. ‖ I've bought the tickets. ‖ 的 ; 着 ; 呢
+npcr2g-15-2 ‖ 你 / 吃饭 / [了] / 吗 / ？ ‖ Nǐ chī fàn le ma? ‖ Have you eaten? ‖ 的 ; 着 ; 过了
+npcr2g-15-3 ‖ 请你 / [等一等] / 。 ‖ Qǐng nǐ děng yi děng. ‖ Please wait a moment. ‖ 等等一 ; 一等等 ; 等一个等
+npcr2g-15-3 ‖ 我 / [看看] / 你的照片 / ， / 好吗 / ？ ‖ Wǒ kànkan nǐ de zhàopiàn, hǎo ma? ‖ Can I have a look at your photos? ‖ 看看看 ; 看一看看 ; 一看看
+npcr2g-15-3 ‖ 你 / 给我们 / [介绍介绍] / 吧 / 。 ‖ Nǐ gěi wǒmen jièshao jièshao ba. ‖ Tell us a bit about it. ‖ 介介绍绍 ; 介绍一介绍一 ; 介绍绍
+npcr2g-15-4 ‖ 这个 / 电脑 / [六千五百] / 块钱 / 。 ‖ Zhège diànnǎo liùqiān wǔbǎi kuài qián. ‖ This computer costs 6,500 yuan. ‖ 六千五 ; 六千零五 ; 六百五千
+npcr2g-15-4 ‖ 我们学校 / 有 / [一万] / 个学生 / 。 ‖ Wǒmen xuéxiào yǒu yíwàn ge xuésheng. ‖ Our school has 10,000 students. ‖ 十千 ; 一千千 ; 百百
+npcr2g-15-4 ‖ 我换了 / [三百零八] / 块钱 / 。 ‖ Wǒ huànle sānbǎi líng bā kuài qián. ‖ I changed 308 yuan. ‖ 三百八 ; 三百十八 ; 三零八
+npcr2g-16-1 ‖ 你 / 快 / 下[来] / 吧 / ！ ‖ Nǐ kuài xiàlai ba! ‖ Come down quickly! (to someone above you) ‖ 去 ; 了 ; 过
+npcr2g-16-1 ‖ 他 / 回[去] / 了 / 。 ‖ Tā huíqu le. ‖ He has gone back. (away from here) ‖ 来过 ; 着 ; 得
+npcr2g-16-1 ‖ 外边 / 冷 / ， / 你 / 进[来] / 吧 / 。 ‖ Wàibian lěng, nǐ jìnlai ba. ‖ It's cold outside, come in. ‖ 去 ; 着 ; 得
+npcr2g-16-2 ‖ 我 / [把] / 词典 / 带来了 / 。 ‖ Wǒ bǎ cídiǎn dàilai le. ‖ I've brought the dictionary. ‖ 被 ; 给 ; 对
+npcr2g-16-2 ‖ 他 / [把] / 我的自行车 / 骑走了 / 。 ‖ Tā bǎ wǒ de zìxíngchē qízǒu le. ‖ He rode my bike away. ‖ 被 ; 给 ; 对
+npcr2g-16-2 ‖ 你 / [把] / 这件事 / 告诉老师了 / 吗 / ？ ‖ Nǐ bǎ zhè jiàn shì gàosu lǎoshī le ma? ‖ Have you told the teacher about this? ‖ 被 ; 给 ; 跟
+npcr2g-16-3 ‖ 我 / 等了 / [二十分钟] / 。 ‖ Wǒ děngle èrshí fēnzhōng. ‖ I waited for twenty minutes. ‖ 二十分 ; 二十点钟 ; 分钟二十
+npcr2g-16-3 ‖ 他 / 在中国 / 住了 / [一年] / 。 ‖ Tā zài Zhōngguó zhùle yì nián. ‖ He lived in China for a year. ‖ 一个年 ; 年一 ; 一年个
+npcr2g-16-3 ‖ 我们 / 休息了 / [一个星期] / 。 ‖ Wǒmen xiūxile yí ge xīngqī. ‖ We rested for a week. ‖ 一星期个 ; 星期一 ; 一个星期一
+npcr2g-17-1 ‖ 这本书 / 是 / [我的] / 。 ‖ Zhè běn shū shì wǒ de. ‖ This book is mine. ‖ 我 ; 的我 ; 我是
+npcr2g-17-1 ‖ 我 / 不要 / 大的 / ， / 要 / [小的] / 。 ‖ Wǒ bú yào dà de, yào xiǎo de. ‖ I don't want the big one, I want the small one. ‖ 小 ; 的小 ; 小是
+npcr2g-17-1 ‖ 这件 / 是 / [丝绸的] / 吗 / ？ ‖ Zhè jiàn shì sīchóu de ma? ‖ Is this one silk? ‖ 的丝绸 ; 丝绸 ; 丝绸是
+npcr2g-17-2 ‖ 今天 / [比] / 昨天 / 冷 / 。 ‖ Jīntiān bǐ zuótiān lěng. ‖ Today is colder than yesterday. ‖ 跟 ; 很 ; 有比
+npcr2g-17-2 ‖ 我哥哥 / [比] / 我 / 高 / 。 ‖ Wǒ gēge bǐ wǒ gāo. ‖ My older brother is taller than me. ‖ 跟 ; 很 ; 是
+npcr2g-17-2 ‖ 坐地铁 / [比] / 坐出租车 / 便宜 / 。 ‖ Zuò dìtiě bǐ zuò chūzūchē piányi. ‖ The subway is cheaper than a taxi. ‖ 跟 ; 很 ; 对
+npcr2g-17-3 ‖ 我 / 比 / 他 / 大 / [两岁] / 。 ‖ Wǒ bǐ tā dà liǎng suì. ‖ I'm two years older than him. ‖ 很两岁 ; 二岁 ; 两个岁
+npcr2g-17-3 ‖ 这件 / 比 / 那件 / 贵 / [多了] / 。 ‖ Zhè jiàn bǐ nà jiàn guì duō le. ‖ This one is much more expensive than that one. ‖ 很多 ; 非常 ; 太多
+npcr2g-17-3 ‖ 今天 / 比 / 昨天 / 暖和 / [一点儿] / 。 ‖ Jīntiān bǐ zuótiān nuǎnhuo yìdiǎnr. ‖ Today is a bit warmer than yesterday. ‖ 有一点儿 ; 很 ; 一下儿
+npcr2g-18-1 ‖ 这个汉字 / 我 / 写[错] / 了 / 。 ‖ Zhège Hànzì wǒ xiěcuò le. ‖ I wrote this character wrong. ‖ 得 ; 着 ; 过
+npcr2g-18-1 ‖ 老师的话 / 你 / 听[懂] / 了 / 吗 / ？ ‖ Lǎoshī de huà nǐ tīngdǒng le ma? ‖ Did you understand what the teacher said? ‖ 得 ; 着 ; 见过
+npcr2g-18-1 ‖ 我 / 吃[完] / 饭 / 就 / 去 / 。 ‖ Wǒ chīwán fàn jiù qù. ‖ I'll go as soon as I've finished eating. ‖ 得 ; 着 ; 过
+npcr2g-18-2 ‖ 请 / 把 / 那本书 / 给[我] / 。 ‖ Qǐng bǎ nà běn shū gěi wǒ. ‖ Please give me that book. ‖ 我给 ; 在我 ; 跟我
+npcr2g-18-2 ‖ 他 / 把 / 照片 / 寄[到] / 中国 / 了 / 。 ‖ Tā bǎ zhàopiàn jìdào Zhōngguó le. ‖ He has posted the photos to China. ‖ 得 ; 着 ; 过
+npcr2g-18-2 ‖ 你 / 把 / 椅子 / 搬[来] / 吧 / 。 ‖ Nǐ bǎ yǐzi bānlai ba. ‖ Bring the chair over here. ‖ 得 ; 着 ; 过
+npcr2g-18-3 ‖ 这件毛衣 / [是] / 我妈妈的 / 。 ‖ Zhè jiàn máoyī shì wǒ māma de. ‖ This sweater is my mother's. ‖ 有 ; 在 ; 很
+npcr2g-18-3 ‖ 那辆 / 红色的 / 自行车 / [是] / 他的 / 。 ‖ Nà liàng hóngsè de zìxíngchē shì tā de. ‖ That red bike is his. ‖ 有 ; 在 ; 很
+npcr2g-18-3 ‖ 这些书 / [都是] / 图书馆的 / 。 ‖ Zhèxiē shū dōu shì túshūguǎn de. ‖ These books all belong to the library. ‖ 是都 ; 都在 ; 都有
+npcr2g-19-1 ‖ 我的 / 跟 / 你的 / [一样] / 。 ‖ Wǒ de gēn nǐ de yíyàng. ‖ Mine is the same as yours. ‖ 比 ; 一个 ; 一起
+npcr2g-19-1 ‖ 北京的天气 / 跟 / 上海的 / [不一样] / 。 ‖ Běijīng de tiānqì gēn Shànghǎi de bù yíyàng. ‖ Beijing's weather is different from Shanghai's. ‖ 没一样 ; 一样不 ; 不比
+npcr2g-19-1 ‖ 他 / 跟 / 他哥哥 / [一样] / 高 / 。 ‖ Tā gēn tā gēge yíyàng gāo. ‖ He is as tall as his older brother. ‖ 比 ; 一起 ; 一点儿
+npcr2g-19-2 ‖ 我 / 等了 / 半个小时 / [了] / 。 ‖ Wǒ děngle bàn ge xiǎoshí le. ‖ I've been waiting for half an hour (and still am). ‖ 的 ; 着 ; 过
+npcr2g-19-2 ‖ 他 / 学了 / [三年] / 中文了 / 。 ‖ Tā xuéle sān nián Zhōngwén le. ‖ He has been learning Chinese for three years. ‖ 三个年 ; 年三 ; 三年的
+npcr2g-19-2 ‖ 我们 / 认识 / [十年] / 了 / 。 ‖ Wǒmen rènshi shí nián le. ‖ We have known each other for ten years. ‖ 十个年 ; 年十 ; 十年的
+npcr2g-19-3 ‖ 我 / [坐] / 地铁 / 去 / 学校 / 。 ‖ Wǒ zuò dìtiě qù xuéxiào. ‖ I go to school by subway. ‖ 在 ; 跟 ; 用坐
+npcr2g-19-3 ‖ 他 / [用] / 汉语 / 写信 / 。 ‖ Tā yòng Hànyǔ xiě xìn. ‖ He writes letters in Chinese. ‖ 在 ; 跟 ; 给
+npcr2g-19-3 ‖ 我们 / [骑] / 自行车 / 去 / 公园 / 。 ‖ Wǒmen qí zìxíngchē qù gōngyuán. ‖ We're riding bikes to the park. ‖ 坐 ; 在 ; 跟
+npcr2g-20-1 ‖ 我 / [昨天] / 在书店 / 买了 / 一本词典 / 。 ‖ Wǒ zuótiān zài shūdiàn mǎile yì běn cídiǎn. ‖ I bought a dictionary at the bookshop yesterday. ‖ 在昨天 ; 昨天的 ; 是昨天
+npcr2g-20-1 ‖ 他 / 汉字 / 写得 / [非常好] / 。 ‖ Tā Hànzì xiě de fēicháng hǎo. ‖ He writes characters extremely well. ‖ 好非常 ; 非常的好 ; 很非常
+npcr2g-20-1 ‖ [我的] / 中国朋友 / 明天 / 来 / 。 ‖ Wǒ de Zhōngguó péngyou míngtiān lái. ‖ My Chinese friend is coming tomorrow. ‖ 的我 ; 我是 ; 我在
+npcr2g-20-2 ‖ 老师 / [给] / 我们 / 一张地图 / 。 ‖ Lǎoshī gěi wǒmen yì zhāng dìtú. ‖ The teacher gives us a map. ‖ 在 ; 跟 ; 是
+npcr2g-20-2 ‖ 我 / 去 / 邮局 / [寄] / 包裹 / 。 ‖ Wǒ qù yóujú jì bāoguǒ. ‖ I'm going to the post office to send a parcel. ‖ 在 ; 是 ; 跟
+npcr2g-20-2 ‖ 妈妈 / [让] / 我 / 早点儿 / 睡觉 / 。 ‖ Māma ràng wǒ zǎo diǎnr shuìjiào. ‖ Mum tells me to go to bed earlier. ‖ 在 ; 跟 ; 是
+npcr2g-21-1 ‖ 我 / [是] / 去年 / 来中国 / [的] / 。 ‖ Wǒ shì qùnián lái Zhōngguó de. ‖ It was last year that I came to China. ‖ 是…了 ; 在…的 ; 有…的
+npcr2g-21-1 ‖ 你 / [是] / 在哪儿 / 学的汉语 / ？ ‖ Nǐ shì zài nǎr xué de Hànyǔ? ‖ Where did you learn Chinese? ‖ 有 ; 在 ; 很
+npcr2g-21-1 ‖ 他们 / [是] / 坐火车 / 来[的] / 。 ‖ Tāmen shì zuò huǒchē lái de. ‖ They came by train. ‖ 是…了 ; 在…的 ; 有…的
+npcr2g-21-2 ‖ 银行 / 在 / 邮局 / [旁边] / 。 ‖ Yínháng zài yóujú pángbiān. ‖ The bank is next to the post office. ‖ 旁 ; 边旁 ; 在旁边
+npcr2g-21-2 ‖ 书 / 在 / 桌子 / [上边] / 。 ‖ Shū zài zhuōzi shàngbian. ‖ The book is on the table. ‖ 边上 ; 上面边 ; 在上
+npcr2g-21-2 ‖ 学校 / [东边] / 有 / 一个公园 / 。 ‖ Xuéxiào dōngbian yǒu yí ge gōngyuán. ‖ There is a park to the east of the school. ‖ 边东 ; 东方边 ; 在东
+npcr2g-21-3 ‖ 我的词典 / [在] / 书包里 / 。 ‖ Wǒ de cídiǎn zài shūbāo li. ‖ My dictionary is in my schoolbag. ‖ 有 ; 是 ; 很
+npcr2g-21-3 ‖ 桌子上 / [有] / 一杯茶 / 。 ‖ Zhuōzi shang yǒu yì bēi chá. ‖ There is a cup of tea on the table. ‖ 在 ; 很 ; 了
+npcr2g-21-3 ‖ 图书馆 / 前边 / [是] / 一个小花园 / 。 ‖ Túshūguǎn qiánbian shì yí ge xiǎo huāyuán. ‖ In front of the library is a small garden. ‖ 在 ; 很 ; 了
+npcr2g-22-1 ‖ 我 / 去[过] / 上海 / 。 ‖ Wǒ qùguo Shànghǎi. ‖ I've been to Shanghai. ‖ 着 ; 得 ; 在
+npcr2g-22-1 ‖ 你 / 吃[过] / 烤鸭 / 没有 / ？ ‖ Nǐ chīguo kǎoyā méiyǒu? ‖ Have you ever eaten roast duck? ‖ 着 ; 得 ; 在
+npcr2g-22-1 ‖ 他 / 没 / 学[过] / 中国画 / 。 ‖ Tā méi xuéguo Zhōngguó huà. ‖ He has never studied Chinese painting. ‖ 着 ; 了 ; 得
+npcr2g-22-2 ‖ 这个电影 / 我 / 看了 / [三遍] / 。 ‖ Zhège diànyǐng wǒ kànle sān biàn. ‖ I've seen this film three times (all the way through). ‖ 三个 ; 三点 ; 三张
+npcr2g-22-2 ‖ 我 / 去过 / [两次] / 长城 / 。 ‖ Wǒ qùguo liǎng cì Chángchéng. ‖ I've been to the Great Wall twice. ‖ 两个 ; 二次 ; 两张
+npcr2g-22-2 ‖ 你 / 来 / [一下儿] / ， / 好吗 / ？ ‖ Nǐ lái yíxiàr, hǎo ma? ‖ Could you come here for a moment? ‖ 一点儿 ; 一次儿 ; 一个
+npcr2g-22-3 ‖ [虽然] / 很累 / ， / 但是 / 他很高兴 / 。 ‖ Suīrán hěn lèi, dànshì tā hěn gāoxìng. ‖ Although he's tired, he is very happy. ‖ 因为 ; 如果 ; 不但
+npcr2g-22-3 ‖ 这件衣服 / 虽然很漂亮 / ， / [可是] / 太贵了 / 。 ‖ Zhè jiàn yīfu suīrán hěn piàoliang, kěshì tài guì le. ‖ This dress is pretty, but it's too expensive. ‖ 所以 ; 而且 ; 就
+npcr2g-22-3 ‖ 他 / [虽然] / 是外国人 / ， / 但是汉语说得很好 / 。 ‖ Tā suīrán shì wàiguó rén, dànshì Hànyǔ shuō de hěn hǎo. ‖ Although he's a foreigner, he speaks Chinese very well. ‖ 因为 ; 如果 ; 不但
+npcr2g-23-1 ‖ 飞机 / [快要] / 起飞 / [了] / 。 ‖ Fēijī kuài yào qǐfēi le. ‖ The plane is about to take off. ‖ 快要…的 ; 快…过 ; 正在…了
+npcr2g-23-1 ‖ 新年 / [就要] / 到 / [了] / 。 ‖ Xīnnián jiù yào dào le. ‖ New Year is coming soon. ‖ 就要…的 ; 正在…了 ; 就…过
+npcr2g-23-1 ‖ 我们 / 明天 / [就要] / 考试 / [了] / 。 ‖ Wǒmen míngtiān jiù yào kǎoshì le. ‖ We have an exam tomorrow. ‖ 快要…了 ; 正在…呢 ; 就要…的
+npcr2g-23-2 ‖ 他 / 从楼上 / 走[下来] / 了 / 。 ‖ Tā cóng lóu shang zǒu xiàlai le. ‖ He came down from upstairs. ‖ 下去来 ; 来下 ; 下了来
+npcr2g-23-2 ‖ 你 / 把书 / 拿[出来] / 吧 / 。 ‖ Nǐ bǎ shū ná chūlai ba. ‖ Take out your book. ‖ 来出 ; 出去来 ; 出了来
+npcr2g-23-2 ‖ 他们 / 跑[回去] / 了 / 。 ‖ Tāmen pǎo huíqu le. ‖ They ran back. ‖ 去回 ; 回来去 ; 回了去
+npcr2g-23-3 ‖ 信 / 已经 / [写好了] / 。 ‖ Xìn yǐjīng xiěhǎo le. ‖ The letter has been written. ‖ 被写好了 ; 写得好了 ; 好写了
+npcr2g-23-3 ‖ 饭 / [做好了] / ， / 快来吃吧 / 。 ‖ Fàn zuòhǎo le, kuài lái chī ba. ‖ The food's ready, come and eat. ‖ 被做好了 ; 做得好了 ; 好做了
+npcr2g-23-3 ‖ 房间 / [打扫干净了] / 。 ‖ Fángjiān dǎsǎo gānjìng le. ‖ The room has been cleaned. ‖ 被干净打扫了 ; 干净打扫了 ; 打扫得干净
+npcr2g-24-1 ‖ 天 / 黑 / [了] / 。 ‖ Tiān hēi le. ‖ It's got dark. ‖ 的 ; 着 ; 过
+npcr2g-24-1 ‖ 我 / 现在 / 不 / 喝咖啡 / [了] / 。 ‖ Wǒ xiànzài bù hē kāfēi le. ‖ I don't drink coffee any more. ‖ 的 ; 着 ; 呢
+npcr2g-24-1 ‖ 他 / 是 / 大学生 / [了] / 。 ‖ Tā shì dàxuéshēng le. ‖ He's a university student now. ‖ 的 ; 着 ; 过
+npcr2g-24-2 ‖ 他 / [正在] / 打电话 / [呢] / 。 ‖ Tā zhèngzài dǎ diànhuà ne. ‖ He's on the phone right now. ‖ 正在…了 ; 就要…呢 ; 已经…呢
+npcr2g-24-2 ‖ 妈妈 / [在] / 做饭 / 。 ‖ Māma zài zuò fàn. ‖ Mum is cooking. ‖ 是 ; 有 ; 过
+npcr2g-24-2 ‖ 你 / [在] / 看 / 什么 / 呢 / ？ ‖ Nǐ zài kàn shénme ne? ‖ What are you reading? ‖ 是 ; 有 ; 过
+npcr2g-24-3 ‖ 她 / [不但] / 漂亮 / ， / 而且 / 聪明 / 。 ‖ Tā búdàn piàoliang, érqiě cōngming. ‖ She's not only pretty but also clever. ‖ 虽然 ; 因为 ; 如果
+npcr2g-24-3 ‖ 这个饭馆 / 不但便宜 / ， / [而且] / 好吃 / 。 ‖ Zhège fànguǎn búdàn piányi, érqiě hǎochī. ‖ This restaurant is not only cheap but also good. ‖ 但是 ; 所以 ; 就
+npcr2g-24-3 ‖ 他 / [不但] / 会唱歌 / ， / 而且 / 会跳舞 / 。 ‖ Tā búdàn huì chàng gē, érqiě huì tiàowǔ. ‖ He can not only sing but also dance. ‖ 虽然 ; 因为 ; 如果
+npcr2g-25-1 ‖ 门 / 开[着] / 。 ‖ Mén kāizhe. ‖ The door is open. ‖ 过 ; 得 ; 在
+npcr2g-25-1 ‖ 他 / 笑[着] / 说 / ： / "你好！" ‖ Tā xiàozhe shuō: "Nǐ hǎo!" ‖ He said "Hello!" with a smile. ‖ 过 ; 得 ; 了过
+npcr2g-25-1 ‖ 她 / 穿[着] / 一件红衣服 / 。 ‖ Tā chuānzhe yí jiàn hóng yīfu. ‖ She's wearing a red dress. ‖ 过 ; 得 ; 在
+npcr2g-25-2 ‖ 我的钱包 / [被] / 小偷 / 偷走了 / 。 ‖ Wǒ de qiánbāo bèi xiǎotōu tōuzǒu le. ‖ My wallet was stolen by a thief. ‖ 把 ; 给我 ; 对
+npcr2g-25-2 ‖ 蛋糕 / [被] / 弟弟 / 吃完了 / 。 ‖ Dàngāo bèi dìdi chīwán le. ‖ The cake was eaten up by my little brother. ‖ 把 ; 跟 ; 对
+npcr2g-25-2 ‖ 他 / [被] / 老师 / 叫走了 / 。 ‖ Tā bèi lǎoshī jiàozǒu le. ‖ He was called away by the teacher. ‖ 把 ; 跟 ; 对
+npcr2g-25-3 ‖ 请 / 把车 / 停[在] / 这儿 / 。 ‖ Qǐng bǎ chē tíng zài zhèr. ‖ Please park the car here. ‖ 得 ; 着 ; 过
+npcr2g-25-3 ‖ 我们 / 走[到] / 公园 / 了 / 。 ‖ Wǒmen zǒudào gōngyuán le. ‖ We walked as far as the park. ‖ 得 ; 着 ; 过
+npcr2g-25-3 ‖ 他 / 住[在] / 八号楼 / 。 ‖ Tā zhù zài bā hào lóu. ‖ He lives in Building 8. ‖ 得 ; 着 ; 过
+npcr2g-25-4 ‖ [如果] / 你有时间 / ， / 就来我家吧 / 。 ‖ Rúguǒ nǐ yǒu shíjiān, jiù lái wǒ jiā ba. ‖ If you have time, come to my place. ‖ 虽然 ; 因为 ; 不但
+npcr2g-25-4 ‖ 如果 / 下雨 / ， / 我们 / [就] / 不去了 / 。 ‖ Rúguǒ xià yǔ, wǒmen jiù bú qù le. ‖ If it rains, we won't go. ‖ 但是 ; 而且 ; 可是
+npcr2g-25-4 ‖ [如果] / 你不舒服 / ， / 就去看医生 / 。 ‖ Rúguǒ nǐ bù shūfu, jiù qù kàn yīshēng. ‖ If you don't feel well, go and see a doctor. ‖ 虽然 ; 因为 ; 不但
+npcr2g-26-1 ‖ 这本书 / 是 / [谁] / 写的 / ？ ‖ Zhè běn shū shì shéi xiě de? ‖ Who wrote this book? ‖ 哪儿 ; 什么时候 ; 怎么
+npcr2g-26-1 ‖ 我 / [把] / 作业 / 做完了 / 。 ‖ Wǒ bǎ zuòyè zuòwán le. ‖ I've finished my homework. ‖ 被 ; 给 ; 对
+npcr2g-26-1 ‖ 他的自行车 / [被] / 朋友 / 骑走了 / 。 ‖ Tā de zìxíngchē bèi péngyou qízǒu le. ‖ His bike was ridden off by a friend. ‖ 把 ; 给他 ; 对
+npcr2g-26-2 ‖ 我 / 看[过] / 这个电影 / 。 ‖ Wǒ kànguo zhège diànyǐng. ‖ I've seen this film before. ‖ 着 ; 在 ; 要
+npcr2g-26-2 ‖ 他 / [正在] / 上课 / 呢 / 。 ‖ Tā zhèngzài shàngkè ne. ‖ He's in class right now. ‖ 已经 ; 过 ; 了
+npcr2g-26-2 ‖ 墙上 / 挂[着] / 一张地图 / 。 ‖ Qiáng shang guàzhe yì zhāng dìtú. ‖ A map is hanging on the wall. ‖ 过 ; 在 ; 得
+npcr2g-26-3 ‖ 他 / 跑[得] / 很快 / 。 ‖ Tā pǎo de hěn kuài. ‖ He runs fast. ‖ 的 ; 地 ; 了
+npcr2g-26-3 ‖ 我 / 听[懂] / 了 / 。 ‖ Wǒ tīngdǒng le. ‖ I understood (what I heard). ‖ 得 ; 着 ; 过
+npcr2g-26-3 ‖ 他们 / 走[进来] / 了 / 。 ‖ Tāmen zǒu jìnlai le. ‖ They walked in. ‖ 来进 ; 进去来 ; 进了来

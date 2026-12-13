@@ -1,0 +1,101 @@
+# NPCR1 Grammar practice sentences. One sentence per line:
+# card id ‖ Chinese, pieces split by " / ", gap words in [ ] ‖ pinyin ‖ English ‖ 3 wrong choices split by " ; "
+npcr1g-1-1 ‖ 我 / [很] / 忙 / 。 ‖ Wǒ hěn máng. ‖ I'm very busy. ‖ 是 ; 吗 ; 呢
+npcr1g-1-1 ‖ 他 / [学习] / 汉语 / 。 ‖ Tā xuéxí Hànyǔ. ‖ He studies Chinese. ‖ 汉语学习 ; 很学习 ; 学习吗
+npcr1g-1-1 ‖ [我们] / 都 / 很好 / 。 ‖ Wǒmen dōu hěn hǎo. ‖ We are all well. ‖ 都我们 ; 很我们 ; 我们吗
+npcr1g-2-1 ‖ 我爸爸 / [很] / 忙 / 。 ‖ Wǒ bàba hěn máng. ‖ My dad is very busy. ‖ 是 ; 有 ; 在
+npcr1g-2-1 ‖ 今天 / 天气 / [很] / 好 / 。 ‖ Jīntiān tiānqì hěn hǎo. ‖ The weather is very good today. ‖ 是 ; 吗 ; 的
+npcr1g-2-1 ‖ 汉语 / [不] / 难 / 。 ‖ Hànyǔ bù nán. ‖ Chinese isn't difficult. ‖ 没 ; 是 ; 吗
+npcr1g-2-2 ‖ 你 / 累 / [吗] / ？ ‖ Nǐ lèi ma? ‖ Are you tired? ‖ 呢 ; 的 ; 了
+npcr1g-2-2 ‖ 你哥哥 / 也 / 忙 / [吗] / ？ ‖ Nǐ gēge yě máng ma? ‖ Is your older brother busy too? ‖ 呢 ; 吧 ; 的
+npcr1g-2-2 ‖ 你 / 是 / 学生 / [吗] / ？ ‖ Nǐ shì xuésheng ma? ‖ Are you a student? ‖ 呢 ; 的 ; 很
+npcr1g-4-1 ‖ 我 / [是] / 学生 / 。 ‖ Wǒ shì xuésheng. ‖ I am a student. ‖ 很 ; 有 ; 在
+npcr1g-4-1 ‖ 这 / [是] / 我朋友 / 。 ‖ Zhè shì wǒ péngyou. ‖ This is my friend. ‖ 很 ; 在 ; 有
+npcr1g-4-1 ‖ 他 / [不是] / 中国人 / 。 ‖ Tā bú shì Zhōngguó rén. ‖ He isn't Chinese. ‖ 没是 ; 是不 ; 不很
+npcr1g-5-1 ‖ 他 / 是 / [谁] / ？ ‖ Tā shì shéi? ‖ Who is he? ‖ 哪儿 ; 怎么样 ; 吗
+npcr1g-5-1 ‖ 你 / 去 / [哪儿] / ？ ‖ Nǐ qù nǎr? ‖ Where are you going? ‖ 谁 ; 什么 ; 怎么样
+npcr1g-5-1 ‖ 这个 / 餐厅 / [怎么样] / ？ ‖ Zhège cāntīng zěnmeyàng? ‖ How is this dining hall? ‖ 什么 ; 哪儿 ; 谁
+npcr1g-6-1 ‖ 我们 / [喝] / 咖啡 / 。 ‖ Wǒmen hē kāfēi. ‖ We drink coffee. ‖ 很 ; 是 ; 在
+npcr1g-6-1 ‖ 她 / [不] / 吃 / 肉 / 。 ‖ Tā bù chī ròu. ‖ She doesn't eat meat. ‖ 没是 ; 很 ; 吗
+npcr1g-6-1 ‖ 林娜 / [看] / 中文书 / 。 ‖ Lín Nà kàn Zhōngwén shū. ‖ Lin Na reads Chinese books. ‖ 很 ; 是 ; 有书
+npcr1g-7-1 ‖ 这是 / [老师的] / 书 / 。 ‖ Zhè shì lǎoshī de shū. ‖ This is the teacher's book. ‖ 老师 ; 的老师 ; 老师是
+npcr1g-7-1 ‖ 他是 / [我的] / 中国朋友 / 。 ‖ Tā shì wǒ de Zhōngguó péngyou. ‖ He is my Chinese friend. ‖ 的我 ; 我是 ; 我很
+npcr1g-7-1 ‖ [你们的] / 老师 / 是 / 哪国人 / ？ ‖ Nǐmen de lǎoshī shì nǎ guó rén? ‖ Which country is your teacher from? ‖ 的你们 ; 你们是 ; 你们吗
+npcr1g-7-2 ‖ 你 / [喝不喝] / 咖啡 / ？ ‖ Nǐ hē bu hē kāfēi? ‖ Do you drink coffee? ‖ 喝吗喝 ; 不喝喝 ; 喝也喝
+npcr1g-7-2 ‖ 这个 / 汉字 / [难不难] / ？ ‖ Zhège Hànzì nán bu nán? ‖ Is this character difficult? ‖ 难吗难 ; 不难难 ; 很难不
+npcr1g-7-2 ‖ 你妈妈 / [是不是] / 医生 / ？ ‖ Nǐ māma shì bu shì yīshēng? ‖ Is your mother a doctor? ‖ 是吗是 ; 不是是 ; 是也是
+npcr1g-7-3 ‖ 我 / 是 / 学生 / ， / 你 / [呢] / ？ ‖ Wǒ shì xuésheng, nǐ ne? ‖ I'm a student, and you? ‖ 吗 ; 的 ; 吧
+npcr1g-7-3 ‖ 我 / 喝 / 茶 / ， / 你 / [呢] / ？ ‖ Wǒ hē chá, nǐ ne? ‖ I'll have tea. What about you? ‖ 吗 ; 了 ; 的
+npcr1g-7-3 ‖ 我的书 / 在这儿 / ， / 你的 / [呢] / ？ ‖ Wǒ de shū zài zhèr, nǐ de ne? ‖ My book is here. Where's yours? ‖ 吗 ; 吧 ; 的
+npcr1g-7-4 ‖ 他们 / [也都] / 是 / 学生 / 。 ‖ Tāmen yě dōu shì xuésheng. ‖ They are all students too. ‖ 都也 ; 也是都 ; 都是也
+npcr1g-7-4 ‖ 我 / [也] / 认识 / 他 / 。 ‖ Wǒ yě rènshi tā. ‖ I know him too. ‖ 都 ; 很 ; 是
+npcr1g-7-4 ‖ 我们 / [都] / 喜欢 / 喝茶 / 。 ‖ Wǒmen dōu xǐhuan hē chá. ‖ We all like drinking tea. ‖ 也是 ; 很 ; 呢
+npcr1g-8-1 ‖ 我爷爷 / 今年 / [八十] / 岁 / 。 ‖ Wǒ yéye jīnnián bāshí suì. ‖ My grandpa is eighty this year. ‖ 十八 ; 八百 ; 八十个
+npcr1g-8-1 ‖ 我们学院 / 有 / [九十九] / 个老师 / 。 ‖ Wǒmen xuéyuàn yǒu jiǔshíjiǔ ge lǎoshī. ‖ Our institute has ninety-nine teachers. ‖ 九九十 ; 十九九 ; 九十九十
+npcr1g-8-1 ‖ 这本书 / 有 / [一百] / 页 / 。 ‖ Zhè běn shū yǒu yìbǎi yè. ‖ This book has a hundred pages. ‖ 十十 ; 一十百 ; 百一
+npcr1g-8-2 ‖ 我 / 有 / [两个] / 哥哥 / 。 ‖ Wǒ yǒu liǎng ge gēge. ‖ I have two older brothers. ‖ 二个 ; 两口 ; 两张
+npcr1g-8-2 ‖ 桌子上 / 有 / [三张] / 照片 / 。 ‖ Zhuōzi shang yǒu sān zhāng zhàopiàn. ‖ There are three photos on the table. ‖ 三个张 ; 三口 ; 张三
+npcr1g-8-2 ‖ 他家 / 有 / [四口] / 人 / 。 ‖ Tā jiā yǒu sì kǒu rén. ‖ There are four people in his family. ‖ 四张 ; 四口个 ; 口四
+npcr1g-8-3 ‖ 我 / [没有] / 妹妹 / 。 ‖ Wǒ méiyǒu mèimei. ‖ I don't have a younger sister. ‖ 不有 ; 不是 ; 没是
+npcr1g-8-3 ‖ 你 / [有] / 中文书 / 吗 / ？ ‖ Nǐ yǒu Zhōngwén shū ma? ‖ Do you have any Chinese books? ‖ 是 ; 在 ; 很
+npcr1g-8-3 ‖ 我们班 / [有] / 十二个 / 学生 / 。 ‖ Wǒmen bān yǒu shí'èr ge xuésheng. ‖ There are twelve students in our class. ‖ 是 ; 在 ; 很
+npcr1g-8-4 ‖ 你 / 有 / [几] / 个 / 姐姐 / ？ ‖ Nǐ yǒu jǐ ge jiějie? ‖ How many older sisters do you have? ‖ 多 ; 什么 ; 怎么样
+npcr1g-8-4 ‖ 你们学院 / 有 / [多少] / 学生 / ？ ‖ Nǐmen xuéyuàn yǒu duōshao xuésheng? ‖ How many students does your institute have? ‖ 几 ; 什么 ; 谁
+npcr1g-8-4 ‖ 你 / 有 / [几] / 张 / 地图 / ？ ‖ Nǐ yǒu jǐ zhāng dìtú? ‖ How many maps do you have? ‖ 多少个 ; 什么 ; 哪
+npcr1g-9-1 ‖ 今天 / [几月几号] / ？ ‖ Jīntiān jǐ yuè jǐ hào? ‖ What's the date today? ‖ 几号几月 ; 月几号几 ; 几几月号
+npcr1g-9-1 ‖ 我的生日 / 是 / [五月八号] / 。 ‖ Wǒ de shēngrì shì wǔ yuè bā hào. ‖ My birthday is the eighth of May. ‖ 八号五月 ; 五号八月 ; 八月五号
+npcr1g-9-1 ‖ 明天 / [星期六] / 。 ‖ Míngtiān xīngqīliù. ‖ Tomorrow is Saturday. ‖ 六星期 ; 星期日六 ; 第六星期
+npcr1g-9-2 ‖ 我 / [明天] / 去 / 银行 / 。 ‖ Wǒ míngtiān qù yínháng. ‖ I'm going to the bank tomorrow. ‖ 去明天 ; 银行明天 ; 明天的
+npcr1g-9-2 ‖ 他 / [星期六] / 不 / 上课 / 。 ‖ Tā xīngqīliù bú shàngkè. ‖ He doesn't have class on Saturdays. ‖ 上课星期六 ; 不星期六 ; 星期六的
+npcr1g-9-2 ‖ [晚上] / 我们 / 看 / 京剧 / 。 ‖ Wǎnshang wǒmen kàn jīngjù. ‖ We're watching Beijing opera this evening. ‖ 看晚上 ; 晚上的 ; 京剧晚上
+npcr1g-9-3 ‖ 今天 / [星期三] / 。 ‖ Jīntiān xīngqīsān. ‖ Today is Wednesday. ‖ 很星期三 ; 有星期三 ; 星期三吗
+npcr1g-9-3 ‖ 我妹妹 / [十八岁] / 。 ‖ Wǒ mèimei shíbā suì. ‖ My younger sister is eighteen. ‖ 很十八岁 ; 有十八 ; 十八个岁
+npcr1g-9-3 ‖ 现在 / [八点] / 。 ‖ Xiànzài bā diǎn. ‖ It's eight o'clock now. ‖ 很八点 ; 在八点 ; 八个点
+npcr1g-9-4 ‖ 我们 / 去 / 喝咖啡 / ， / [好吗] / ？ ‖ Wǒmen qù hē kāfēi, hǎo ma? ‖ Let's go for a coffee, shall we? ‖ 好呢 ; 吗好 ; 好的
+npcr1g-9-4 ‖ 明天 / 我们 / 去 / 看京剧 / ， / [好吗] / ？ ‖ Míngtiān wǒmen qù kàn jīngjù, hǎo ma? ‖ Let's go and see Beijing opera tomorrow, OK? ‖ 好呢 ; 很好 ; 好了
+npcr1g-9-4 ‖ 你 / 教 / 我 / 汉字 / ， / [好吗] / ？ ‖ Nǐ jiāo wǒ Hànzì, hǎo ma? ‖ Will you teach me characters? ‖ 好呢 ; 吗好 ; 好不
+npcr1g-10-1 ‖ 他 / [在] / 银行 / 工作 / 。 ‖ Tā zài yínháng gōngzuò. ‖ He works at a bank. ‖ 跟 ; 是 ; 有
+npcr1g-10-1 ‖ 我 / [跟] / 朋友 / 去 / 商场 / 。 ‖ Wǒ gēn péngyou qù shāngchǎng. ‖ I'm going to the mall with a friend. ‖ 在 ; 给 ; 是
+npcr1g-10-1 ‖ 我们 / [在] / 餐厅 / 吃饭 / 。 ‖ Wǒmen zài cāntīng chī fàn. ‖ We eat in the dining hall. ‖ 跟 ; 有 ; 去在
+npcr1g-10-2 ‖ 我 / [给] / 你 / 一本书 / 。 ‖ Wǒ gěi nǐ yì běn shū. ‖ I'll give you a book. ‖ 在 ; 跟 ; 是
+npcr1g-10-2 ‖ 他 / [找] / 我 / 二十块钱 / 。 ‖ Tā zhǎo wǒ èrshí kuài qián. ‖ He gives me twenty yuan change. ‖ 在 ; 跟 ; 有
+npcr1g-10-2 ‖ 妈妈 / [送] / 我 / 一张光盘 / 。 ‖ Māma sòng wǒ yì zhāng guāngpán. ‖ Mum gives me a CD as a present. ‖ 在 ; 跟 ; 是
+npcr1g-10-3 ‖ 这件衣服 / [很] / 漂亮 / 。 ‖ Zhè jiàn yīfu hěn piàoliang. ‖ This piece of clothing is very pretty. ‖ 是 ; 有 ; 的
+npcr1g-10-3 ‖ 那个商场 / [很] / 大 / 。 ‖ Nàge shāngchǎng hěn dà. ‖ That mall is (very) big. ‖ 是 ; 在 ; 有
+npcr1g-10-3 ‖ 他的汉语 / [很] / 好 / 。 ‖ Tā de Hànyǔ hěn hǎo. ‖ His Chinese is (very) good. ‖ 是 ; 有 ; 了
+npcr1g-11-1 ‖ 现在 / [两点半] / 。 ‖ Xiànzài liǎng diǎn bàn. ‖ It's half past two now. ‖ 半两点 ; 二点半 ; 两半点
+npcr1g-11-1 ‖ 我们 / [九点一刻] / 上课 / 。 ‖ Wǒmen jiǔ diǎn yí kè shàngkè. ‖ Our class starts at a quarter past nine. ‖ 一刻九点 ; 九刻一点 ; 九点一个刻
+npcr1g-11-1 ‖ 现在 / [差五分] / 七点 / 。 ‖ Xiànzài chà wǔ fēn qī diǎn. ‖ It's five to seven now. ‖ 五分差 ; 差五刻 ; 少五分
+npcr1g-11-2 ‖ 你 / [会] / 说 / 汉语 / 吗 / ？ ‖ Nǐ huì shuō Hànyǔ ma? ‖ Can you speak Chinese? ‖ 要是 ; 在 ; 很
+npcr1g-11-2 ‖ 这儿 / [可以] / 吃饭 / 吗 / ？ ‖ Zhèr kěyǐ chī fàn ma? ‖ Can we eat here? ‖ 会是 ; 在 ; 很
+npcr1g-11-2 ‖ 你 / [应该] / 去 / 医院 / 。 ‖ Nǐ yīnggāi qù yīyuàn. ‖ You should go to the hospital. ‖ 会是 ; 在 ; 很
+npcr1g-11-3 ‖ 我 / 去 / 银行 / [换] / 钱 / 。 ‖ Wǒ qù yínháng huàn qián. ‖ I'm going to the bank to change money. ‖ 在 ; 跟 ; 是
+npcr1g-11-3 ‖ 他 / [来] / 中国 / 学习 / 汉语 / 。 ‖ Tā lái Zhōngguó xuéxí Hànyǔ. ‖ He's come to China to study Chinese. ‖ 在 ; 是 ; 有
+npcr1g-11-3 ‖ 我们 / 去 / 商场 / [买] / 东西 / 。 ‖ Wǒmen qù shāngchǎng mǎi dōngxi. ‖ We're going to the mall to buy things. ‖ 在 ; 跟 ; 很
+npcr1g-11-4 ‖ 我 / [问] / 老师 / 一个问题 / 。 ‖ Wǒ wèn lǎoshī yí ge wèntí. ‖ I ask the teacher a question. ‖ 在 ; 跟 ; 是
+npcr1g-11-4 ‖ 林娜 / [教] / 我 / 英语 / 。 ‖ Lín Nà jiāo wǒ Yīngyǔ. ‖ Lin Na teaches me English. ‖ 在 ; 跟 ; 有
+npcr1g-11-4 ‖ 可以 / [问] / 你 / 一件事 / 吗 / ？ ‖ Kěyǐ wèn nǐ yí jiàn shì ma? ‖ May I ask you something? ‖ 在 ; 跟 ; 是
+npcr1g-12-1 ‖ 他 / [身体] / 很好 / 。 ‖ Tā shēntǐ hěn hǎo. ‖ He's in good health. ‖ 很身体 ; 是身体 ; 身体是
+npcr1g-12-1 ‖ 我 / [头] / 很疼 / 。 ‖ Wǒ tóu hěn téng. ‖ I have a bad headache. ‖ 很头 ; 是头 ; 头是
+npcr1g-12-1 ‖ 这个商场 / [东西] / 很便宜 / 。 ‖ Zhège shāngchǎng dōngxi hěn piányi. ‖ Things in this mall are cheap. ‖ 很东西 ; 是东西 ; 东西是
+npcr1g-12-2 ‖ 你想去北京 / [还是] / 去上海 / ？ ‖ Nǐ xiǎng qù Běijīng háishi qù Shànghǎi? ‖ Do you want to go to Beijing or Shanghai? ‖ 或者 ; 和 ; 也
+npcr1g-12-2 ‖ 他是 / 老师 / [还是] / 学生 / ？ ‖ Tā shì lǎoshī háishi xuésheng? ‖ Is he a teacher or a student? ‖ 或者 ; 和 ; 都
+npcr1g-12-2 ‖ 你 / 今天去 / [还是] / 明天去 / ？ ‖ Nǐ jīntiān qù háishi míngtiān qù? ‖ Are you going today or tomorrow? ‖ 或者 ; 和 ; 也
+npcr1g-12-3 ‖ 我 / [想] / 喝 / 一杯茶 / 。 ‖ Wǒ xiǎng hē yì bēi chá. ‖ I'd like to drink a cup of tea. ‖ 在 ; 很 ; 是
+npcr1g-12-3 ‖ 你 / [愿意] / 跟我 / 去吗 / ？ ‖ Nǐ yuànyì gēn wǒ qù ma? ‖ Are you willing to go with me? ‖ 在 ; 是 ; 很
+npcr1g-12-3 ‖ 我 / [要] / 学习 / 中国画 / 。 ‖ Wǒ yào xuéxí Zhōngguó huà. ‖ I want to learn Chinese painting. ‖ 在 ; 很 ; 是
+npcr1g-13-1 ‖ 我 / 买 / [了] / 一件 / 衬衫 / 。 ‖ Wǒ mǎile yí jiàn chènshān. ‖ I bought a shirt. ‖ 的 ; 着 ; 过
+npcr1g-13-1 ‖ 他 / 喝 / [了] / 两杯 / 咖啡 / 。 ‖ Tā hēle liǎng bēi kāfēi. ‖ He drank two cups of coffee. ‖ 的 ; 着 ; 吗
+npcr1g-13-1 ‖ 昨天 / 我 / 看 / [了] / 一个电影 / 。 ‖ Zuótiān wǒ kànle yí ge diànyǐng. ‖ I saw a film yesterday. ‖ 的 ; 着 ; 呢
+npcr1g-13-2 ‖ 老师 / [让] / 我们 / 写汉字 / 。 ‖ Lǎoshī ràng wǒmen xiě Hànzì. ‖ The teacher has us write characters. ‖ 在 ; 跟 ; 是
+npcr1g-13-2 ‖ 我 / [请] / 你 / 喝咖啡 / 。 ‖ Wǒ qǐng nǐ hē kāfēi. ‖ Let me buy you a coffee. ‖ 在 ; 跟 ; 有
+npcr1g-13-2 ‖ 医生 / [让] / 他 / 休息 / 两天 / 。 ‖ Yīshēng ràng tā xiūxi liǎng tiān. ‖ The doctor told him to rest for two days. ‖ 在 ; 是 ; 跟
+npcr1g-13-3 ‖ 他 / [可能] / 不来 / 了 / 。 ‖ Tā kěnéng bù lái le. ‖ He may not be coming. ‖ 应该 ; 愿意 ; 是
+npcr1g-13-3 ‖ 明天 / [会] / 很冷 / 吗 / ？ ‖ Míngtiān huì hěn lěng ma? ‖ Will it be cold tomorrow? ‖ 是 ; 在 ; 想
+npcr1g-13-3 ‖ 她 / [可能] / 在 / 宿舍 / 。 ‖ Tā kěnéng zài sùshè. ‖ She may be in the dormitory. ‖ 应该是 ; 愿意 ; 想
+npcr1g-14-1 ‖ 我妈妈 / [是] / 大夫 / 。 ‖ Wǒ māma shì dàifu. ‖ My mother is a doctor. ‖ 很 ; 有 ; 在
+npcr1g-14-1 ‖ 我们学校 / [很] / 大 / 。 ‖ Wǒmen xuéxiào hěn dà. ‖ Our school is big. ‖ 是 ; 有 ; 在
+npcr1g-14-1 ‖ 今天 / [十月一号] / 。 ‖ Jīntiān shí yuè yī hào. ‖ Today is October the first. ‖ 很十月一号 ; 一号十月 ; 有十月一号
+npcr1g-14-2 ‖ 你 / 喜欢 / [什么] / 颜色 / ？ ‖ Nǐ xǐhuan shénme yánsè? ‖ What colour do you like? ‖ 哪儿 ; 谁 ; 吗
+npcr1g-14-2 ‖ 你 / 去 / [不去] / 商场 / ？ ‖ Nǐ qù bu qù shāngchǎng? ‖ Are you going to the mall or not? ‖ 吗去 ; 去吗 ; 没去
+npcr1g-14-2 ‖ 我们 / 坐 / 出租车 / ， / [好吗] / ？ ‖ Wǒmen zuò chūzūchē, hǎo ma? ‖ Let's take a taxi, OK? ‖ 好呢 ; 吗好 ; 好的
