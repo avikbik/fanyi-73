@@ -79,7 +79,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     const before = await page.evaluate(() => JSON.stringify({ lesson1: S.nav['cards|npcr|Lesson 1|all'], boxes: S.boxes, decks: Object.keys(S.decks) }));
 
     // Last button, after Still learning and Review
-    assert.deepEqual((await page.$$eval('#decks .seg button', bs => bs.map(b => b.textContent.trim()))), ['All cards', 'Still learning', 'Review', 'Audio']);
+    assert.deepEqual((await page.$$eval('#decks .seg:not(.dirseg) button', bs => bs.map(b => b.textContent.trim()))), ['All cards', 'Still learning', 'Review', 'Audio']);
     await page.click('[data-f="audio"]');
     const lesson = await page.evaluate(() => BUILTIN.npcr.cards.filter(c => c[6] === 'Lesson 1').map(c => c[0]));
     assert.deepEqual(await page.$$eval('#audList li .w', l => l.map(x => x.textContent)), lesson, 'all Lesson 1 words, in deck order');
