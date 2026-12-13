@@ -59,7 +59,48 @@
   /** True once enough has been heard to stop listening by itself. */
   const enough = (text, heard) => { const n = hanOf(text).length; return hanOf(heard).length >= Math.max(1, Math.ceil(n * 0.75)); };
 
-  const api = { toneless, toneOf, syllables, targetItems, check, enough, hanOf };
+  /** Typed pinyin → syllables [{s: toneless, t: tone or null when not typed}]. Accepts tone numbers (ni3hao3,
+      "ni3 hao3", lv4), tone marks (nǐhǎo), v or ü, and 5 or 0 for the neutral tone. */
+  function parseTyped(input) {
+    const out = [];
+    const chunks = String(input || '').toLowerCase().replace(/u:/g, 'ü').replace(/([0-5])/g, '$1 ').split(/[\s'’,.\-]+/).filter(Boolean);
+    for (const ch of chunks) {
+      const m = ch.match(/^(.*?)([0-5])?$/), letters = m[1].replace(/v/g, 'ü'), num = m[2];
+      const syl = letters.match(SYL) || [];
+      syl.forEach((x, i) => {
+        let t = toneOf(x) || null;
+        if (i === syl.length - 1 && num != null) t = +num === 5 ? 0 : +num;
+        out.push({ s: toneless(x), t });
+      });
+    }
+    return out;
+  }
+  /** Marks typed pinyin against the card's pinyin, syllable by syllable:
+      'ok' (sound and tone), 'tone' (right sound, wrong or missing tone), 'wrong' (other sound or missing). */
+  function checkTyped(cardPy, input) {
+    const want = syllables(cardPy).map(x => ({ py: x, s: toneless(x), t: toneOf(x) }));
+    const got = parseTyped(input);
+    // align by sound (edit distance), so one missing syllable doesn't mark all the rest wrong
+    const n = want.length, m = got.length, D = [];
+    for (let i = 0; i <= n; i++) { D.push(new Array(m + 1).fill(0)); D[i][0] = i; }
+    for (let j = 0; j <= m; j++) D[0][j] = j;
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+      D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (want[i - 1].s === got[j - 1].s ? 0 : 1));
+    const pair = new Array(n).fill(null);
+    for (let i = n, j = m; i > 0 && j >= 0;) {
+      if (j > 0 && D[i][j] === D[i - 1][j - 1] + (want[i - 1].s === got[j - 1].s ? 0 : 1)) { pair[i - 1] = got[j - 1]; i--; j--; }
+      else if (j > 0 && D[i][j] === D[i][j - 1] + 1) j--;
+      else i--;
+    }
+    const items = want.map((w, i) => {
+      const g = pair[i];
+      const res = !g || g.s !== w.s ? 'wrong' : (w.t === 0 ? (g.t == null || g.t === 0) : g.t === w.t) ? 'ok' : 'tone';
+      return { py: w.py, typed: g ? g.s + (g.t == null ? '' : g.t) : '', res };
+    });
+    return { items, right: items.filter(x => x.res === 'ok').length, total: items.length };
+  }
+
+  const api = { toneless, toneOf, syllables, targetItems, check, enough, hanOf, parseTyped, checkTyped };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.SayIt = api;
 })(typeof window !== 'undefined' ? window : globalThis);
