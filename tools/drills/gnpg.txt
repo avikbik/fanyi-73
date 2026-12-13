@@ -1,0 +1,497 @@
+# GNP Grammer practice sentences. One sentence per line:
+# card id ‖ Chinese, pieces split by " / ", gap words in [ ] ‖ pinyin ‖ English ‖ 3 wrong choices split by " ; "
+gnpg-1-1 ‖ [应]大学的邀请 / ， / 王教授 / 对上海 / 进行了访问 / 。 ‖ Yìng dàxué de yāoqǐng, Wáng jiàoshòu duì Shànghǎi jìnxíng le fǎngwèn. ‖ At the university's invitation, Professor Wang paid a visit to Shanghai. ‖ 把 ; 对 ; 给
+gnpg-1-1 ‖ [应]中国政府的邀请 / ， / 法国总统 / 将对中国 / 进行国事访问 / 。 ‖ Yìng Zhōngguó zhèngfǔ de yāoqǐng, Fǎguó zǒngtǒng jiāng duì Zhōngguó jìnxíng guóshì fǎngwèn. ‖ At the invitation of the Chinese government, the French President will pay a state visit to China. ‖ 把 ; 对 ; 给
+gnpg-1-1 ‖ [应]朋友的邀请 / ， / 我们 / 对他的家乡 / 进行了访问 / 。 ‖ Yìng péngyou de yāoqǐng, wǒmen duì tā de jiāxiāng jìnxíng le fǎngwèn. ‖ At our friend's invitation, we visited his hometown. ‖ 把 ; 对 ; 给
+gnpg-1-2 ‖ 校长 / 邀请张老师 / 来学校访问 / ， / 张老师 / [接受]了邀请 / 。 ‖ Xiàozhǎng yāoqǐng Zhāng lǎoshī lái xuéxiào fǎngwèn, Zhāng lǎoshī jiēshòu le yāoqǐng. ‖ The headmaster invited Mr Zhang to visit the school, and Mr Zhang accepted the invitation. ‖ 接待 ; 进行 ; 举行
+gnpg-1-2 ‖ 总理 / 邀请对方 / 明年访问北京 / ， / 对方 / 愉快地[接受]了邀请 / 。 ‖ Zǒnglǐ yāoqǐng duìfāng míngnián fǎngwèn Běijīng, duìfāng yúkuài de jiēshòu le yāoqǐng. ‖ The Premier invited the other side to visit Beijing next year, and they gladly accepted the invitation. ‖ 接待 ; 进行 ; 举行
+gnpg-1-2 ‖ 她 / 邀请我 / 暑假去她家访问 / ， / 我 / [接受]了邀请 / 。 ‖ Tā yāoqǐng wǒ shǔjià qù tā jiā fǎngwèn, wǒ jiēshòu le yāoqǐng. ‖ She invited me to visit her family in the summer holidays, and I accepted. ‖ 接待 ; 进行 ; 举行
+gnpg-1-3 ‖ 两国领导人的会谈 / [在]友好、坦率的气氛[中] / 进行 / 。 ‖ Liǎng guó lǐngdǎorén de huìtán zài yǒuhǎo, tǎnshuài de qìfēn zhōng jìnxíng. ‖ The talks between the two leaders took place in a friendly and frank atmosphere. ‖ 在…上 ; 对…中 ; 从…里
+gnpg-1-3 ‖ 毕业典礼 / [在]热烈的气氛[中] / 进行 / 。 ‖ Bìyè diǎnlǐ zài rèliè de qìfēn zhōng jìnxíng. ‖ The graduation ceremony took place in a warm atmosphere. ‖ 在…上 ; 对…中 ; 从…里
+gnpg-1-3 ‖ 春节晚会 / [在]欢乐的气氛[中] / 进行 / 。 ‖ Chūnjié wǎnhuì zài huānlè de qìfēn zhōng jìnxíng. ‖ The Spring Festival party took place in a joyful atmosphere. ‖ 在…上 ; 对…中 ; 从…里
+gnpg-1-4 ‖ 代表团 / [是]昨天下午 / 到达北京[的] / 。 ‖ Dàibiǎotuán shì zuótiān xiàwǔ dàodá Běijīng de. ‖ It was yesterday afternoon that the delegation arrived in Beijing. ‖ 是…了 ; 在…的 ; 就…了
+gnpg-1-4 ‖ 这次会谈 / [是]在上海 / 举行[的] / 。 ‖ Zhè cì huìtán shì zài Shànghǎi jǔxíng de. ‖ It was in Shanghai that these talks were held. ‖ 是…了 ; 在…的 ; 就…了
+gnpg-1-4 ‖ 总统 / [是]坐专机 / 来[的] / 。 ‖ Zǒngtǒng shì zuò zhuānjī lái de. ‖ The President came by special plane. ‖ 是…了 ; 在…的 ; 就…了
+gnpg-1-5 ‖ 这次访问 / [有助于] / 两国关系的发展 / 。 ‖ Zhè cì fǎngwèn yǒuzhùyú liǎng guó guānxi de fāzhǎn. ‖ This visit helps the development of relations between the two countries. ‖ 关于 ; 对于 ; 由于
+gnpg-1-5 ‖ 每天锻炼 / [有利于] / 身体健康 / 。 ‖ Měitiān duànliàn yǒulìyú shēntǐ jiànkāng. ‖ Exercising every day is good for your health. ‖ 关于 ; 对于 ; 由于
+gnpg-1-5 ‖ 两国的合作 / [促进了] / 经济的发展 / 。 ‖ Liǎng guó de hézuò cùjìn le jīngjì de fāzhǎn. ‖ Cooperation between the two countries promoted economic development. ‖ 关于 ; 对于 ; 由于
+gnpg-1-6 ‖ 双方 / [就]两国关系问题 / 交换了意见 / 。 ‖ Shuāngfāng jiù liǎng guó guānxi wèntí jiāohuàn le yìjiàn. ‖ The two sides exchanged views on relations between their countries. ‖ 把 ; 被 ; 让
+gnpg-1-6 ‖ 两国外长 / [就]地区安全问题 / 举行了会谈 / 。 ‖ Liǎng guó wàizhǎng jiù dìqū ānquán wèntí jǔxíng le huìtán. ‖ The two foreign ministers held talks on regional security. ‖ 把 ; 被 ; 让
+gnpg-1-6 ‖ 发言人 / [就]环境问题 / 回答了记者的提问 / 。 ‖ Fāyánrén jiù huánjìng wèntí huídá le jìzhě de tíwèn. ‖ The spokesperson answered reporters' questions on environmental issues. ‖ 把 ; 被 ; 让
+gnpg-1-7 ‖ 代表团 / [于]三月五日 / 抵达北京 / 。 ‖ Dàibiǎotuán yú sān yuè wǔ rì dǐdá Běijīng. ‖ The delegation arrived in Beijing on 5 March. ‖ 对 ; 给 ; 把
+gnpg-1-7 ‖ 新学期 / 将[于]九月一日 / 开始 / 。 ‖ Xīn xuéqī jiāng yú jiǔ yuè yī rì kāishǐ. ‖ The new term will start on 1 September. ‖ 对 ; 给 ; 把
+gnpg-1-7 ‖ 总理 / [于]昨天上午 / 离开上海 / 。 ‖ Zǒnglǐ yú zuótiān shàngwǔ líkāi Shànghǎi. ‖ The Premier left Shanghai yesterday morning. ‖ 对 ; 给 ; 把
+gnpg-1-8 ‖ 他 / 参加了 / [为期]两周的 / 培训班 / 。 ‖ Tā cānjiā le wéiqī liǎng zhōu de péixùnbān. ‖ He took part in a two-week training course. ‖ 时期 ; 期间 ; 日期
+gnpg-1-8 ‖ 主席 / 结束了 / 对日本 / [历时]五天的访问 / 。 ‖ Zhǔxí jiéshù le duì Rìběn lìshí wǔ tiān de fǎngwèn. ‖ The chairman concluded a five-day visit to Japan. ‖ 时期 ; 期间 ; 日期
+gnpg-1-8 ‖ [为期]一个月的 / 文化节 / 今天 / 开始 / 。 ‖ Wéiqī yí gè yuè de wénhuàjié jīntiān kāishǐ. ‖ The month-long culture festival starts today. ‖ 时期 ; 期间 ; 日期
+gnpg-1-9 ‖ 这次会谈 / 对两国关系 / [具有]重要意义 / 。 ‖ Zhè cì huìtán duì liǎng guó guānxi jùyǒu zhòngyào yìyì. ‖ These talks are of great significance for relations between the two countries. ‖ 举行 ; 进行 ; 访问
+gnpg-1-9 ‖ 这个决定 / 对我们的生活 / [产生]了很大影响 / 。 ‖ Zhège juédìng duì wǒmen de shēnghuó chǎnshēng le hěn dà yǐngxiǎng. ‖ This decision has had a big impact on our lives. ‖ 举行 ; 进行 ; 访问
+gnpg-1-9 ‖ 这次访问 / 对亚洲的和平 / [具有]历史意义 / 。 ‖ Zhè cì fǎngwèn duì Yàzhōu de hépíng jùyǒu lìshǐ yìyì. ‖ This visit is of historic significance for peace in Asia. ‖ 举行 ; 进行 ; 访问
+gnpg-2-1 ‖ 运动会 / [于]下周六 / [在]体育馆 / 举行 / 。 ‖ Yùndònghuì yú xià zhōuliù zài tǐyùguǎn jǔxíng. ‖ The sports meeting will be held at the stadium next Saturday. ‖ 对…在 ; 于…对 ; 给…把
+gnpg-2-1 ‖ 全国人民代表大会 / [于]三月五日 / [在]北京 / 开幕 / 。 ‖ Quánguó Rénmín Dàibiǎo Dàhuì yú sān yuè wǔ rì zài Běijīng kāimù. ‖ The National People's Congress opened in Beijing on 5 March. ‖ 对…在 ; 于…对 ; 给…把
+gnpg-2-1 ‖ 这次会议 / [于]十月八日至十日 / [在]上海 / 召开 / 。 ‖ Zhè cì huìyì yú shí yuè bā rì zhì shí rì zài Shànghǎi zhàokāi. ‖ The meeting was convened in Shanghai from 8 to 10 October. ‖ 对…在 ; 于…对 ; 给…把
+gnpg-2-2 ‖ 为期三天的 / 会议 / 今天在北京 / [闭幕] / 。 ‖ Wéiqī sān tiān de huìyì jīntiān zài Běijīng bìmù. ‖ The three-day meeting closed in Beijing today. ‖ 开学 ; 结果 ; 毕业
+gnpg-2-2 ‖ 为期一周的 / 电影节 / 昨天晚上 / 胜利[闭幕] / 。 ‖ Wéiqī yì zhōu de diànyǐngjié zuótiān wǎnshang shènglì bìmù. ‖ The week-long film festival closed successfully last night. ‖ 开学 ; 结果 ; 毕业
+gnpg-2-2 ‖ 为期十天的 / 书展 / 已于昨天 / [闭幕] / 。 ‖ Wéiqī shí tiān de shūzhǎn yǐ yú zuótiān bìmù. ‖ The ten-day book fair closed yesterday. ‖ 开学 ; 结果 ; 毕业
+gnpg-2-3 ‖ 会议 / [由]校长 / 主持 / 。 ‖ Huìyì yóu xiàozhǎng zhǔchí. ‖ The meeting was chaired by the headmaster. ‖ 对 ; 把 ; 给
+gnpg-2-3 ‖ 今天的讨论会 / [由]王教授 / 主持 / 。 ‖ Jīntiān de tǎolùnhuì yóu Wáng jiàoshòu zhǔchí. ‖ Today's seminar was chaired by Professor Wang. ‖ 对 ; 把 ; 给
+gnpg-2-3 ‖ 国务院总理 / [主持]了 / 这次会议 / 。 ‖ Guówùyuàn zǒnglǐ zhǔchí le zhè cì huìyì. ‖ The Premier of the State Council chaired this meeting. ‖ 主张 ; 支持 ; 保持
+gnpg-2-4 ‖ [出席]会议的 / 有 / 三百多名代表 / 。 ‖ Chūxí huìyì de yǒu sān bǎi duō míng dàibiǎo. ‖ More than 300 delegates attended the meeting. ‖ 出发 ; 出版 ; 主席
+gnpg-2-4 ‖ 国家副主席 / 也[出席]了 / 会议 / 。 ‖ Guójiā fùzhǔxí yě chūxí le huìyì. ‖ The Vice-President also attended the meeting. ‖ 出发 ; 出版 ; 主席
+gnpg-2-4 ‖ 有关部门的负责人 / [列席]了 / 会议 / 。 ‖ Yǒuguān bùmén de fùzérén lièxí le huìyì. ‖ Heads of the departments concerned attended the meeting without a vote. ‖ 出发 ; 出版 ; 主席
+gnpg-2-5 ‖ 这次会议的[主题] / 是 / 保护环境 / 。 ‖ Zhè cì huìyì de zhǔtí shì bǎohù huánjìng. ‖ The theme of this meeting is protecting the environment. ‖ 主人 ; 主意 ; 主席
+gnpg-2-5 ‖ 会议的主要[任务] / 是 / 讨论明年的计划 / 。 ‖ Huìyì de zhǔyào rènwu shì tǎolùn míngnián de jìhuà. ‖ The main task of the meeting is to discuss next year's plan. ‖ 任何 ; 人物 ; 认识
+gnpg-2-5 ‖ 今天会议的[议题] / 是 / 城市交通问题 / 。 ‖ Jīntiān huìyì de yìtí shì chéngshì jiāotōng wèntí. ‖ The topic of today's meeting is the city's traffic problems. ‖ 意义 ; 议员 ; 意思
+gnpg-2-6 ‖ 大会 / [听取]并审议了 / 政府工作报告 / 。 ‖ Dàhuì tīngqǔ bìng shěnyì le zhèngfǔ gōngzuò bàogào. ‖ The congress heard and deliberated the government work report. ‖ 听说 ; 取得 ; 听见
+gnpg-2-6 ‖ 会议 / [审查]并批准了 / 明年的预算 / 。 ‖ Huìyì shěnchá bìng pīzhǔn le míngnián de yùsuàn. ‖ The meeting examined and approved next year's budget. ‖ 审美 ; 查找 ; 观察
+gnpg-2-6 ‖ 这次会议 / [通过]了 / 三个新的法律 / 。 ‖ Zhè cì huìyì tōngguò le sān gè xīn de fǎlǜ. ‖ This session adopted three new laws. ‖ 经过 ; 通知 ; 过去
+gnpg-2-7 ‖ 代表团 / [由]十五人 / [组成] / 。 ‖ Dàibiǎotuán yóu shíwǔ rén zǔchéng. ‖ The delegation is made up of fifteen people. ‖ 被…组成 ; 由…成为 ; 从…组织
+gnpg-2-7 ‖ 这个委员会 / [由]专家和学者 / [组成] / 。 ‖ Zhège wěiyuánhuì yóu zhuānjiā hé xuézhě zǔchéng. ‖ This committee is made up of experts and scholars. ‖ 被…组成 ; 由…成为 ; 从…组织
+gnpg-2-7 ‖ 中国 / [由]三十多个省区市 / [组成] / 。 ‖ Zhōngguó yóu sānshí duō gè shěng qū shì zǔchéng. ‖ China is made up of more than thirty provinces, regions and cities. ‖ 被…组成 ; 由…成为 ; 从…组织
+gnpg-2-8 ‖ 两位校长 / [分别]代表 / 两所学校 / 讲了话 / 。 ‖ Liǎng wèi xiàozhǎng fēnbié dàibiǎo liǎng suǒ xuéxiào jiǎng le huà. ‖ The two headmasters spoke on behalf of their two schools respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-2-8 ‖ 他们两人 / [分别]代表 / 中国和日本 / 参加了比赛 / 。 ‖ Tāmen liǎng rén fēnbié dàibiǎo Zhōngguó hé Rìběn cānjiā le bǐsài. ‖ The two of them competed for China and Japan respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-2-8 ‖ 李明和王红 / [分别]代表 / 老师和学生 / 发了言 / 。 ‖ Lǐ Míng hé Wáng Hóng fēnbié dàibiǎo lǎoshī hé xuésheng fā le yán. ‖ Li Ming and Wang Hong spoke for the teachers and the students respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-3-1 ‖ [以]张教授[为]代表的 / 专家组 / 昨天 / 到达上海 / 。 ‖ Yǐ Zhāng jiàoshòu wéi dàibiǎo de zhuānjiāzǔ zuótiān dàodá Shànghǎi. ‖ The expert group, represented by Professor Zhang, arrived in Shanghai yesterday. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-3-1 ‖ [以]市长[为]团长的 / 代表团 / 访问了北京 / 。 ‖ Yǐ shìzhǎng wéi tuánzhǎng de dàibiǎotuán fǎngwèn le Běijīng. ‖ The delegation, with the mayor as its head, visited Beijing. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-3-1 ‖ [以]总统[为]核心的 / 新政府 / 今天 / 成立了 / 。 ‖ Yǐ zǒngtǒng wéi héxīn de xīn zhèngfǔ jīntiān chénglì le. ‖ The new government, with the President at its core, was formed today. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-3-2 ‖ 我们 / 要[以]经济建设 / [为]中心 / 。 ‖ Wǒmen yào yǐ jīngjì jiànshè wéi zhōngxīn. ‖ We must take economic development as the central task. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-3-2 ‖ 这个学期的课 / [以]口语练习 / [为]中心 / 。 ‖ Zhège xuéqī de kè yǐ kǒuyǔ liànxí wéi zhōngxīn. ‖ This term's classes centre on speaking practice. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-3-2 ‖ 新的城市规划 / [以]火车站 / [为]中心 / 。 ‖ Xīn de chéngshì guīhuà yǐ huǒchēzhàn wéi zhōngxīn. ‖ The new city plan centres on the railway station. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-3-3 ‖ [在]政府的领导[下] / ， / 人民的生活 / 越来越好 / 。 ‖ Zài zhèngfǔ de lǐngdǎo xià, rénmín de shēnghuó yuè lái yuè hǎo. ‖ Under the government's leadership, people's lives are getting better and better. ‖ 在…上 ; 从…下 ; 对…中
+gnpg-3-3 ‖ [在]教练的指导[下] / ， / 他的成绩 / 提高得很快 / 。 ‖ Zài jiàoliàn de zhǐdǎo xià, tā de chéngjì tígāo de hěn kuài. ‖ Under the coach's guidance, his results improved quickly. ‖ 在…上 ; 从…下 ; 对…中
+gnpg-3-3 ‖ [在]新政策的指引[下] / ， / 农村经济 / 发展得很快 / 。 ‖ Zài xīn zhèngcè de zhǐyǐn xià, nóngcūn jīngjì fāzhǎn de hěn kuài. ‖ Guided by the new policies, the rural economy has developed quickly. ‖ 在…上 ; 从…下 ; 对…中
+gnpg-3-4 ‖ 公司今年的[目标] / 是 / 把产量翻一番 / 。 ‖ Gōngsī jīnnián de mùbiāo shì bǎ chǎnliàng fān yì fān. ‖ The company's goal this year is to double output. ‖ 目前 ; 题目 ; 节目
+gnpg-3-4 ‖ 我们的根本[任务] / 是 / 发展经济 / 。 ‖ Wǒmen de gēnběn rènwu shì fāzhǎn jīngjì. ‖ Our basic task is to develop the economy. ‖ 任何 ; 人物 ; 认识
+gnpg-3-4 ‖ 这个计划的[目标] / 是 / 让每个孩子都能上学 / 。 ‖ Zhège jìhuà de mùbiāo shì ràng měi gè háizi dōu néng shàngxué. ‖ The goal of this plan is to let every child go to school. ‖ 目前 ; 题目 ; 节目
+gnpg-3-5 ‖ 好的老师 / 是 / 学好外语的[关键] / 。 ‖ Hǎo de lǎoshī shì xuéhǎo wàiyǔ de guānjiàn. ‖ A good teacher is the key to learning a foreign language well. ‖ 关心 ; 关系 ; 关门
+gnpg-3-5 ‖ 社会稳定 / 是 / 经济发展的重要[保证] / 。 ‖ Shèhuì wěndìng shì jīngjì fāzhǎn de zhòngyào bǎozhèng. ‖ Social stability is an important guarantee of economic development. ‖ 保护 ; 保持 ; 证明
+gnpg-3-5 ‖ 解决吃饭问题 / 是 / 农村工作的[首要]问题 / 。 ‖ Jiějué chīfàn wèntí shì nóngcūn gōngzuò de shǒuyào wèntí. ‖ Solving the food problem is the first issue in rural work. ‖ 首都 ; 需要 ; 首先
+gnpg-3-6 ‖ 这次访问 / [使]两国人民 / 更加了解对方 / 。 ‖ Zhè cì fǎngwèn shǐ liǎng guó rénmín gèngjiā liǎojiě duìfāng. ‖ This visit helped the people of both countries understand each other better. ‖ 由 ; 被 ; 对
+gnpg-3-6 ‖ 新的政策 / [使]农民的收入 / 增加了很多 / 。 ‖ Xīn de zhèngcè shǐ nóngmín de shōurù zēngjiā le hěn duō. ‖ The new policy made farmers' incomes rise a lot. ‖ 由 ; 被 ; 对
+gnpg-3-6 ‖ 这个消息 / [使]大家 / 非常激动 / 。 ‖ Zhège xiāoxi shǐ dàjiā fēicháng jīdòng. ‖ This news made everyone very excited. ‖ 由 ; 被 ; 对
+gnpg-3-7 ‖ 政府 / [把]教育 / [作为] / 最重要的工作 / 。 ‖ Zhèngfǔ bǎ jiàoyù zuòwéi zuì zhòngyào de gōngzuò. ‖ The government treats education as its most important work. ‖ 被…作为 ; 对…作为 ; 把…成为
+gnpg-3-7 ‖ 他 / [把]这次比赛 / [作为] / 一次学习的机会 / 。 ‖ Tā bǎ zhè cì bǐsài zuòwéi yí cì xuéxí de jīhuì. ‖ He treats this competition as a chance to learn. ‖ 被…作为 ; 对…作为 ; 把…成为
+gnpg-3-7 ‖ 我们 / [把]保护环境 / [作为] / 今年的重点 / 。 ‖ Wǒmen bǎ bǎohù huánjìng zuòwéi jīnnián de zhòngdiǎn. ‖ We are making environmental protection this year's focus. ‖ 被…作为 ; 对…作为 ; 把…成为
+gnpg-3-8 ‖ [为]提高产品质量 / ， / 工厂 / 买了新机器 / 。 ‖ Wèi tígāo chǎnpǐn zhìliàng, gōngchǎng mǎi le xīn jīqì. ‖ To improve product quality, the factory bought new machines. ‖ 对 ; 被 ; 把
+gnpg-3-8 ‖ [为]保护环境 / ， / 市政府 / 决定多种树 / 。 ‖ Wèi bǎohù huánjìng, shì zhèngfǔ juédìng duō zhòng shù. ‖ To protect the environment, the city government decided to plant more trees. ‖ 对 ; 被 ; 把
+gnpg-3-8 ‖ [为]学好中文 / ， / 他 / 去北京留学了 / 。 ‖ Wèi xuéhǎo Zhōngwén, tā qù Běijīng liúxué le. ‖ To learn Chinese well, he went to study in Beijing. ‖ 对 ; 被 ; 把
+gnpg-4-1 ‖ 这个城市的少数民族人口 / 达三十万 / ， / [占]总人口的百分之十 / 。 ‖ Zhège chéngshì de shǎoshù mínzú rénkǒu dá sānshí wàn, zhàn zǒng rénkǒu de bǎifēnzhī shí. ‖ The city's ethnic minority population reaches 300,000, making up 10% of the total. ‖ 站 ; 对 ; 比
+gnpg-4-1 ‖ 今年的出口额 / 为五十亿美元 / ， / [占]全年贸易的一半 / 。 ‖ Jīnnián de chūkǒu'é wéi wǔshí yì měiyuán, zhàn quánnián màoyì de yíbàn. ‖ This year's exports were 5 billion US dollars, half of the year's trade. ‖ 站 ; 对 ; 比
+gnpg-4-1 ‖ 我们班的女生 / 为十五人 / ， / [占]全班的一半 / 。 ‖ Wǒmen bān de nǚshēng wéi shíwǔ rén, zhàn quán bān de yíbàn. ‖ There are 15 girls in our class, half of the class. ‖ 站 ; 对 ; 比
+gnpg-4-2 ‖ 今年的产量 / 达到一百万吨 / ， / 比去年[增长]了百分之八 / 。 ‖ Jīnnián de chǎnliàng dádào yì bǎi wàn dūn, bǐ qùnián zēngzhǎng le bǎifēnzhī bā. ‖ Output this year reached one million tonnes, 8% more than last year. ‖ 长大 ; 成长 ; 生长
+gnpg-4-2 ‖ 上个月的游客 / 达到五万人 / ， / 比去年同期[增长]了一倍 / 。 ‖ Shàng gè yuè de yóukè dádào wǔ wàn rén, bǐ qùnián tóngqī zēngzhǎng le yí bèi. ‖ Visitors last month reached 50,000, double the same period last year. ‖ 长大 ; 成长 ; 生长
+gnpg-4-2 ‖ 全市的汽车 / 达到三百万辆 / ， / 比五年前[增长]了一半 / 。 ‖ Quán shì de qìchē dádào sān bǎi wàn liàng, bǐ wǔ nián qián zēngzhǎng le yíbàn. ‖ The city's cars reached three million, up by half on five years ago. ‖ 长大 ; 成长 ; 生长
+gnpg-4-3 ‖ 今年的收入 / 是 / 去年的三[倍] / 。 ‖ Jīnnián de shōurù shì qùnián de sān bèi. ‖ This year's income is three times last year's. ‖ 次 ; 半 ; 分
+gnpg-4-3 ‖ 这个城市的人口 / 是 / 那个城市的两[倍] / 。 ‖ Zhège chéngshì de rénkǒu shì nàge chéngshì de liǎng bèi. ‖ This city's population is twice that city's. ‖ 次 ; 半 ; 分
+gnpg-4-3 ‖ 留学生的人数 / 是 / 十年前的五[倍] / 。 ‖ Liúxuéshēng de rénshù shì shí nián qián de wǔ bèi. ‖ The number of foreign students is five times what it was ten years ago. ‖ 次 ; 半 ; 分
+gnpg-4-4 ‖ 五年来 / ， / 农民的收入 / [翻]了一番 / 。 ‖ Wǔ nián lái, nóngmín de shōurù fān le yì fān. ‖ Over five years, farmers' incomes have doubled. ‖ 番 ; 换 ; 加
+gnpg-4-4 ‖ 十年里 / ， / 这家公司的产值 / [翻]了两番 / 。 ‖ Shí nián lǐ, zhè jiā gōngsī de chǎnzhí fān le liǎng fān. ‖ In ten years this company's output value quadrupled. ‖ 番 ; 换 ; 加
+gnpg-4-4 ‖ 我们的目标 / 是 / 让出口 / [翻]一番 / 。 ‖ Wǒmen de mùbiāo shì ràng chūkǒu fān yì fān. ‖ Our goal is to double exports. ‖ 番 ; 换 ; 加
+gnpg-4-5 ‖ 学生人数 / [从]五百人 / 增加[到]八百人 / 。 ‖ Xuésheng rénshù cóng wǔ bǎi rén zēngjiā dào bā bǎi rén. ‖ The number of students went up from 500 to 800. ‖ 从…在 ; 在…到 ; 对…到
+gnpg-4-5 ‖ 工厂的利润 / [从]一百万元 / 增加[到]三百万元 / 。 ‖ Gōngchǎng de lìrùn cóng yì bǎi wàn yuán zēngjiā dào sān bǎi wàn yuán. ‖ The factory's profit rose from 1 million to 3 million yuan. ‖ 从…在 ; 在…到 ; 对…到
+gnpg-4-5 ‖ 公园的游客 / [从]每天两千人 / 增加[到]五千人 / 。 ‖ Gōngyuán de yóukè cóng měitiān liǎng qiān rén zēngjiā dào wǔ qiān rén. ‖ Park visitors rose from 2,000 to 5,000 a day. ‖ 从…在 ; 在…到 ; 对…到
+gnpg-4-6 ‖ 我国的钢产量 / [迈上]了 / 一亿吨的台阶 / 。 ‖ Wǒguó de gāng chǎnliàng mài shàng le yí yì dūn de táijiē. ‖ Our country's steel output has stepped up to the 100-million-tonne level. ‖ 迈开 ; 跑步 ; 下去
+gnpg-4-6 ‖ 这几年 / ， / 公司的管理水平 / [迈上]了新台阶 / 。 ‖ Zhè jǐ nián, gōngsī de guǎnlǐ shuǐpíng mài shàng le xīn táijiē. ‖ In recent years the company's management has reached a new level. ‖ 迈开 ; 跑步 ; 下去
+gnpg-4-6 ‖ 两国的合作 / 又[迈上]了 / 一个新台阶 / 。 ‖ Liǎng guó de hézuò yòu mài shàng le yí gè xīn táijiē. ‖ Cooperation between the two countries has stepped up to a new level again. ‖ 迈开 ; 跑步 ; 下去
+gnpg-4-7 ‖ [与]去年[相比] / ， / 交通事故 / 下降了百分之十 / 。 ‖ Yǔ qùnián xiāngbǐ, jiāotōng shìgù xiàjiàng le bǎifēnzhī shí. ‖ Compared with last year, traffic accidents fell by 10%. ‖ 对…相比 ; 与…相同 ; 和…相信
+gnpg-4-7 ‖ [与]上个月[相比] / ， / 蔬菜价格 / 下降了一些 / 。 ‖ Yǔ shàng gè yuè xiāngbǐ, shūcài jiàgé xiàjiàng le yìxiē. ‖ Compared with last month, vegetable prices have fallen a little. ‖ 对…相比 ; 与…相同 ; 和…相信
+gnpg-4-7 ‖ 今年的出口 / 比去年 / [下降]了百分之五 / 。 ‖ Jīnnián de chūkǒu bǐ qùnián xiàjiàng le bǎifēnzhī wǔ. ‖ Exports this year fell by 5% compared with last year. ‖ 下来 ; 落后 ; 降落
+gnpg-4-8 ‖ 贫困人口 / [由]两亿 / 减少[到]三千万 / 。 ‖ Pínkùn rénkǒu yóu liǎng yì jiǎnshǎo dào sānqiān wàn. ‖ The number of poor people fell from 200 million to 30 million. ‖ 由…在 ; 对…到 ; 被…到
+gnpg-4-8 ‖ 失业率 / [从]百分之八 / 降低[到]百分之五 / 。 ‖ Shīyèlǜ cóng bǎifēnzhī bā jiàngdī dào bǎifēnzhī wǔ. ‖ The unemployment rate fell from 8% to 5%. ‖ 从…在 ; 对…到 ; 被…到
+gnpg-4-8 ‖ 房间的温度 / [由]二十五度 / 下降[到]十八度 / 。 ‖ Fángjiān de wēndù yóu èrshíwǔ dù xiàjiàng dào shíbā dù. ‖ The room temperature dropped from 25 to 18 degrees. ‖ 由…在 ; 对…到 ; 被…到
+gnpg-4-9 ‖ 物价的上涨速度 / [回落]了 / 两个百分点 / 。 ‖ Wùjià de shàngzhǎng sùdù huíluò le liǎng gè bǎifēndiǎn. ‖ The rate of price rises fell back by two percentage points. ‖ 回来 ; 落后 ; 回答
+gnpg-4-9 ‖ 本月的增长速度 / 比上月 / 回落了一个[百分点] / 。 ‖ Běn yuè de zēngzhǎng sùdù bǐ shàng yuè huíluò le yí gè bǎifēndiǎn. ‖ This month's growth rate fell back one percentage point from last month. ‖ 百分之 ; 分数 ; 点钟
+gnpg-4-9 ‖ 经济增长率 / 从百分之九 / [回落]到百分之七 / 。 ‖ Jīngjì zēngzhǎnglǜ cóng bǎifēnzhī jiǔ huíluò dào bǎifēnzhī qī. ‖ The economic growth rate fell back from 9% to 7%. ‖ 回来 ; 落后 ; 回答
+gnpg-4-10 ‖ [由于]天气不好 / ， / 飞机 / 推迟起飞了 / 。 ‖ Yóuyú tiānqì bù hǎo, fēijī tuīchí qǐfēi le. ‖ Because of bad weather, the plane took off late. ‖ 对于 ; 关于 ; 至于
+gnpg-4-10 ‖ [由于]油价上涨 / ， / 很多人 / 改坐火车了 / 。 ‖ Yóuyú yóujià shàngzhǎng, hěn duō rén gǎi zuò huǒchē le. ‖ Because oil prices rose, many people switched to the train. ‖ 对于 ; 关于 ; 至于
+gnpg-4-10 ‖ [由于]大家的努力 / ， / 工作 / 提前完成了 / 。 ‖ Yóuyú dàjiā de nǔlì, gōngzuò tíqián wánchéng le. ‖ Thanks to everyone's efforts, the work was finished early. ‖ 对于 ; 关于 ; 至于
+gnpg-4-11 ‖ [据]统计 / ， / 全国 / 有两亿多学生 / 。 ‖ Jù tǒngjì, quánguó yǒu liǎng yì duō xuésheng. ‖ According to statistics, there are over 200 million students nationwide. ‖ 剧 ; 对 ; 把
+gnpg-4-11 ‖ [据]不完全统计 / ， / 今年来北京的游客 / 超过了一亿 / 。 ‖ Jù bù wánquán tǒngjì, jīnnián lái Běijīng de yóukè chāoguò le yí yì. ‖ According to incomplete statistics, visitors to Beijing this year passed 100 million. ‖ 剧 ; 对 ; 把
+gnpg-4-11 ‖ [据]有关部门统计 / ， / 这个月的房价 / 下降了 / 。 ‖ Jù yǒuguān bùmén tǒngjì, zhège yuè de fángjià xiàjiàng le. ‖ According to statistics from the departments concerned, house prices fell this month. ‖ 剧 ; 对 ; 把
+gnpg-4-12 ‖ [值得]注意的是 / ， / 今年的出口 / 下降了 / 。 ‖ Zhíde zhùyì de shì, jīnnián de chūkǒu xiàjiàng le. ‖ What is worth noting is that exports fell this year. ‖ 值钱 ; 得到 ; 觉得
+gnpg-4-12 ‖ [值得]注意的是 / ， / 老年人 / 越来越多了 / 。 ‖ Zhíde zhùyì de shì, lǎoniánrén yuè lái yuè duō le. ‖ It is worth noting that there are more and more elderly people. ‖ 值钱 ; 得到 ; 觉得
+gnpg-4-12 ‖ [值得]注意的是 / ， / 买书的年轻人 / 少了 / 。 ‖ Zhíde zhùyì de shì, mǎi shū de niánqīngrén shǎo le. ‖ It is worth noting that fewer young people buy books. ‖ 值钱 ; 得到 ; 觉得
+gnpg-4-13 ‖ 这位科学家 / [为]国家 / [作出]了重大贡献 / 。 ‖ Zhè wèi kēxuéjiā wèi guójiā zuòchū le zhòngdà gòngxiàn. ‖ This scientist made a major contribution to the country. ‖ 被…作出 ; 把…作出 ; 为…作为
+gnpg-4-13 ‖ 他们 / [为]世界和平 / [作出]了很多贡献 / 。 ‖ Tāmen wèi shìjiè hépíng zuòchū le hěn duō gòngxiàn. ‖ They have contributed a great deal to world peace. ‖ 被…作出 ; 把…作出 ; 为…作为
+gnpg-4-13 ‖ 每个人 / 都可以[为]保护环境 / [作出]贡献 / 。 ‖ Měi gè rén dōu kěyǐ wèi bǎohù huánjìng zuòchū gòngxiàn. ‖ Everyone can contribute to protecting the environment. ‖ 被…作出 ; 把…作出 ; 为…作为
+gnpg-5-1 ‖ 中国经济 / [保持]了 / 年均百分之八的增长速度 / 。 ‖ Zhōngguó jīngjì bǎochí le niánjūn bǎifēnzhī bā de zēngzhǎng sùdù. ‖ China's economy kept up an average annual growth rate of 8%. ‖ 保护 ; 支持 ; 主持
+gnpg-5-1 ‖ 今年的出口 / 继续[保持] / 良好的增长势头 / 。 ‖ Jīnnián de chūkǒu jìxù bǎochí liánghǎo de zēngzhǎng shìtóu. ‖ Exports this year continue to keep up good growth. ‖ 保护 ; 支持 ; 主持
+gnpg-5-1 ‖ 这家公司 / 五年来 / 一直[保持] / 很快的发展速度 / 。 ‖ Zhè jiā gōngsī wǔ nián lái yìzhí bǎochí hěn kuài de fāzhǎn sùdù. ‖ This company has kept up a fast rate of development for five years. ‖ 保护 ; 支持 ; 主持
+gnpg-5-2 ‖ [按]可比价格计算 / ， / 今年的产值 / 增长了百分之七 / 。 ‖ Àn kěbǐ jiàgé jìsuàn, jīnnián de chǎnzhí zēngzhǎng le bǎifēnzhī qī. ‖ Calculated at comparable prices, output value grew 7% this year. ‖ 被 ; 把 ; 对
+gnpg-5-2 ‖ [按]人口计算 / ， / 这个城市 / 是全国第三大城市 / 。 ‖ Àn rénkǒu jìsuàn, zhège chéngshì shì quánguó dì sān dà chéngshì. ‖ By population, this is the country's third-largest city. ‖ 被 ; 把 ; 对
+gnpg-5-2 ‖ 电费 / [按]月 / 计算 / 。 ‖ Diànfèi àn yuè jìsuàn. ‖ The electricity bill is calculated by the month. ‖ 被 ; 把 ; 对
+gnpg-5-3 ‖ 今年的粮食产量 / [比]1980年 / 增长了两[倍] / 。 ‖ Jīnnián de liángshi chǎnliàng bǐ 1980 nián zēngzhǎng le liǎng bèi. ‖ This year's grain output has grown by 200% compared with 1980. ‖ 对…倍 ; 比…次 ; 被…倍
+gnpg-5-3 ‖ 农民的收入 / [比]十年前 / 增长了三[倍] / 。 ‖ Nóngmín de shōurù bǐ shí nián qián zēngzhǎng le sān bèi. ‖ Farmers' incomes have grown by 300% compared with ten years ago. ‖ 对…倍 ; 比…次 ; 被…倍
+gnpg-5-3 ‖ 出国旅游的人 / [比]五年前 / 增长了一[倍] / 。 ‖ Chūguó lǚyóu de rén bǐ wǔ nián qián zēngzhǎng le yí bèi. ‖ The number of people travelling abroad has doubled compared with five years ago. ‖ 对…倍 ; 比…次 ; 被…倍
+gnpg-5-4 ‖ 这里的工资 / [高于] / 全国平均水平 / 。 ‖ Zhèlǐ de gōngzī gāoyú quánguó píngjūn shuǐpíng. ‖ Wages here are higher than the national average. ‖ 高兴 ; 于是 ; 关于
+gnpg-5-4 ‖ 今年的增长速度 / 远远[高于] / 人口的增长 / 。 ‖ Jīnnián de zēngzhǎng sùdù yuǎnyuǎn gāoyú rénkǒu de zēngzhǎng. ‖ This year's growth rate is far higher than population growth. ‖ 高兴 ; 于是 ; 关于
+gnpg-5-4 ‖ 这个月的气温 / [低于] / 往年 / 。 ‖ Zhège yuè de qìwēn dīyú wǎngnián. ‖ Temperatures this month are lower than in past years. ‖ 低头 ; 于是 ; 关于
+gnpg-5-5 ‖ 今年 / 我国的出口 / [大于]进口 / 。 ‖ Jīnnián wǒguó de chūkǒu dàyú jìnkǒu. ‖ This year our country's exports are greater than its imports. ‖ 大小 ; 对于 ; 关于
+gnpg-5-5 ‖ 这家工厂 / [扭转]了 / 连年亏损的状况 / 。 ‖ Zhè jiā gōngchǎng niǔzhuǎn le liánnián kuīsǔn de zhuàngkuàng. ‖ This factory turned around its losses of year after year. ‖ 转告 ; 旋转 ; 扭头
+gnpg-5-5 ‖ 公司的收入 / [大于]支出 / ， / 扭转了困难局面 / 。 ‖ Gōngsī de shōurù dàyú zhīchū, niǔzhuǎn le kùnnan júmiàn. ‖ The company's income is greater than its spending, turning its difficult situation around. ‖ 大小 ; 对于 ; 关于
+gnpg-5-6 ‖ 工厂 / [根据]市场的需要 / 决定 / 生产什么 / 。 ‖ Gōngchǎng gēnjù shìchǎng de xūyào juédìng shēngchǎn shénme. ‖ The factory decides what to produce according to market demand. ‖ 根本 ; 本来 ; 证据
+gnpg-5-6 ‖ 我们 / 会[根据]天气情况 / 决定 / 比赛的时间 / 。 ‖ Wǒmen huì gēnjù tiānqì qíngkuàng juédìng bǐsài de shíjiān. ‖ We will decide the time of the match according to the weather. ‖ 根本 ; 本来 ; 证据
+gnpg-5-6 ‖ 学校 / [根据]考试成绩 / 决定 / 谁能拿奖学金 / 。 ‖ Xuéxiào gēnjù kǎoshì chéngjì juédìng shéi néng ná jiǎngxuéjīn. ‖ The school decides who gets a scholarship according to exam results. ‖ 根本 ; 本来 ; 证据
+gnpg-5-7 ‖ 在不影响工作的[前提]下 / ， / 公司 / 允许职工在家上班 / 。 ‖ Zài bù yǐngxiǎng gōngzuò de qiántí xià, gōngsī yǔnxǔ zhígōng zài jiā shàngbān. ‖ Provided work is not affected, the company allows staff to work from home. ‖ 提前 ; 前面 ; 提高
+gnpg-5-7 ‖ 在保护环境的[前提]下 / ， / 政府 / 允许建新工厂 / 。 ‖ Zài bǎohù huánjìng de qiántí xià, zhèngfǔ yǔnxǔ jiàn xīn gōngchǎng. ‖ On condition that the environment is protected, the government allows new factories to be built. ‖ 提前 ; 前面 ; 提高
+gnpg-5-7 ‖ 在完成作业的[前提]下 / ， / 妈妈 / 允许他看电视 / 。 ‖ Zài wánchéng zuòyè de qiántí xià, māma yǔnxǔ tā kàn diànshì. ‖ As long as his homework is done, Mum allows him to watch TV. ‖ 提前 ; 前面 ; 提高
+gnpg-5-8 ‖ 专家们 / [对]这个问题 / [进行]了研究 / 。 ‖ Zhuānjiāmen duì zhège wèntí jìnxíng le yánjiū. ‖ The experts carried out research on this problem. ‖ 对…举行 ; 被…进行 ; 给…进行
+gnpg-5-8 ‖ 科学家 / [对]这种新药 / [进行]了深入的研究 / 。 ‖ Kēxuéjiā duì zhè zhǒng xīn yào jìnxíng le shēnrù de yánjiū. ‖ Scientists carried out in-depth research on this new medicine. ‖ 对…举行 ; 被…进行 ; 给…进行
+gnpg-5-8 ‖ 他们 / [对]农村改革 / [进行]了有益的探索 / 。 ‖ Tāmen duì nóngcūn gǎigé jìnxíng le yǒuyì de tànsuǒ. ‖ They carried out useful exploration of rural reform. ‖ 对…举行 ; 被…进行 ; 给…进行
+gnpg-5-9 ‖ 这个办法 / [既]省钱 / ， / [又]省时间 / 。 ‖ Zhège bànfǎ jì shěng qián, yòu shěng shíjiān. ‖ This method saves both money and time. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-5-9 ‖ 新产品 / [既]便宜 / ， / [又]好用 / 。 ‖ Xīn chǎnpǐn jì piányi, yòu hǎoyòng. ‖ The new product is both cheap and easy to use. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-5-9 ‖ 这项改革 / [既]有利于国家 / ， / [又]有利于个人 / 。 ‖ Zhè xiàng gǎigé jì yǒulìyú guójiā, yòu yǒulìyú gèrén. ‖ This reform benefits both the country and individuals. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-5-10 ‖ [在]发展经济的[同时] / ， / 我们 / 也要保护环境 / 。 ‖ Zài fāzhǎn jīngjì de tóngshí, wǒmen yě yào bǎohù huánjìng. ‖ While developing the economy, we must also protect the environment. ‖ 在…时间 ; 从…同时 ; 在…同样
+gnpg-5-10 ‖ [在]学习专业的[同时] / ， / 他 / 也学了两门外语 / 。 ‖ Zài xuéxí zhuānyè de tóngshí, tā yě xué le liǎng mén wàiyǔ. ‖ While studying his major, he also learned two foreign languages. ‖ 在…时间 ; 从…同时 ; 在…同样
+gnpg-5-10 ‖ [在]提高产量的[同时] / ， / 工厂 / 也提高了质量 / 。 ‖ Zài tígāo chǎnliàng de tóngshí, gōngchǎng yě tígāo le zhìliàng. ‖ While raising output, the factory also raised quality. ‖ 在…时间 ; 从…同时 ; 在…同样
+gnpg-5-11 ‖ [只要]政策对头 / ， / 经济 / [就]能发展 / 。 ‖ Zhǐyào zhèngcè duìtóu, jīngjì jiù néng fāzhǎn. ‖ As long as the policy is right, the economy can develop. ‖ 只有…就 ; 只要…才 ; 不但…就
+gnpg-5-11 ‖ [只要]大家一起努力 / ， / 困难 / [就]能克服 / 。 ‖ Zhǐyào dàjiā yìqǐ nǔlì, kùnnan jiù néng kèfú. ‖ As long as we all work together, the difficulties can be overcome. ‖ 只有…就 ; 只要…才 ; 不但…就
+gnpg-5-11 ‖ [只要]有时间 / ， / 我 / [就]去看奶奶 / 。 ‖ Zhǐyào yǒu shíjiān, wǒ jiù qù kàn nǎinai. ‖ Whenever I have time, I go to see Grandma. ‖ 只有…就 ; 只要…才 ; 不但…就
+gnpg-6-1 ‖ 这家新工厂 / 下个月 / 正式[投产] / 。 ‖ Zhè jiā xīn gōngchǎng xià gè yuè zhèngshì tóuchǎn. ‖ The new factory officially goes into production next month. ‖ 产品 ; 投票 ; 财产
+gnpg-6-1 ‖ 一种新的电脑 / 最近 / [问世]了 / 。 ‖ Yì zhǒng xīn de diànnǎo zuìjìn wènshì le. ‖ A new kind of computer has recently come out. ‖ 问题 ; 世界 ; 问好
+gnpg-6-1 ‖ 这条生产线 / 已经 / 建成[投产] / 。 ‖ Zhè tiáo shēngchǎnxiàn yǐjīng jiànchéng tóuchǎn. ‖ This production line has been built and put into production. ‖ 产品 ; 投票 ; 财产
+gnpg-6-2 ‖ 这家公司 / [推出]了 / 一种新手机 / 。 ‖ Zhè jiā gōngsī tuīchū le yì zhǒng xīn shǒujī. ‖ This company has launched a new mobile phone. ‖ 推动 ; 出现 ; 退出
+gnpg-6-2 ‖ 科学家们 / [研制]出了 / 一种新药 / 。 ‖ Kēxuéjiāmen yánzhì chū le yì zhǒng xīn yào. ‖ Scientists have developed a new medicine. ‖ 制度 ; 控制 ; 研究生
+gnpg-6-2 ‖ 工厂 / 正在[开发] / 新的产品 / 。 ‖ Gōngchǎng zhèngzài kāifā xīn de chǎnpǐn. ‖ The factory is developing new products. ‖ 开会 ; 出发 ; 发生
+gnpg-6-3 ‖ 工厂 / [以]大米[为]原料 / 生产出了 / 新的饮料 / 。 ‖ Gōngchǎng yǐ dàmǐ wéi yuánliào shēngchǎn chū le xīn de yǐnliào. ‖ The factory has made a new drink from rice. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-6-3 ‖ 他们 / [以]中草药[为]原料 / 研制出了 / 一种新药 / 。 ‖ Tāmen yǐ zhōngcǎoyào wéi yuánliào yánzhì chū le yì zhǒng xīn yào. ‖ They developed a new medicine using Chinese herbs. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-6-3 ‖ 这种纸 / 是[以]竹子[为]原料 / 做成的 / 。 ‖ Zhè zhǒng zhǐ shì yǐ zhúzi wéi yuánliào zuòchéng de. ‖ This paper is made from bamboo. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-6-4 ‖ [通过]改革 / ， / 工厂 / 加快了发展速度 / 。 ‖ Tōngguò gǎigé, gōngchǎng jiākuài le fāzhǎn sùdù. ‖ Through reform, the factory sped up its development. ‖ 通知 ; 过去 ; 不过
+gnpg-6-4 ‖ [通过]引进新技术 / ， / 公司 / 增强了竞争能力 / 。 ‖ Tōngguò yǐnjìn xīn jìshù, gōngsī zēngqiáng le jìngzhēng nénglì. ‖ By bringing in new technology, the company became more competitive. ‖ 通知 ; 过去 ; 不过
+gnpg-6-4 ‖ [通过]每天锻炼 / ， / 他 / 增强了体质 / 。 ‖ Tōngguò měitiān duànliàn, tā zēngqiáng le tǐzhì. ‖ By exercising every day, he became physically stronger. ‖ 通知 ; 过去 ; 不过
+gnpg-6-5 ‖ 今年的物价 / [有所] / 回升 / 。 ‖ Jīnnián de wùjià yǒusuǒ huíshēng. ‖ Prices have risen somewhat this year. ‖ 所有 ; 有的 ; 所以
+gnpg-6-5 ‖ 交通事故 / 比去年 / [有所]减少 / 。 ‖ Jiāotōng shìgù bǐ qùnián yǒusuǒ jiǎnshǎo. ‖ Traffic accidents have fallen somewhat compared with last year. ‖ 所有 ; 有的 ; 所以
+gnpg-6-5 ‖ 经济发展的速度 / [有所] / 加快 / 。 ‖ Jīngjì fāzhǎn de sùdù yǒusuǒ jiākuài. ‖ Economic development has sped up somewhat. ‖ 所有 ; 有的 ; 所以
+gnpg-6-6 ‖ 今年的产量 / 为十年[以来] / 最高的一年 / 。 ‖ Jīnnián de chǎnliàng wéi shí nián yǐlái zuì gāo de yì nián. ‖ This year's output is the highest in ten years. ‖ 以后 ; 起来 ; 将来
+gnpg-6-6 ‖ 这场雪 / 是五十年[以来] / 最大的一场 / 。 ‖ Zhè cháng xuě shì wǔshí nián yǐlái zuì dà de yì cháng. ‖ This is the heaviest snowfall in fifty years. ‖ 以后 ; 起来 ; 将来
+gnpg-6-6 ‖ 上个月的出口 / 为今年[以来] / 增长最快的一个月 / 。 ‖ Shàng gè yuè de chūkǒu wéi jīnnián yǐlái zēngzhǎng zuì kuài de yí gè yuè. ‖ Last month exports grew faster than in any other month this year. ‖ 以后 ; 起来 ; 将来
+gnpg-6-7 ‖ 这个地区 / [以]旅游业 / [为]中心 / 发展经济 / 。 ‖ Zhège dìqū yǐ lǚyóuyè wéi zhōngxīn fāzhǎn jīngjì. ‖ This region develops its economy with tourism at the centre. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-6-7 ‖ 新的商业区 / [以]地铁站 / [为]中心 / 。 ‖ Xīn de shāngyèqū yǐ dìtiězhàn wéi zhōngxīn. ‖ The new business district centres on the metro station. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-6-7 ‖ 公司的工作 / 要[以]提高质量 / [为]中心 / 。 ‖ Gōngsī de gōngzuò yào yǐ tígāo zhìliàng wéi zhōngxīn. ‖ The company's work should centre on raising quality. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-6-8 ‖ 改革的关键是 / 引进人才 / ， / [使]工厂 / [成为]一流企业 / 。 ‖ Gǎigé de guānjiàn shì yǐnjìn réncái, shǐ gōngchǎng chéngwéi yīliú qǐyè. ‖ The key to reform is bringing in talent, so that the factory becomes a first-class enterprise. ‖ 把…成为 ; 使…作为 ; 被…成为
+gnpg-6-8 ‖ 发展旅游的关键是 / 保护环境 / ， / [使]这里 / [成为]有名的景点 / 。 ‖ Fāzhǎn lǚyóu de guānjiàn shì bǎohù huánjìng, shǐ zhèlǐ chéngwéi yǒumíng de jǐngdiǎn. ‖ The key to developing tourism is protecting the environment, so that this place becomes a famous sight. ‖ 把…成为 ; 使…作为 ; 被…成为
+gnpg-6-8 ‖ 学好中文的关键是 / 多说 / ， / [使]说中文 / [成为]习惯 / 。 ‖ Xuéhǎo Zhōngwén de guānjiàn shì duō shuō, shǐ shuō Zhōngwén chéngwéi xíguàn. ‖ The key to learning Chinese well is speaking a lot, so that speaking Chinese becomes a habit. ‖ 把…成为 ; 使…作为 ; 被…成为
+gnpg-6-9 ‖ 市场需要[什么] / ， / 工厂 / 就生产[什么] / 。 ‖ Shìchǎng xūyào shénme, gōngchǎng jiù shēngchǎn shénme. ‖ The factory produces whatever the market needs. ‖ 什么…哪儿 ; 谁…什么 ; 怎么…什么
+gnpg-6-9 ‖ 顾客想要[什么] / ， / 我们 / 就做[什么] / 。 ‖ Gùkè xiǎng yào shénme, wǒmen jiù zuò shénme. ‖ We make whatever the customers want. ‖ 什么…哪儿 ; 谁…什么 ; 怎么…什么
+gnpg-6-9 ‖ 你想学[什么] / ， / 老师 / 就教[什么] / 。 ‖ Nǐ xiǎng xué shénme, lǎoshī jiù jiāo shénme. ‖ The teacher will teach whatever you want to learn. ‖ 什么…哪儿 ; 谁…什么 ; 怎么…什么
+gnpg-6-10 ‖ 这项发明 / 对中国[乃至]全世界 / 都很重要 / 。 ‖ Zhè xiàng fāmíng duì Zhōngguó nǎizhì quán shìjiè dōu hěn zhòngyào. ‖ This invention matters to China and even to the whole world. ‖ 至于 ; 以后 ; 由于
+gnpg-6-10 ‖ 这位歌手 / 在亚洲[乃至]世界 / 都很有名 / 。 ‖ Zhè wèi gēshǒu zài Yàzhōu nǎizhì shìjiè dōu hěn yǒumíng. ‖ This singer is famous in Asia and even around the world. ‖ 至于 ; 以后 ; 由于
+gnpg-6-10 ‖ 这次会议 / 对地区[乃至]世界的和平 / 有重要影响 / 。 ‖ Zhè cì huìyì duì dìqū nǎizhì shìjiè de hépíng yǒu zhòngyào yǐngxiǎng. ‖ This meeting has an important influence on regional and even world peace. ‖ 至于 ; 以后 ; 由于
+gnpg-7-1 ‖ 这个工厂 / [以]副业 / 养主业 / 。 ‖ Zhège gōngchǎng yǐ fùyè yǎng zhǔyè. ‖ This factory uses its side business to support its main business. ‖ 把 ; 被 ; 对
+gnpg-7-1 ‖ 他们 / [以]工 / 补农 / 。 ‖ Tāmen yǐ gōng bǔ nóng. ‖ They use industry to support farming. ‖ 把 ; 被 ; 对
+gnpg-7-1 ‖ 这个村子 / [以]旅游收入 / 补农业 / 。 ‖ Zhège cūnzi yǐ lǚyóu shōurù bǔ nóngyè. ‖ This village uses income from tourism to support farming. ‖ 把 ; 被 ; 对
+gnpg-7-2 ‖ 在完成今年任务的[基础]上 / ， / 我们 / 再提高百分之五 / 。 ‖ Zài wánchéng jīnnián rènwu de jīchǔ shang, wǒmen zài tígāo bǎifēnzhī wǔ. ‖ On the basis of completing this year's tasks, we will raise it by another 5%. ‖ 基本 ; 根本 ; 本来
+gnpg-7-2 ‖ 在原有工厂的[基础]上 / ， / 公司 / 再建一条生产线 / 。 ‖ Zài yuányǒu gōngchǎng de jīchǔ shang, gōngsī zài jiàn yì tiáo shēngchǎnxiàn. ‖ Building on the existing factory, the company will add another production line. ‖ 基本 ; 根本 ; 本来
+gnpg-7-2 ‖ 在去年的[基础]上 / ， / 今年的出口 / 再增长百分之十 / 。 ‖ Zài qùnián de jīchǔ shang, jīnnián de chūkǒu zài zēngzhǎng bǎifēnzhī shí. ‖ On top of last year's figure, exports will grow by another 10% this year. ‖ 基本 ; 根本 ; 本来
+gnpg-7-3 ‖ [预计] / 今年的粮食产量 / 可超过五亿吨 / 。 ‖ Yùjì jīnnián de liángshi chǎnliàng kě chāoguò wǔ yì dūn. ‖ This year's grain output is expected to exceed 500 million tonnes. ‖ 预习 ; 估价 ; 设计
+gnpg-7-3 ‖ [预计] / 明年的游客 / 可超过一千万人 / 。 ‖ Yùjì míngnián de yóukè kě chāoguò yì qiān wàn rén. ‖ Next year's visitors are expected to exceed 10 million. ‖ 预习 ; 估价 ; 设计
+gnpg-7-3 ‖ [预计] / 这个月的出口 / 可超过去年同期 / 。 ‖ Yùjì zhège yuè de chūkǒu kě chāoguò qùnián tóngqī. ‖ Exports this month are expected to exceed the same period last year. ‖ 预习 ; 估价 ; 设计
+gnpg-7-4 ‖ [无论]天气好不好 / ， / 他 / [都]去跑步 / 。 ‖ Wúlùn tiānqì hǎo bu hǎo, tā dōu qù pǎobù. ‖ Whether the weather is good or not, he goes running. ‖ 虽然…都 ; 无论…才 ; 因为…都
+gnpg-7-4 ‖ [无论]遇到什么困难 / ， / 我们 / [都]要完成任务 / 。 ‖ Wúlùn yùdào shénme kùnnan, wǒmen dōu yào wánchéng rènwu. ‖ Whatever difficulties we meet, we must complete the task. ‖ 虽然…都 ; 无论…才 ; 因为…都
+gnpg-7-4 ‖ [无论]城市还是农村 / ， / 生活水平 / [都]提高了 / 。 ‖ Wúlùn chéngshì háishi nóngcūn, shēnghuó shuǐpíng dōu tígāo le. ‖ Living standards have risen in both town and country. ‖ 虽然…都 ; 无论…才 ; 因为…都
+gnpg-7-5 ‖ 政府 / [把]农业 / [放在]首要位置 / 。 ‖ Zhèngfǔ bǎ nóngyè fàng zài shǒuyào wèizhi. ‖ The government puts agriculture first. ‖ 被…放在 ; 对…放在 ; 把…放下
+gnpg-7-5 ‖ 公司 / [把]产品质量 / [放在]第一位 / 。 ‖ Gōngsī bǎ chǎnpǐn zhìliàng fàng zài dì yī wèi. ‖ The company puts product quality first. ‖ 被…放在 ; 对…放在 ; 把…放下
+gnpg-7-5 ‖ 我们 / 要[把]教育 / [放在]重要的位置上 / 。 ‖ Wǒmen yào bǎ jiàoyù fàng zài zhòngyào de wèizhi shang. ‖ We must give education an important place. ‖ 被…放在 ; 对…放在 ; 把…放下
+gnpg-7-6 ‖ 这是一个 / [以]农业[为]主的 / 地区 / 。 ‖ Zhè shì yí gè yǐ nóngyè wéi zhǔ de dìqū. ‖ This is a mainly agricultural region. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-7-6 ‖ 南方人 / 吃[以]米饭[为]主的 / 饭菜 / 。 ‖ Nánfāngrén chī yǐ mǐfàn wéi zhǔ de fàncài. ‖ Southerners eat meals based mainly on rice. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-7-6 ‖ 这家公司 / 发展了 / [以]出口[为]主的 / 加工业 / 。 ‖ Zhè jiā gōngsī fāzhǎn le yǐ chūkǒu wéi zhǔ de jiāgōngyè. ‖ This company has developed a processing industry aimed mainly at export. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-7-7 ‖ 这些问题 / 我们 / 会逐步[加以]解决 / 。 ‖ Zhèxiē wèntí wǒmen huì zhúbù jiāyǐ jiějué. ‖ We will gradually solve these problems. ‖ 加上 ; 可以 ; 以及
+gnpg-7-7 ‖ 对这种情况 / ， / 政府 / 必须[加以]控制 / 。 ‖ Duì zhè zhǒng qíngkuàng, zhèngfǔ bìxū jiāyǐ kòngzhì. ‖ The government must bring this situation under control. ‖ 加上 ; 可以 ; 以及
+gnpg-7-7 ‖ 对好的经验 / ， / 我们 / 要[加以]推广 / 。 ‖ Duì hǎo de jīngyàn, wǒmen yào jiāyǐ tuīguǎng. ‖ We should spread good experience more widely. ‖ 加上 ; 可以 ; 以及
+gnpg-7-8 ‖ 农民 / [依靠]科学技术 / 提高了粮食产量 / 。 ‖ Nóngmín yīkào kēxué jìshù tígāo le liángshi chǎnliàng. ‖ Farmers raised grain output by relying on science and technology. ‖ 靠近 ; 依然 ; 可靠
+gnpg-7-8 ‖ 工厂 / [依靠]新的管理办法 / 提高了效率 / 。 ‖ Gōngchǎng yīkào xīn de guǎnlǐ bànfǎ tígāo le xiàolǜ. ‖ The factory raised efficiency by relying on new management methods. ‖ 靠近 ; 依然 ; 可靠
+gnpg-7-8 ‖ 这个村子 / [依靠]发展旅游 / 提高了收入 / 。 ‖ Zhège cūnzi yīkào fāzhǎn lǚyóu tígāo le shōurù. ‖ This village raised its income by developing tourism. ‖ 靠近 ; 依然 ; 可靠
+gnpg-7-9 ‖ 这种产品 / [不仅]质量好 / ， / [而且]价格便宜 / 。 ‖ Zhè zhǒng chǎnpǐn bùjǐn zhìliàng hǎo, érqiě jiàgé piányi. ‖ This product is not only good quality but also cheap. ‖ 不仅…所以 ; 虽然…而且 ; 因为…而且
+gnpg-7-9 ‖ 改革 / [不仅]提高了产量 / ， / [而且]增加了收入 / 。 ‖ Gǎigé bùjǐn tígāo le chǎnliàng, érqiě zēngjiā le shōurù. ‖ The reform not only raised output but also increased income. ‖ 不仅…所以 ; 虽然…而且 ; 因为…而且
+gnpg-7-9 ‖ 他 / [不仅]会说英语 / ， / [而且]会说日语 / 。 ‖ Tā bùjǐn huì shuō Yīngyǔ, érqiě huì shuō Rìyǔ. ‖ He can speak not only English but also Japanese. ‖ 不仅…所以 ; 虽然…而且 ; 因为…而且
+gnpg-7-10 ‖ 农业、工业和服务业的[比例] / 为 / 2：5：3 / 。 ‖ Nóngyè, gōngyè hé fúwùyè de bǐlì wéi èr bǐ wǔ bǐ sān. ‖ The ratio of agriculture, industry and services is 2:5:3. ‖ 例如 ; 比如 ; 比赛
+gnpg-7-10 ‖ 这个班男生和女生的[比例] / 为 / 2：3 / 。 ‖ Zhège bān nánshēng hé nǚshēng de bǐlì wéi èr bǐ sān. ‖ The ratio of boys to girls in this class is 2:3. ‖ 例如 ; 比如 ; 比赛
+gnpg-7-10 ‖ 水和米的[比例] / 为 / 1：1 / 。 ‖ Shuǐ hé mǐ de bǐlì wéi yī bǐ yī. ‖ The ratio of water to rice is 1:1. ‖ 例如 ; 比如 ; 比赛
+gnpg-8-1 ‖ 新的地铁线 / 将于十月一日 / 正式[通车] / 。 ‖ Xīn de dìtiě xiàn jiāng yú shí yuè yī rì zhèngshì tōngchē. ‖ The new metro line will officially open on 1 October. ‖ 汽车 ; 车站 ; 通知
+gnpg-8-1 ‖ 两个城市之间的航线 / 于昨天 / 正式[通航] / 。 ‖ Liǎng gè chéngshì zhījiān de hángxiàn yú zuótiān zhèngshì tōngháng. ‖ The air route between the two cities officially opened yesterday. ‖ 航空 ; 航班 ; 通知
+gnpg-8-1 ‖ 这条高速公路 / 于今年五月 / 正式[开通] / 。 ‖ Zhè tiáo gāosù gōnglù yú jīnnián wǔ yuè zhèngshì kāitōng. ‖ This expressway officially opened in May this year. ‖ 开学 ; 通知 ; 打开
+gnpg-8-2 ‖ 这项工程 / [提前]于九月 / 完成了 / 。 ‖ Zhè xiàng gōngchéng tíqián yú jiǔ yuè wánchéng le. ‖ This project was completed ahead of schedule, in September. ‖ 前提 ; 提高 ; 以前
+gnpg-8-2 ‖ 新机场 / [提前]于今年年底 / 投入使用 / 。 ‖ Xīn jīchǎng tíqián yú jīnnián niándǐ tóurù shǐyòng. ‖ The new airport will open early, at the end of this year. ‖ 前提 ; 提高 ; 以前
+gnpg-8-2 ‖ 他们 / [提前]于三月 / 完成了全年任务 / 。 ‖ Tāmen tíqián yú sān yuè wánchéng le quánnián rènwu. ‖ They finished the whole year's task early, in March. ‖ 前提 ; 提高 ; 以前
+gnpg-8-3 ‖ 这是一条 / 对经济发展有重要[作用]的 / 铁路 / 。 ‖ Zhè shì yì tiáo duì jīngjì fāzhǎn yǒu zhòngyào zuòyòng de tiělù. ‖ This is a railway that plays an important role in economic development. ‖ 作业 ; 用作 ; 使用
+gnpg-8-3 ‖ 水 / 对农业 / 有重要[作用] / 。 ‖ Shuǐ duì nóngyè yǒu zhòngyào zuòyòng. ‖ Water plays an important role in agriculture. ‖ 作业 ; 用作 ; 使用
+gnpg-8-3 ‖ 这座桥 / 对两岸的交通 / 有重要[作用] / 。 ‖ Zhè zuò qiáo duì liǎng'àn de jiāotōng yǒu zhòngyào zuòyòng. ‖ This bridge plays an important role in traffic between the two banks. ‖ 作业 ; 用作 ; 使用
+gnpg-8-4 ‖ [就在]新机场开通的[同时] / ， / 新的地铁线 / 也通车了 / 。 ‖ Jiù zài xīn jīchǎng kāitōng de tóngshí, xīn de dìtiě xiàn yě tōngchē le. ‖ Just as the new airport opened, the new metro line opened too. ‖ 就是…同时 ; 正在…时间 ; 就在…同样
+gnpg-8-4 ‖ [就在]大家准备出发的[同时] / ， / 天 / 下起了大雨 / 。 ‖ Jiù zài dàjiā zhǔnbèi chūfā de tóngshí, tiān xià qǐ le dà yǔ. ‖ Just as everyone was getting ready to set off, it began to pour. ‖ 就是…同时 ; 正在…时间 ; 就在…同样
+gnpg-8-4 ‖ [就在]会议召开的[同时] / ， / 记者们 / 也来到了现场 / 。 ‖ Jiù zài huìyì zhàokāi de tóngshí, jìzhěmen yě lái dào le xiànchǎng. ‖ Just as the meeting was being held, reporters also arrived on the scene. ‖ 就是…同时 ; 正在…时间 ; 就在…同样
+gnpg-8-5 ‖ 机票价格 / 由一千元 / [降至]六百元 / 。 ‖ Jīpiào jiàgé yóu yì qiān yuán jiàngzhì liù bǎi yuán. ‖ Air fares fell from 1,000 to 600 yuan. ‖ 降落 ; 至今 ; 以至
+gnpg-8-5 ‖ 失业率 / 由百分之七 / [降至]百分之四 / 。 ‖ Shīyèlǜ yóu bǎifēnzhī qī jiàngzhì bǎifēnzhī sì. ‖ The unemployment rate fell from 7% to 4%. ‖ 降落 ; 至今 ; 以至
+gnpg-8-5 ‖ 坐火车的时间 / 由十个小时 / [降至]五个小时 / 。 ‖ Zuò huǒchē de shíjiān yóu shí gè xiǎoshí jiàngzhì wǔ gè xiǎoshí. ‖ The train journey time fell from ten hours to five. ‖ 降落 ; 至今 ; 以至
+gnpg-8-6 ‖ 服务业的[比重] / 上升到 / 百分之五十 / 。 ‖ Fúwùyè de bǐzhòng shàngshēng dào bǎifēnzhī wǔshí. ‖ The share of the service sector rose to 50%. ‖ 重要 ; 比赛 ; 体重
+gnpg-8-6 ‖ 农业在经济中的[比重] / 下降到 / 百分之十 / 。 ‖ Nóngyè zài jīngjì zhōng de bǐzhòng xiàjiàng dào bǎifēnzhī shí. ‖ Agriculture's share of the economy fell to 10%. ‖ 重要 ; 比赛 ; 体重
+gnpg-8-6 ‖ 出口在贸易中的[比重] / 占 / 百分之六十 / 。 ‖ Chūkǒu zài màoyì zhōng de bǐzhòng zhàn bǎifēnzhī liùshí. ‖ Exports make up 60% of trade. ‖ 重要 ; 比赛 ; 体重
+gnpg-8-7 ‖ 新机场的开通 / [标志着] / 城市交通进入了新阶段 / 。 ‖ Xīn jīchǎng de kāitōng biāozhì zhe chéngshì jiāotōng jìnrù le xīn jiēduàn. ‖ The opening of the new airport marks a new stage for the city's transport. ‖ 标准 ; 志愿 ; 目标
+gnpg-8-7 ‖ 这次会谈 / [标志着] / 两国关系的改善 / 。 ‖ Zhè cì huìtán biāozhì zhe liǎng guó guānxi de gǎishàn. ‖ These talks mark an improvement in relations between the two countries. ‖ 标准 ; 志愿 ; 目标
+gnpg-8-7 ‖ 第一颗卫星的发射 / [标志着] / 航天时代的开始 / 。 ‖ Dì yī kē wèixīng de fāshè biāozhì zhe hángtiān shídài de kāishǐ. ‖ The launch of the first satellite marked the start of the space age. ‖ 标准 ; 志愿 ; 目标
+gnpg-8-8 ‖ 两国 / 通过卫星 / 进行[联系] / 。 ‖ Liǎng guó tōngguò wèixīng jìnxíng liánxì. ‖ The two countries keep in contact by satellite. ‖ 练习 ; 关系 ; 系统
+gnpg-8-8 ‖ 我们 / 通过电子邮件 / 进行[联系] / 。 ‖ Wǒmen tōngguò diànzǐ yóujiàn jìnxíng liánxì. ‖ We keep in touch by email. ‖ 练习 ; 关系 ; 系统
+gnpg-8-8 ‖ 公司和顾客 / 通过网络 / 进行[联系] / 。 ‖ Gōngsī hé gùkè tōngguò wǎngluò jìnxíng liánxì. ‖ The company and its customers keep in contact over the internet. ‖ 练习 ; 关系 ; 系统
+gnpg-8-9 ‖ 这是一个 / [以]交通建设[为]重点的 / 计划 / 。 ‖ Zhè shì yí gè yǐ jiāotōng jiànshè wéi zhòngdiǎn de jìhuà. ‖ This is a plan focused on building transport. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-8-9 ‖ 今年的工作 / [以]发展农业 / [为]重点 / 。 ‖ Jīnnián de gōngzuò yǐ fāzhǎn nóngyè wéi zhòngdiǎn. ‖ This year's work focuses on developing agriculture. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-8-9 ‖ 这次改革 / [以]教育 / [为]重点 / 。 ‖ Zhè cì gǎigé yǐ jiàoyù wéi zhòngdiǎn. ‖ This reform focuses on education. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-8-10 ‖ 我们要 / 加快交通建设 / ， / [逐步]形成 / 全国交通网 / 。 ‖ Wǒmen yào jiākuài jiāotōng jiànshè, zhúbù xíngchéng quánguó jiāotōngwǎng. ‖ We must speed up building transport and gradually form a national transport network. ‖ 进步 ; 步行 ; 散步
+gnpg-8-10 ‖ 这个城市 / 提高了服务水平 / ， / [逐步]成为了 / 旅游中心 / 。 ‖ Zhège chéngshì tígāo le fúwù shuǐpíng, zhúbù chéngwéi le lǚyóu zhōngxīn. ‖ The city raised its level of service and gradually became a tourist centre. ‖ 进步 ; 步行 ; 散步
+gnpg-8-10 ‖ 农村 / [逐步]形成了 / 新的生产方式 / 。 ‖ Nóngcūn zhúbù xíngchéng le xīn de shēngchǎn fāngshì. ‖ The countryside has gradually developed new ways of production. ‖ 进步 ; 步行 ; 散步
+gnpg-9-1 ‖ [受]大雾影响 / ， / 很多航班 / 推迟了 / 。 ‖ Shòu dàwù yǐngxiǎng, hěn duō hángbān tuīchí le. ‖ Because of heavy fog, many flights were delayed. ‖ 授 ; 对 ; 把
+gnpg-9-1 ‖ [受]油价上涨的影响 / ， / 机票 / 也贵了 / 。 ‖ Shòu yóujià shàngzhǎng de yǐngxiǎng, jīpiào yě guì le. ‖ Affected by rising oil prices, air tickets have become dearer too. ‖ 授 ; 对 ; 把
+gnpg-9-1 ‖ [受]天气的影响 / ， / 今年的粮食产量 / 有所下降 / 。 ‖ Shòu tiānqì de yǐngxiǎng, jīnnián de liángshi chǎnliàng yǒusuǒ xiàjiàng. ‖ Affected by the weather, grain output fell somewhat this year. ‖ 授 ; 对 ; 把
+gnpg-9-2 ‖ 米和面的价格 / [分别]比去年 / 上涨了百分之五和百分之三 / 。 ‖ Mǐ hé miàn de jiàgé fēnbié bǐ qùnián shàngzhǎng le bǎifēnzhī wǔ hé bǎifēnzhī sān. ‖ Rice and flour prices rose by 5% and 3% respectively over last year. ‖ 分开 ; 区别 ; 特别
+gnpg-9-2 ‖ 城市和农村的收入 / [分别]增长了 / 百分之八和百分之六 / 。 ‖ Chéngshì hé nóngcūn de shōurù fēnbié zēngzhǎng le bǎifēnzhī bā hé bǎifēnzhī liù. ‖ Urban and rural incomes grew by 8% and 6% respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-9-2 ‖ 肉和蔬菜 / [分别]上涨了 / 两元和一元 / 。 ‖ Ròu hé shūcài fēnbié shàngzhǎng le liǎng yuán hé yì yuán. ‖ Meat and vegetables went up by 2 yuan and 1 yuan respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-9-3 ‖ 这个计划 / [着眼于] / 长远的发展 / 。 ‖ Zhège jìhuà zhuóyǎnyú chángyuǎn de fāzhǎn. ‖ This plan aims at long-term development. ‖ 关于 ; 对于 ; 由于
+gnpg-9-3 ‖ 新的政策 / [着眼于] / 提高农民的收入 / 。 ‖ Xīn de zhèngcè zhuóyǎnyú tígāo nóngmín de shōurù. ‖ The new policy focuses on raising farmers' incomes. ‖ 关于 ; 对于 ; 由于
+gnpg-9-3 ‖ 改革 / 要[着眼于] / 解决实际问题 / 。 ‖ Gǎigé yào zhuóyǎnyú jiějué shíjì wèntí. ‖ Reform must focus on solving real problems. ‖ 关于 ; 对于 ; 由于
+gnpg-9-4 ‖ [扣除]物价上涨因素 / ， / 农民的收入 / 实际增长了百分之五 / 。 ‖ Kòuchú wùjià shàngzhǎng yīnsù, nóngmín de shōurù shíjì zēngzhǎng le bǎifēnzhī wǔ. ‖ Taking out the effect of price rises, farmers' real income grew 5%. ‖ 扣子 ; 除非 ; 开除
+gnpg-9-4 ‖ [扣除]季节因素 / ， / 这个月的销售 / 基本持平 / 。 ‖ Kòuchú jìjié yīnsù, zhège yuè de xiāoshòu jīběn chípíng. ‖ Taking out seasonal factors, sales this month were roughly flat. ‖ 扣子 ; 除非 ; 开除
+gnpg-9-4 ‖ [扣除]房租 / ， / 他 / 每月还剩三千元 / 。 ‖ Kòuchú fángzū, tā měi yuè hái shèng sān qiān yuán. ‖ After taking out the rent, he still has 3,000 yuan left each month. ‖ 扣子 ; 除非 ; 开除
+gnpg-9-5 ‖ [根据]专家[对]市场的分析 / ， / 明年的房价 / 会上涨 / 。 ‖ Gēnjù zhuānjiā duì shìchǎng de fēnxī, míngnián de fángjià huì shàngzhǎng. ‖ According to experts' analysis of the market, house prices will rise next year. ‖ 根据…把 ; 由于…对 ; 根本…对
+gnpg-9-5 ‖ [根据]公司[对]销售情况的分析 / ， / 这种产品 / 很受欢迎 / 。 ‖ Gēnjù gōngsī duì xiāoshòu qíngkuàng de fēnxī, zhè zhǒng chǎnpǐn hěn shòu huānyíng. ‖ According to the company's analysis of sales, this product is very popular. ‖ 根据…把 ; 由于…对 ; 根本…对
+gnpg-9-5 ‖ [根据]银行[对]经济形势的分析 / ， / 物价 / 将保持稳定 / 。 ‖ Gēnjù yínháng duì jīngjì xíngshì de fēnxī, wùjià jiāng bǎochí wěndìng. ‖ According to the bank's analysis of the economy, prices will stay stable. ‖ 根据…把 ; 由于…对 ; 根本…对
+gnpg-9-6 ‖ [据]对一千个家庭的[调查] / ， / 百分之六十的家庭 / 有汽车 / 。 ‖ Jù duì yì qiān gè jiātíng de diàochá, bǎifēnzhī liùshí de jiātíng yǒu qìchē. ‖ According to a survey of 1,000 families, 60% of families have a car. ‖ 据…查看 ; 被…调查 ; 剧…调查
+gnpg-9-6 ‖ [据]对大学生的[调查] / ， / 很多人 / 毕业后想去大城市 / 。 ‖ Jù duì dàxuéshēng de diàochá, hěn duō rén bìyè hòu xiǎng qù dà chéngshì. ‖ According to a survey of university students, many want to go to big cities after graduating. ‖ 据…查看 ; 被…调查 ; 剧…调查
+gnpg-9-6 ‖ [据]对游客的[调查] / ， / 大家 / 最喜欢这个公园 / 。 ‖ Jù duì yóukè de diàochá, dàjiā zuì xǐhuan zhège gōngyuán. ‖ According to a survey of visitors, this park is everyone's favourite. ‖ 据…查看 ; 被…调查 ; 剧…调查
+gnpg-9-7 ‖ 今年的经济形势 / [好于] / 去年 / 。 ‖ Jīnnián de jīngjì xíngshì hǎoyú qùnián. ‖ The economic situation this year is better than last year. ‖ 好像 ; 于是 ; 好处
+gnpg-9-7 ‖ 这个月的销售情况 / [好于] / 上个月 / 。 ‖ Zhège yuè de xiāoshòu qíngkuàng hǎoyú shàng gè yuè. ‖ Sales this month are better than last month. ‖ 好像 ; 于是 ; 好处
+gnpg-9-7 ‖ 新产品的质量 / 明显[好于] / 老产品 / 。 ‖ Xīn chǎnpǐn de zhìliàng míngxiǎn hǎoyú lǎo chǎnpǐn. ‖ The new product's quality is clearly better than the old one's. ‖ 好像 ; 于是 ; 好处
+gnpg-9-8 ‖ 工厂 / 要在产品质量方面 / 下更大的[工夫] / 。 ‖ Gōngchǎng yào zài chǎnpǐn zhìliàng fāngmiàn xià gèng dà de gōngfu. ‖ The factory must put more effort into product quality. ‖ 功能 ; 夫人 ; 工人
+gnpg-9-8 ‖ 我们 / 在服务方面 / 下了很大[工夫] / 。 ‖ Wǒmen zài fúwù fāngmiàn xià le hěn dà gōngfu. ‖ We have put a lot of effort into service. ‖ 功能 ; 夫人 ; 工人
+gnpg-9-8 ‖ 学生们 / 要在口语方面 / 多下[工夫] / 。 ‖ Xuéshengmen yào zài kǒuyǔ fāngmiàn duō xià gōngfu. ‖ Students should put more effort into speaking. ‖ 功能 ; 夫人 ; 工人
+gnpg-9-9 ‖ 这个城市 / 形成了 / 多种经济共同发展的[格局] / 。 ‖ Zhège chéngshì xíngchéng le duō zhǒng jīngjì gòngtóng fāzhǎn de géjú. ‖ This city has formed a pattern in which many kinds of economy develop together. ‖ 结局 ; 局长 ; 格式
+gnpg-9-9 ‖ 市场上 / 形成了 / 几家大公司竞争的[格局] / 。 ‖ Shìchǎng shang xíngchéng le jǐ jiā dà gōngsī jìngzhēng de géjú. ‖ The market has formed a pattern of competition among a few large companies. ‖ 结局 ; 局长 ; 格式
+gnpg-9-9 ‖ 全国 / 已经形成了 / 东西部共同发展的[格局] / 。 ‖ Quánguó yǐjīng xíngchéng le dōng xī bù gòngtóng fāzhǎn de géjú. ‖ The country has formed a pattern of east and west developing together. ‖ 结局 ; 局长 ; 格式
+gnpg-9-10 ‖ 物价上涨 / 是因为需求增加 / ， / [另外] / 原料也贵了 / 。 ‖ Wùjià shàngzhǎng shì yīnwèi xūqiú zēngjiā, lìngwài yuánliào yě guì le. ‖ Prices rose because demand increased; besides, raw materials became dearer too. ‖ 另一 ; 外面 ; 以外
+gnpg-9-10 ‖ 我选这个工作 / 是因为工资高 / ， / [另外] / 离家也近 / 。 ‖ Wǒ xuǎn zhège gōngzuò shì yīnwèi gōngzī gāo, lìngwài lí jiā yě jìn. ‖ I chose this job because the pay is good; besides, it's close to home. ‖ 另一 ; 外面 ; 以外
+gnpg-9-10 ‖ 他没来 / 是因为生病了 / ， / [另外] / 他也很忙 / 。 ‖ Tā méi lái shì yīnwèi shēngbìng le, lìngwài tā yě hěn máng. ‖ He didn't come because he was ill; besides, he is also very busy. ‖ 另一 ; 外面 ; 以外
+gnpg-9-11 ‖ 钱不能放在家里 / ， / 他 / [只好]把钱 / 存在银行里 / 。 ‖ Qián bù néng fàng zài jiā lǐ, tā zhǐhǎo bǎ qián cún zài yínháng lǐ. ‖ He couldn't keep the money at home, so he had to put it in the bank. ‖ 只要 ; 好像 ; 好处
+gnpg-9-11 ‖ 房间太小 / ， / 我 / [只好]把书 / 放在箱子里 / 。 ‖ Fángjiān tài xiǎo, wǒ zhǐhǎo bǎ shū fàng zài xiāngzi lǐ. ‖ The room is too small, so I had to put the books in a box. ‖ 只要 ; 好像 ; 好处
+gnpg-9-11 ‖ 东西太多 / ， / 我们 / [只好]把一部分 / 存在朋友家里 / 。 ‖ Dōngxi tài duō, wǒmen zhǐhǎo bǎ yí bùfen cún zài péngyou jiā lǐ. ‖ We had too many things, so we had to store some at a friend's home. ‖ 只要 ; 好像 ; 好处
+gnpg-10-1 ‖ [截至]上月底 / ， / 全市的汽车 / 累计已达三百万辆 / 。 ‖ Jiézhì shàng yuè dǐ, quán shì de qìchē lěijì yǐ dá sān bǎi wàn liàng. ‖ As of the end of last month, the city's cars totalled 3 million. ‖ 以至 ; 至今 ; 甚至
+gnpg-10-1 ‖ [截至]今年六月 / ， / 来华留学生 / 累计已达五十万人 / 。 ‖ Jiézhì jīnnián liù yuè, lái Huá liúxuéshēng lěijì yǐ dá wǔshí wàn rén. ‖ As of June this year, foreign students who came to China totalled 500,000. ‖ 以至 ; 至今 ; 甚至
+gnpg-10-1 ‖ [截至]昨天 / ， / 捐款 / 累计已达一千万元 / 。 ‖ Jiézhì zuótiān, juānkuǎn lěijì yǐ dá yì qiān wàn yuán. ‖ As of yesterday, donations totalled 10 million yuan. ‖ 以至 ; 至今 ; 甚至
+gnpg-10-2 ‖ 这个公司有五百名职工 / ， / [其中] / 女职工两百名 / 。 ‖ Zhège gōngsī yǒu wǔ bǎi míng zhígōng, qízhōng nǚ zhígōng liǎng bǎi míng. ‖ This company has 500 staff, 200 of whom are women. ‖ 其他 ; 中间 ; 其实
+gnpg-10-2 ‖ 今年出口一百亿美元 / ， / [其中] / 电子产品占一半 / 。 ‖ Jīnnián chūkǒu yì bǎi yì měiyuán, qízhōng diànzǐ chǎnpǐn zhàn yíbàn. ‖ Exports this year were 10 billion US dollars, half of which were electronic goods. ‖ 其他 ; 中间 ; 其实
+gnpg-10-2 ‖ 我们学校有十个外国老师 / ， / [其中] / 三个是美国人 / 。 ‖ Wǒmen xuéxiào yǒu shí gè wàiguó lǎoshī, qízhōng sān gè shì Měiguórén. ‖ Our school has ten foreign teachers, three of whom are American. ‖ 其他 ; 中间 ; 其实
+gnpg-10-3 ‖ 今年的粮食产量 / 与去年 / 基本[持平] / 。 ‖ Jīnnián de liángshi chǎnliàng yǔ qùnián jīběn chípíng. ‖ This year's grain output is roughly the same as last year's. ‖ 平时 ; 和平 ; 平安
+gnpg-10-3 ‖ 这个月的物价 / 与上个月 / 基本[持平] / 。 ‖ Zhège yuè de wùjià yǔ shàng gè yuè jīběn chípíng. ‖ Prices this month are roughly the same as last month. ‖ 平时 ; 和平 ; 平安
+gnpg-10-3 ‖ 第二季度的出口 / 与第一季度 / 基本[持平] / 。 ‖ Dì èr jìdù de chūkǒu yǔ dì yī jìdù jīběn chípíng. ‖ Second-quarter exports were roughly the same as the first quarter's. ‖ 平时 ; 和平 ; 平安
+gnpg-10-4 ‖ 国有企业 / 在经济中 / 占据[主导]地位 / 。 ‖ Guóyǒu qǐyè zài jīngjì zhōng zhànjù zhǔdǎo dìwèi. ‖ State-owned enterprises hold the leading position in the economy. ‖ 导游 ; 主人 ; 主意
+gnpg-10-4 ‖ 服务业 / 在这个城市的经济中 / 占据[主导]地位 / 。 ‖ Fúwùyè zài zhège chéngshì de jīngjì zhōng zhànjù zhǔdǎo dìwèi. ‖ Services hold the leading position in this city's economy. ‖ 导游 ; 主人 ; 主意
+gnpg-10-4 ‖ 这家公司 / 在手机市场中 / 占据[主导]地位 / 。 ‖ Zhè jiā gōngsī zài shǒujī shìchǎng zhōng zhànjù zhǔdǎo dìwèi. ‖ This company holds the leading position in the mobile phone market. ‖ 导游 ; 主人 ; 主意
+gnpg-10-5 ‖ 预计 / ， / [到]2030年 / ， / 城市人口 / [将]达到十亿 / 。 ‖ Yùjì, dào 2030 nián, chéngshì rénkǒu jiāng dádào shí yì. ‖ It is expected that by 2030 the urban population will reach one billion. ‖ 从…将 ; 到…了 ; 对…将
+gnpg-10-5 ‖ 预计 / ， / [到]明年年底 / ， / 地铁线 / [将]达到十条 / 。 ‖ Yùjì, dào míngnián niándǐ, dìtiě xiàn jiāng dádào shí tiáo. ‖ It is expected that by the end of next year there will be ten metro lines. ‖ 从…将 ; 到…了 ; 对…将
+gnpg-10-5 ‖ 预计 / ， / [到]本世纪中叶 / ， / 老年人 / [将]达到四亿 / 。 ‖ Yùjì, dào běn shìjì zhōngyè, lǎoniánrén jiāng dádào sì yì. ‖ It is expected that by the middle of this century there will be 400 million elderly people. ‖ 从…将 ; 到…了 ; 对…将
+gnpg-10-6 ‖ 在资金不足的情况下 / ， / 我们 / [本着]节约的原则 / 办事 / 。 ‖ Zài zījīn bùzú de qíngkuàng xià, wǒmen běnzhe jiéyuē de yuánzé bànshì. ‖ With funds short, we work on the principle of saving money. ‖ 本来 ; 根本 ; 着急
+gnpg-10-6 ‖ 双方 / [本着]平等互利的原则 / 进行了合作 / 。 ‖ Shuāngfāng běnzhe píngděng hùlì de yuánzé jìnxíng le hézuò. ‖ The two sides cooperated on the principle of equality and mutual benefit. ‖ 本来 ; 根本 ; 着急
+gnpg-10-6 ‖ 在新的情况下 / ， / 公司 / [本着]顾客第一的原则 / 改进了服务 / 。 ‖ Zài xīn de qíngkuàng xià, gōngsī běnzhe gùkè dì yī de yuánzé gǎijìn le fúwù. ‖ In the new situation, the company improved its service on the principle of putting customers first. ‖ 本来 ; 根本 ; 着急
+gnpg-10-7 ‖ [总的]来说 / ， / 今年的经济形势 / 很好 / 。 ‖ Zǒng de lái shuō, jīnnián de jīngjì xíngshì hěn hǎo. ‖ On the whole, the economic situation this year is very good. ‖ 总是 ; 一共 ; 总统
+gnpg-10-7 ‖ [总的]来说 / ， / 这次会议 / 是成功的 / 。 ‖ Zǒng de lái shuō, zhè cì huìyì shì chénggōng de. ‖ On the whole, this meeting was a success. ‖ 总是 ; 一共 ; 总统
+gnpg-10-7 ‖ [总的]来说 / ， / 人们的生活 / 比以前好多了 / 。 ‖ Zǒng de lái shuō, rénmen de shēnghuó bǐ yǐqián hǎo duō le. ‖ On the whole, people's lives are much better than before. ‖ 总是 ; 一共 ; 总统
+gnpg-10-8 ‖ 新的政策 / [为]外国投资 / [创造]了良好的条件 / 。 ‖ Xīn de zhèngcè wèi wàiguó tóuzī chuàngzào le liánghǎo de tiáojiàn. ‖ The new policy has created good conditions for foreign investment. ‖ 为…创作 ; 被…创造 ; 把…创造
+gnpg-10-8 ‖ 政府 / [为]年轻人就业 / [创造]了更多条件 / 。 ‖ Zhèngfǔ wèi niánqīngrén jiùyè chuàngzào le gèng duō tiáojiàn. ‖ The government has created more opportunities for young people to find jobs. ‖ 为…创作 ; 被…创造 ; 把…创造
+gnpg-10-8 ‖ 学校 / [为]学生学习 / [创造]了很好的条件 / 。 ‖ Xuéxiào wèi xuésheng xuéxí chuàngzào le hěn hǎo de tiáojiàn. ‖ The school has created very good conditions for students to study. ‖ 为…创作 ; 被…创造 ; 把…创造
+gnpg-10-9 ‖ 日本 / 成为[除]美国[以外] / 投资最多的国家 / 。 ‖ Rìběn chéngwéi chú Měiguó yǐwài tóuzī zuì duō de guójiā. ‖ Apart from the United States, Japan has become the country that invests the most. ‖ 除…以后 ; 从…以外 ; 除…以来
+gnpg-10-9 ‖ 上海 / 成为[除]北京[以外] / 留学生最多的城市 / 。 ‖ Shànghǎi chéngwéi chú Běijīng yǐwài liúxuéshēng zuì duō de chéngshì. ‖ Apart from Beijing, Shanghai has become the city with the most foreign students. ‖ 除…以后 ; 从…以外 ; 除…以来
+gnpg-10-9 ‖ 电子产品 / 成为[除]服装[以外] / 出口最多的产品 / 。 ‖ Diànzǐ chǎnpǐn chéngwéi chú fúzhuāng yǐwài chūkǒu zuì duō de chǎnpǐn. ‖ Apart from clothing, electronic goods have become the most exported products. ‖ 除…以后 ; 从…以外 ; 除…以来
+gnpg-10-10 ‖ 国内价格 / 逐步向国际价格[靠拢] / ， / 以促进贸易 / 。 ‖ Guónèi jiàgé zhúbù xiàng guójì jiàgé kàolǒng, yǐ cùjìn màoyì. ‖ Domestic prices are gradually moving closer to world prices in order to promote trade. ‖ 依靠 ; 可靠 ; 停靠
+gnpg-10-10 ‖ 我们的产品标准 / 向国际标准[靠拢] / ， / 以扩大出口 / 。 ‖ Wǒmen de chǎnpǐn biāozhǔn xiàng guójì biāozhǔn kàolǒng, yǐ kuòdà chūkǒu. ‖ Our product standards are moving towards international standards in order to expand exports. ‖ 依靠 ; 可靠 ; 停靠
+gnpg-10-10 ‖ 公司的管理 / 向先进企业[靠拢] / ， / 以提高效率 / 。 ‖ Gōngsī de guǎnlǐ xiàng xiānjìn qǐyè kàolǒng, yǐ tígāo xiàolǜ. ‖ The company's management is moving closer to advanced firms in order to raise efficiency. ‖ 依靠 ; 可靠 ; 停靠
+gnpg-10-11 ‖ 这个城市 / [既]是政治中心 / ， / [也]是经济中心 / 。 ‖ Zhège chéngshì jì shì zhèngzhì zhōngxīn, yě shì jīngjì zhōngxīn. ‖ This city is both the political centre and the economic centre. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-10-11 ‖ 这次访问 / [既]是一次友好访问 / ， / [也]是一次工作访问 / 。 ‖ Zhè cì fǎngwèn jì shì yí cì yǒuhǎo fǎngwèn, yě shì yí cì gōngzuò fǎngwèn. ‖ This visit is both a friendly visit and a working visit. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-10-11 ‖ 他 / [既]是我的老师 / ， / [也]是我的朋友 / 。 ‖ Tā jì shì wǒ de lǎoshī, yě shì wǒ de péngyou. ‖ He is both my teacher and my friend. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-11-1 ‖ 这本词典 / [面向] / 外国学生 / 。 ‖ Zhè běn cídiǎn miànxiàng wàiguó xuésheng. ‖ This dictionary is aimed at foreign students. ‖ 方向 ; 向来 ; 见面
+gnpg-11-1 ‖ 教育 / 要[面向] / 世界和未来 / 。 ‖ Jiàoyù yào miànxiàng shìjiè hé wèilái. ‖ Education should face the world and the future. ‖ 方向 ; 向来 ; 见面
+gnpg-11-1 ‖ 这家公司的产品 / 主要[面向] / 年轻人 / 。 ‖ Zhè jiā gōngsī de chǎnpǐn zhǔyào miànxiàng niánqīngrén. ‖ This company's products are mainly aimed at young people. ‖ 方向 ; 向来 ; 见面
+gnpg-11-2 ‖ 他 / [以]极大的热情 / 投入了工作 / 。 ‖ Tā yǐ jí dà de rèqíng tóurù le gōngzuò. ‖ He threw himself into the work with great enthusiasm. ‖ 把 ; 被 ; 对
+gnpg-11-2 ‖ 我们 / 要[以]发展的眼光 / 看问题 / 。 ‖ Wǒmen yào yǐ fāzhǎn de yǎnguāng kàn wèntí. ‖ We should look at problems with an eye to development. ‖ 把 ; 被 ; 对
+gnpg-11-2 ‖ 作家们 / [以]新的眼光 / 观察社会 / 。 ‖ Zuòjiāmen yǐ xīn de yǎnguāng guānchá shèhuì. ‖ Writers observe society with fresh eyes. ‖ 把 ; 被 ; 对
+gnpg-11-3 ‖ 很多作家 / [把]农村生活 / [作为] / 写作的内容 / 。 ‖ Hěn duō zuòjiā bǎ nóngcūn shēnghuó zuòwéi xiězuò de nèiróng. ‖ Many writers take rural life as the subject of their writing. ‖ 被…作为 ; 对…作为 ; 把…成为
+gnpg-11-3 ‖ 这个城市 / [把]发展文化 / [作为] / 今年的重要任务 / 。 ‖ Zhège chéngshì bǎ fāzhǎn wénhuà zuòwéi jīnnián de zhòngyào rènwu. ‖ This city treats developing culture as an important task this year. ‖ 被…作为 ; 对…作为 ; 把…成为
+gnpg-11-3 ‖ 他 / [把]写书 / [作为] / 自己一生的事业 / 。 ‖ Tā bǎ xiě shū zuòwéi zìjǐ yìshēng de shìyè. ‖ He treats writing books as his life's work. ‖ 被…作为 ; 对…作为 ; 把…成为
+gnpg-11-4 ‖ 文学 / 在社会生活上 / [发挥]着重要作用 / 。 ‖ Wénxué zài shèhuì shēnghuó shang fāhuī zhe zhòngyào zuòyòng. ‖ Literature plays an important role in social life. ‖ 发展 ; 指挥 ; 发生
+gnpg-11-4 ‖ 这些专家 / 在科学研究上 / [发挥]着重要作用 / 。 ‖ Zhèxiē zhuānjiā zài kēxué yánjiū shang fāhuī zhe zhòngyào zuòyòng. ‖ These experts play an important role in scientific research. ‖ 发展 ; 指挥 ; 发生
+gnpg-11-4 ‖ 电视 / 在文化教育上 / [发挥]着重要作用 / 。 ‖ Diànshì zài wénhuà jiàoyù shang fāhuī zhe zhòngyào zuòyòng. ‖ Television plays an important role in culture and education. ‖ 发展 ; 指挥 ; 发生
+gnpg-11-5 ‖ 各单位 / ， / [包括]学校和医院 / ， / [都]要节约用水 / 。 ‖ Gè dānwèi, bāokuò xuéxiào hé yīyuàn, dōu yào jiéyuē yòng shuǐ. ‖ All work units, including schools and hospitals, must save water. ‖ 包括…才 ; 包裹…都 ; 包括…就
+gnpg-11-5 ‖ 各部门 / ， / [包括]领导在内 / ， / [都]要参加学习 / 。 ‖ Gè bùmén, bāokuò lǐngdǎo zài nèi, dōu yào cānjiā xuéxí. ‖ All departments, leaders included, must take part in the study sessions. ‖ 包括…才 ; 包裹…都 ; 包括…就
+gnpg-11-5 ‖ 各地 / ， / [包括]农村地区 / ， / [都]要发展文化事业 / 。 ‖ Gè dì, bāokuò nóngcūn dìqū, dōu yào fāzhǎn wénhuà shìyè. ‖ All areas, including the countryside, must develop cultural work. ‖ 包括…才 ; 包裹…都 ; 包括…就
+gnpg-11-6 ‖ 我们 / 要[把]工作重点 / [转移]到经济建设上来 / 。 ‖ Wǒmen yào bǎ gōngzuò zhòngdiǎn zhuǎnyí dào jīngjì jiànshè shang lái. ‖ We must shift the focus of our work onto economic development. ‖ 被…转移 ; 把…转告 ; 对…转移
+gnpg-11-6 ‖ 工厂 / [把]注意力 / [转移]到提高质量上来了 / 。 ‖ Gōngchǎng bǎ zhùyìlì zhuǎnyí dào tígāo zhìliàng shang lái le. ‖ The factory has shifted its attention onto raising quality. ‖ 被…转移 ; 把…转告 ; 对…转移
+gnpg-11-6 ‖ 学校 / [把]教学重点 / [转移]到口语上来 / 。 ‖ Xuéxiào bǎ jiàoxué zhòngdiǎn zhuǎnyí dào kǒuyǔ shang lái. ‖ The school is shifting its teaching focus onto speaking. ‖ 被…转移 ; 把…转告 ; 对…转移
+gnpg-11-7 ‖ 发展经济 / ， / 说[到底]是发展科技 / ， / 关键是人才 / 。 ‖ Fāzhǎn jīngjì, shuō dàodǐ shì fāzhǎn kējì, guānjiàn shì réncái. ‖ Developing the economy is, in the end, developing technology, and the key is talented people. ‖ 底下 ; 到达 ; 彻底
+gnpg-11-7 ‖ 提高质量 / ， / 说[到底]是管理问题 / ， / 关键是责任心 / 。 ‖ Tígāo zhìliàng, shuō dàodǐ shì guǎnlǐ wèntí, guānjiàn shì zérènxīn. ‖ Raising quality is, in the final analysis, a management issue; the key is a sense of responsibility. ‖ 底下 ; 到达 ; 彻底
+gnpg-11-7 ‖ 写好文章 / ， / 说[到底]是多读多写 / ， / 关键是坚持 / 。 ‖ Xiěhǎo wénzhāng, shuō dàodǐ shì duō dú duō xiě, guānjiàn shì jiānchí. ‖ Writing well comes down to reading and writing a lot; the key is to keep at it. ‖ 底下 ; 到达 ; 彻底
+gnpg-11-8 ‖ 学校 / 让年轻老师 / 在教学上[大显身手] / 。 ‖ Xuéxiào ràng niánqīng lǎoshī zài jiàoxué shang dà xiǎn shēnshǒu. ‖ The school lets young teachers show what they can do in teaching. ‖ 大手大脚 ; 身体健康 ; 大吃一惊
+gnpg-11-8 ‖ 这次比赛 / 让年轻演员 / 在舞台上[大显身手] / 。 ‖ Zhè cì bǐsài ràng niánqīng yǎnyuán zài wǔtái shang dà xiǎn shēnshǒu. ‖ This competition lets young actors show their full talent on stage. ‖ 大手大脚 ; 身体健康 ; 大吃一惊
+gnpg-11-8 ‖ 公司 / 让科技人员 / 在新产品开发上[大显身手] / 。 ‖ Gōngsī ràng kējì rényuán zài xīn chǎnpǐn kāifā shang dà xiǎn shēnshǒu. ‖ The company lets its technical staff show their full ability in developing new products. ‖ 大手大脚 ; 身体健康 ; 大吃一惊
+gnpg-11-9 ‖ 为[纪念]鲁迅诞辰一百周年 / ， / 作家协会与大学 / 共同召开了会议 / 。 ‖ Wèi jìniàn Lǔ Xùn dànchén yì bǎi zhōunián, Zuòjiā Xiéhuì yǔ dàxué gòngtóng zhàokāi le huìyì. ‖ To mark the 100th anniversary of Lu Xun's birth, the Writers' Association and a university jointly held a meeting. ‖ 记得 ; 想念 ; 念书
+gnpg-11-9 ‖ 为[纪念]建校五十周年 / ， / 学校与校友会 / 共同举办了晚会 / 。 ‖ Wèi jìniàn jiànxiào wǔshí zhōunián, xuéxiào yǔ xiàoyǒuhuì gòngtóng jǔbàn le wǎnhuì. ‖ To mark the school's 50th anniversary, the school and the alumni association jointly held a party. ‖ 记得 ; 想念 ; 念书
+gnpg-11-9 ‖ 为[纪念]两国建交三十周年 / ， / 双方 / 共同召开了座谈会 / 。 ‖ Wèi jìniàn liǎng guó jiànjiāo sānshí zhōunián, shuāngfāng gòngtóng zhàokāi le zuòtánhuì. ‖ To mark 30 years of diplomatic relations, the two sides jointly held a forum. ‖ 记得 ; 想念 ; 念书
+gnpg-11-10 ‖ 我们 / 要把这些政策 / 落到[实处] / 。 ‖ Wǒmen yào bǎ zhèxiē zhèngcè luò dào shíchù. ‖ We must put these policies into practice. ‖ 实在 ; 处理 ; 到处
+gnpg-11-10 ‖ 学校 / 把减轻学生负担的工作 / 落到了[实处] / 。 ‖ Xuéxiào bǎ jiǎnqīng xuésheng fùdān de gōngzuò luò dào le shíchù. ‖ The school has really carried out the work of easing students' load. ‖ 实在 ; 处理 ; 到处
+gnpg-11-10 ‖ 各部门 / 要把环保计划 / 落到[实处] / 。 ‖ Gè bùmén yào bǎ huánbǎo jìhuà luò dào shíchù. ‖ All departments must really carry out the environmental plan. ‖ 实在 ; 处理 ; 到处
+gnpg-11-11 ‖ [据]介绍 / ， / 这个博物馆 / 有一百年的历史 / 。 ‖ Jù jièshào, zhège bówùguǎn yǒu yì bǎi nián de lìshǐ. ‖ We are told that this museum is 100 years old. ‖ 剧 ; 对 ; 把
+gnpg-11-11 ‖ [据]介绍 / ， / 今年 / 出版了五百多种新书 / 。 ‖ Jù jièshào, jīnnián chūbǎn le wǔ bǎi duō zhǒng xīn shū. ‖ According to the information given, over 500 new books were published this year. ‖ 剧 ; 对 ; 把
+gnpg-11-11 ‖ [据]有关人员介绍 / ， / 这部电影 / 明年上映 / 。 ‖ Jù yǒuguān rényuán jièshào, zhè bù diànyǐng míngnián shàngyìng. ‖ According to the people concerned, this film comes out next year. ‖ 剧 ; 对 ; 把
+gnpg-12-1 ‖ 第十届全国运动会 / 今天在上海 / 隆重[开幕] / 。 ‖ Dì shí jiè Quánguó Yùndònghuì jīntiān zài Shànghǎi lóngzhòng kāimù. ‖ The 10th National Games opened grandly in Shanghai today. ‖ 开门 ; 开学 ; 开车
+gnpg-12-1 ‖ 亚洲杯足球赛 / 昨晚在北京 / [揭幕] / 。 ‖ Yàzhōu Bēi zúqiúsài zuó wǎn zài Běijīng jiēmù. ‖ The Asian Cup football tournament kicked off in Beijing last night. ‖ 开门 ; 开学 ; 开车
+gnpg-12-1 ‖ 为期十天的世界乒乓球锦标赛 / 今天 / [闭幕] / 。 ‖ Wéiqī shí tiān de Shìjiè Pīngpāngqiú Jǐnbiāosài jīntiān bìmù. ‖ The ten-day World Table Tennis Championships closed today. ‖ 开门 ; 开学 ; 开车
+gnpg-12-2 ‖ 半决赛和决赛 / [分别]于八日和十日 / 举行 / 。 ‖ Bànjuésài hé juésài fēnbié yú bā rì hé shí rì jǔxíng. ‖ The semi-finals and final will be held on the 8th and 10th respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-12-2 ‖ 预赛和复赛 / [分别]于上午和下午 / 举行 / 。 ‖ Yùsài hé fùsài fēnbié yú shàngwǔ hé xiàwǔ jǔxíng. ‖ The heats and the second round are held in the morning and afternoon respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-12-2 ‖ 男子和女子决赛 / [分别]于周六和周日 / 举行 / 。 ‖ Nánzǐ hé nǚzǐ juésài fēnbié yú zhōuliù hé zhōurì jǔxíng. ‖ The men's and women's finals are held on Saturday and Sunday respectively. ‖ 分开 ; 区别 ; 特别
+gnpg-12-3 ‖ 她 / [打破]了 / 一百米的世界记录 / 。 ‖ Tā dǎpò le yì bǎi mǐ de shìjiè jìlù. ‖ She broke the 100-metre world record. ‖ 打开 ; 破坏 ; 打算
+gnpg-12-3 ‖ 这位运动员 / [刷新]了 / 全国记录 / 。 ‖ Zhè wèi yùndòngyuán shuāxīn le quánguó jìlù. ‖ This athlete set a new national record. ‖ 刷牙 ; 新鲜 ; 清新
+gnpg-12-3 ‖ 中国队 / [创造]了 / 新的亚洲记录 / 。 ‖ Zhōngguó duì chuàngzào le xīn de Yàzhōu jìlù. ‖ The Chinese team set a new Asian record. ‖ 创作 ; 制造 ; 造成
+gnpg-12-4 ‖ 这项世界记录 / 是[由]一名中国选手 / 创造[的] / 。 ‖ Zhè xiàng shìjiè jìlù shì yóu yì míng Zhōngguó xuǎnshǒu chuàngzào de. ‖ This world record was set by a Chinese athlete. ‖ 对…的 ; 由…了 ; 把…的
+gnpg-12-4 ‖ 原来的记录 / 是[由]一位美国运动员 / 保持[的] / 。 ‖ Yuánlái de jìlù shì yóu yí wèi Měiguó yùndòngyuán bǎochí de. ‖ The old record was held by an American athlete. ‖ 对…的 ; 由…了 ; 把…的
+gnpg-12-4 ‖ 这个进球 / 是[由]十号队员 / 打进[的] / 。 ‖ Zhège jìn qiú shì yóu shí hào duìyuán dǎ jìn de. ‖ This goal was scored by player number ten. ‖ 对…的 ; 由…了 ; 把…的
+gnpg-12-5 ‖ 她 / [以]十秒九的成绩 / 荣获 / 女子一百米冠军 / 。 ‖ Tā yǐ shí miǎo jiǔ de chéngjì rónghuò nǚzǐ yì bǎi mǐ guànjūn. ‖ She won the women's 100 metres in 10.9 seconds. ‖ 把 ; 被 ; 对
+gnpg-12-5 ‖ 中国队 / [以]总分第一的成绩 / 夺得了 / 团体冠军 / 。 ‖ Zhōngguó duì yǐ zǒngfēn dì yī de chéngjì duódé le tuántǐ guànjūn. ‖ The Chinese team won the team title with the highest total score. ‖ 把 ; 被 ; 对
+gnpg-12-5 ‖ 他 / [以]两米三的成绩 / 获得了 / 跳高金牌 / 。 ‖ Tā yǐ liǎng mǐ sān de chéngjì huòdé le tiàogāo jīnpái. ‖ He won the high-jump gold medal with a jump of 2.30 metres. ‖ 把 ; 被 ; 对
+gnpg-12-6 ‖ 她获得了第二名 / ， / [成绩]是 / 十一秒二 / 。 ‖ Tā huòdé le dì èr míng, chéngjì shì shíyī miǎo èr. ‖ She came second, with a time of 11.2 seconds. ‖ 成功 ; 成就 ; 成为
+gnpg-12-6 ‖ 他跳了三次 / ， / 最好[成绩]是 / 八米一 / 。 ‖ Tā tiào le sān cì, zuì hǎo chéngjì shì bā mǐ yī. ‖ He jumped three times; his best result was 8.10 metres. ‖ 成功 ; 成就 ; 成为
+gnpg-12-6 ‖ 中国队获得了金牌 / ， / [成绩]是 / 三分四十秒 / 。 ‖ Zhōngguó duì huòdé le jīnpái, chéngjì shì sān fēn sìshí miǎo. ‖ The Chinese team won gold, with a time of 3 minutes 40 seconds. ‖ 成功 ; 成就 ; 成为
+gnpg-12-7 ‖ 中国队 / 金牌总数 / [居]第一 / 。 ‖ Zhōngguó duì jīnpái zǒngshù jū dì yī. ‖ The Chinese team ranks first in total gold medals. ‖ 住 ; 据 ; 局
+gnpg-12-7 ‖ 这名选手 / 目前 / [居]第三位 / 。 ‖ Zhè míng xuǎnshǒu mùqián jū dì sān wèi. ‖ This athlete is currently in third place. ‖ 住 ; 据 ; 局
+gnpg-12-7 ‖ 她 / 在女子比赛中 / 再次[夺冠] / 。 ‖ Tā zài nǚzǐ bǐsài zhōng zàicì duóguàn. ‖ She won the women's title again. ‖ 夺取 ; 冠军 ; 获得
+gnpg-12-8 ‖ 中国队 / 以一比二 / [负于]日本队 / 。 ‖ Zhōngguó duì yǐ yī bǐ èr fùyú Rìběn duì. ‖ The Chinese team lost 1–2 to Japan. ‖ 关于 ; 负责 ; 对于
+gnpg-12-8 ‖ 主队 / 以七十比八十 / [负于]客队 / 。 ‖ Zhǔduì yǐ qīshí bǐ bāshí fùyú kèduì. ‖ The home team lost 70–80 to the visitors. ‖ 关于 ; 负责 ; 对于
+gnpg-12-8 ‖ 他 / 在决赛中 / [失利]了 / 。 ‖ Tā zài juésài zhōng shīlì le. ‖ He lost in the final. ‖ 利用 ; 失去 ; 有利
+gnpg-12-9 ‖ 她 / 从起跑到终点 / 一路[领先] / ， / 最后以两秒的优势获胜 / 。 ‖ Tā cóng qǐpǎo dào zhōngdiǎn yílù lǐngxiān, zuìhòu yǐ liǎng miǎo de yōushì huòshèng. ‖ She led all the way from start to finish and won by two seconds. ‖ 领导 ; 首先 ; 先生
+gnpg-12-9 ‖ 主队 / 从第一局到最后 / 一路[领先] / 。 ‖ Zhǔduì cóng dì yī jú dào zuìhòu yílù lǐngxiān. ‖ The home team led all the way from the first game to the end. ‖ 领导 ; 首先 ; 先生
+gnpg-12-9 ‖ 中国队 / 一路[领先] / ， / 最后以十分的优势 / 获得冠军 / 。 ‖ Zhōngguó duì yílù lǐngxiān, zuìhòu yǐ shí fēn de yōushì huòdé guànjūn. ‖ The Chinese team led all the way and won the title by ten points. ‖ 领导 ; 首先 ; 先生
+gnpg-12-10 ‖ 这次运动会 / [共有] / 两千名运动员 / 参加 / 。 ‖ Zhè cì yùndònghuì gòngyǒu liǎng qiān míng yùndòngyuán cānjiā. ‖ A total of 2,000 athletes took part in these games. ‖ 共同 ; 公共 ; 有共
+gnpg-12-10 ‖ 这次比赛 / [共有] / 三十个国家 / 参加 / 。 ‖ Zhè cì bǐsài gòngyǒu sānshí gè guójiā cānjiā. ‖ Thirty countries in all took part in this competition. ‖ 共同 ; 公共 ; 有共
+gnpg-12-10 ‖ 今年的马拉松 / [共有] / 三万人 / 参加 / 。 ‖ Jīnnián de mǎlāsōng gòngyǒu sān wàn rén cānjiā. ‖ A total of 30,000 people ran this year's marathon. ‖ 共同 ; 公共 ; 有共
+gnpg-13-1 ‖ 我们 / 要坚持 / 农业和工业[并重] / 。 ‖ Wǒmen yào jiānchí nóngyè hé gōngyè bìngzhòng. ‖ We must keep giving equal weight to agriculture and industry. ‖ 重要 ; 并且 ; 重新
+gnpg-13-1 ‖ 这所学校 / 坚持 / 学习和锻炼[并重] / 。 ‖ Zhè suǒ xuéxiào jiānchí xuéxí hé duànliàn bìngzhòng. ‖ This school gives equal weight to study and exercise. ‖ 重要 ; 并且 ; 重新
+gnpg-13-1 ‖ 医疗工作 / 以预防 / [为主] / 。 ‖ Yīliáo gōngzuò yǐ yùfáng wéi zhǔ. ‖ In medical work, prevention comes first. ‖ 为了 ; 主要 ; 因为
+gnpg-13-2 ‖ 人民的生活 / 都[得到]了 / 明显改善 / 。 ‖ Rénmín de shēnghuó dōu dédào le míngxiǎn gǎishàn. ‖ People's lives have all clearly improved. ‖ 得了 ; 到达 ; 觉得
+gnpg-13-2 ‖ 医疗条件和教育水平 / 都[得到]了 / 明显提高 / 。 ‖ Yīliáo tiáojiàn hé jiàoyù shuǐpíng dōu dédào le míngxiǎn tígāo. ‖ Medical conditions and education levels have both clearly risen. ‖ 得了 ; 到达 ; 觉得
+gnpg-13-2 ‖ 农村的住房和交通 / 都[得到]了 / 很大改善 / 。 ‖ Nóngcūn de zhùfáng hé jiāotōng dōu dédào le hěn dà gǎishàn. ‖ Rural housing and transport have both greatly improved. ‖ 得了 ; 到达 ; 觉得
+gnpg-13-3 ‖ 今年的变化中 / ， / 有一点特别[引人注目] / ， / 这就是农民收入的增加 / 。 ‖ Jīnnián de biànhuà zhōng, yǒu yì diǎn tèbié yǐn rén zhùmù, zhè jiù shì nóngmín shōurù de zēngjiā. ‖ Among this year's changes, one stands out: the rise in farmers' incomes. ‖ 目中无人 ; 一目了然 ; 人山人海
+gnpg-13-3 ‖ 展览会上 / ， / 一种新汽车 / 特别[引人注目] / 。 ‖ Zhǎnlǎnhuì shang, yì zhǒng xīn qìchē tèbié yǐn rén zhùmù. ‖ At the exhibition, a new car especially caught people's eye. ‖ 目中无人 ; 一目了然 ; 人山人海
+gnpg-13-3 ‖ 这次调查中 / 有一个数字特别[引人注目] / ， / 这就是老年人的比例 / 。 ‖ Zhè cì diàochá zhōng yǒu yí gè shùzì tèbié yǐn rén zhùmù, zhè jiù shì lǎoniánrén de bǐlì. ‖ One figure in this survey stands out: the share of elderly people. ‖ 目中无人 ; 一目了然 ; 人山人海
+gnpg-13-4 ‖ 人的平均寿命 / [由]三十五岁 / 增加[到]七十岁 / 。 ‖ Rén de píngjūn shòumìng yóu sānshíwǔ suì zēngjiā dào qīshí suì. ‖ Average life expectancy rose from 35 to 70. ‖ 由…在 ; 对…到 ; 被…到
+gnpg-13-4 ‖ 婴儿死亡率 / [由]百分之二十 / 下降[到]百分之三 / 。 ‖ Yīng'ér sǐwánglǜ yóu bǎifēnzhī èrshí xiàjiàng dào bǎifēnzhī sān. ‖ The infant death rate fell from 20% to 3%. ‖ 由…在 ; 对…到 ; 被…到
+gnpg-13-4 ‖ 医院的床位 / [由]一百张 / 增加[到]五百张 / 。 ‖ Yīyuàn de chuángwèi yóu yì bǎi zhāng zēngjiā dào wǔ bǎi zhāng. ‖ The hospital's beds increased from 100 to 500. ‖ 由…在 ; 对…到 ; 被…到
+gnpg-13-5 ‖ 今年的治疗效果 / [显著]好于 / 去年 / 。 ‖ Jīnnián de zhìliáo xiàoguǒ xiǎnzhù hǎoyú qùnián. ‖ This year's treatment results are clearly better than last year's. ‖ 著名 ; 显示 ; 着急
+gnpg-13-5 ‖ 城市的医疗条件 / [显著]好于 / 农村 / 。 ‖ Chéngshì de yīliáo tiáojiàn xiǎnzhù hǎoyú nóngcūn. ‖ Medical conditions in cities are clearly better than in the countryside. ‖ 著名 ; 显示 ; 着急
+gnpg-13-5 ‖ 新药的效果 / [显著]好于 / 老药 / 。 ‖ Xīn yào de xiàoguǒ xiǎnzhù hǎoyú lǎo yào. ‖ The new medicine works clearly better than the old one. ‖ 著名 ; 显示 ; 着急
+gnpg-13-6 ‖ 医院 / 要更好地[为]农民 / [服务] / 。 ‖ Yīyuàn yào gèng hǎo de wèi nóngmín fúwù. ‖ Hospitals must serve farmers better. ‖ 被…服务 ; 为…服装 ; 对…服从
+gnpg-13-6 ‖ 科学技术 / [为]经济建设 / [服务] / 。 ‖ Kēxué jìshù wèi jīngjì jiànshè fúwù. ‖ Science and technology serve economic development. ‖ 被…服务 ; 为…服装 ; 对…服从
+gnpg-13-6 ‖ 这家公司 / 二十四小时 / [为]顾客[服务] / 。 ‖ Zhè jiā gōngsī èrshísì xiǎoshí wèi gùkè fúwù. ‖ This company serves its customers 24 hours a day. ‖ 被…服务 ; 为…服装 ; 对…服从
+gnpg-13-7 ‖ 这个计划 / [符合] / 农民的利益 / 。 ‖ Zhège jìhuà fúhé nóngmín de lìyì. ‖ This plan is in line with farmers' interests. ‖ 合适 ; 结合 ; 符号
+gnpg-13-7 ‖ 解决看病难的关键是 / 发展社区医院 / ， / 这[符合] / 我国的国情 / 。 ‖ Jiějué kànbìng nán de guānjiàn shì fāzhǎn shèqū yīyuàn, zhè fúhé wǒguó de guóqíng. ‖ The key to making it easier to see a doctor is developing community hospitals; this fits our country's situation. ‖ 合适 ; 结合 ; 符号
+gnpg-13-7 ‖ 他的做法 / 完全[符合] / 规定 / 。 ‖ Tā de zuòfǎ wánquán fúhé guīdìng. ‖ What he did fully meets the rules. ‖ 合适 ; 结合 ; 符号
+gnpg-13-8 ‖ 医疗费用 / [以]国家[为]主 / ， / 个人加以补充 / 。 ‖ Yīliáo fèiyòng yǐ guójiā wéi zhǔ, gèrén jiāyǐ bǔchōng. ‖ Medical costs are paid mainly by the state, with individuals adding the rest. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-13-8 ‖ 资金 / [以]政府投入[为]主 / ， / 社会加以支持 / 。 ‖ Zījīn yǐ zhèngfǔ tóurù wéi zhǔ, shèhuì jiāyǐ zhīchí. ‖ Funds come mainly from the government, with support from society. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-13-8 ‖ 治疗 / [以]中医[为]主 / ， / 西医加以配合 / 。 ‖ Zhìliáo yǐ zhōngyī wéi zhǔ, xīyī jiāyǐ pèihé. ‖ Treatment is mainly Chinese medicine, with Western medicine working alongside it. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-13-9 ‖ 我们 / [既]要发展经济 / ， / [又]要保护环境 / 。 ‖ Wǒmen jì yào fāzhǎn jīngjì, yòu yào bǎohù huánjìng. ‖ We must both develop the economy and protect the environment. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-13-9 ‖ 医生 / [既]要治病 / ， / [又]要关心病人 / 。 ‖ Yīshēng jì yào zhì bìng, yòu yào guānxīn bìngrén. ‖ Doctors must both treat illness and care for patients. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-13-9 ‖ 学生 / [既]要学好功课 / ， / [又]要锻炼身体 / 。 ‖ Xuésheng jì yào xuéhǎo gōngkè, yòu yào duànliàn shēntǐ. ‖ Students must both study well and keep fit. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-13-10 ‖ 由于推广了新药 / ， / [使]发病率 / 由百分之十降到百分之二 / 。 ‖ Yóuyú tuīguǎng le xīn yào, shǐ fābìnglǜ yóu bǎifēnzhī shí jiàng dào bǎifēnzhī èr. ‖ Because the new medicine came into wide use, the rate of illness fell from 10% to 2%. ‖ 被 ; 对 ; 给
+gnpg-13-10 ‖ 由于改进了技术 / ， / [使]成本 / 由一百元降到六十元 / 。 ‖ Yóuyú gǎijìn le jìshù, shǐ chéngběn yóu yì bǎi yuán jiàng dào liùshí yuán. ‖ Because the technology improved, the cost fell from 100 to 60 yuan. ‖ 被 ; 对 ; 给
+gnpg-13-10 ‖ 由于加强了管理 / ， / [使]事故 / 由每年二十起降到五起 / 。 ‖ Yóuyú jiāqiáng le guǎnlǐ, shǐ shìgù yóu měinián èrshí qǐ jiàng dào wǔ qǐ. ‖ Because management was tightened, accidents fell from 20 to 5 a year. ‖ 被 ; 对 ; 给
+gnpg-13-11 ‖ 我们 / [以]家庭[为]单位 / 进行调查 / 。 ‖ Wǒmen yǐ jiātíng wéi dānwèi jìnxíng diàochá. ‖ We carry out the survey family by family. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-13-11 ‖ 这次比赛 / [以]学校[为]单位 / 报名 / 。 ‖ Zhè cì bǐsài yǐ xuéxiào wéi dānwèi bàomíng. ‖ For this competition, entries are made by school. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-13-11 ‖ 医疗费 / [以]年[为]单位 / 计算 / 。 ‖ Yīliáofèi yǐ nián wéi dānwèi jìsuàn. ‖ Medical fees are calculated by the year. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-14-1 ‖ [同]十年前[相比] / ， / 人口 / 增加了一千万 / 。 ‖ Tóng shí nián qián xiāngbǐ, rénkǒu zēngjiā le yì qiān wàn. ‖ Compared with ten years ago, the population has grown by ten million. ‖ 对…相比 ; 同…相同 ; 和…相信
+gnpg-14-1 ‖ [同]去年[相比] / ， / 大学生 / 增加了百分之十 / 。 ‖ Tóng qùnián xiāngbǐ, dàxuéshēng zēngjiā le bǎifēnzhī shí. ‖ Compared with last year, the number of university students rose by 10%. ‖ 对…相比 ; 同…相同 ; 和…相信
+gnpg-14-1 ‖ [同]上次调查[相比] / ， / 城市人口 / 增加了很多 / 。 ‖ Tóng shàng cì diàochá xiāngbǐ, chéngshì rénkǒu zēngjiā le hěn duō. ‖ Compared with the last survey, the urban population has grown a lot. ‖ 对…相比 ; 同…相同 ; 和…相信
+gnpg-14-2 ‖ 全国人口 / 已达十四亿 / ， / [其中]男性为七亿一千万 / 。 ‖ Quánguó rénkǒu yǐ dá shísì yì, qízhōng nánxìng wéi qī yì yì qiān wàn. ‖ The national population has reached 1.4 billion, of whom 710 million are male. ‖ 其他 ; 中间 ; 其实
+gnpg-14-2 ‖ 学生人数 / 已达三千 / ， / [其中]留学生为五百 / 。 ‖ Xuésheng rénshù yǐ dá sān qiān, qízhōng liúxuéshēng wéi wǔ bǎi. ‖ The number of students has reached 3,000, of whom 500 are international students. ‖ 其他 ; 中间 ; 其实
+gnpg-14-2 ‖ 城市人口 / 已达九亿 / ， / [其中]老年人为两亿 / 。 ‖ Chéngshì rénkǒu yǐ dá jiǔ yì, qízhōng lǎoniánrén wéi liǎng yì. ‖ The urban population has reached 900 million, of whom 200 million are elderly. ‖ 其他 ; 中间 ; 其实
+gnpg-14-3 ‖ 城市 / [越]大 / ， / 人口 / [越]多 / 。 ‖ Chéngshì yuè dà, rénkǒu yuè duō. ‖ The bigger the city, the more people it has. ‖ 越…更 ; 一…就 ; 又…又
+gnpg-14-3 ‖ 生活水平 / [愈]高 / ， / 人们 / [愈]重视健康 / 。 ‖ Shēnghuó shuǐpíng yù gāo, rénmen yù zhòngshì jiànkāng. ‖ The higher the living standard, the more people care about health. ‖ 愈…更 ; 一…就 ; 又…又
+gnpg-14-3 ‖ 问题 / [越]早解决 / [越]好 / 。 ‖ Wèntí yuè zǎo jiějué yuè hǎo. ‖ The sooner the problem is solved, the better. ‖ 越…更 ; 一…就 ; 又…又
+gnpg-14-4 ‖ 城市人口 / 在增加 / ， / 农村人口 / [则]在减少 / 。 ‖ Chéngshì rénkǒu zài zēngjiā, nóngcūn rénkǒu zé zài jiǎnshǎo. ‖ The urban population is growing, whereas the rural population is shrinking. ‖ 侧 ; 测 ; 而
+gnpg-14-4 ‖ 南方 / 雨水很多 / ， / 北方 / [则]比较干燥 / 。 ‖ Nánfāng yǔshuǐ hěn duō, běifāng zé bǐjiào gānzào. ‖ The south has a lot of rain, whereas the north is rather dry. ‖ 侧 ; 测 ; 而
+gnpg-14-4 ‖ 年轻人 / 喜欢住在城市 / ， / 老年人 / [则]喜欢住在农村 / 。 ‖ Niánqīngrén xǐhuan zhù zài chéngshì, lǎoniánrén zé xǐhuan zhù zài nóngcūn. ‖ Young people like living in the city, whereas older people prefer the countryside. ‖ 侧 ; 测 ; 而
+gnpg-14-5 ‖ 人口增加的重要[原因] / 是 / 寿命延长了 / 。 ‖ Rénkǒu zēngjiā de zhòngyào yuányīn shì shòumìng yáncháng le. ‖ An important reason for population growth is that people live longer. ‖ 因为 ; 原来 ; 原谅
+gnpg-14-5 ‖ 城市变大的重要[原因] / 是 / 农民进城工作 / 。 ‖ Chéngshì biàn dà de zhòngyào yuányīn shì nóngmín jìn chéng gōngzuò. ‖ An important reason cities have grown is that farmers come to work in them. ‖ 因为 ; 原来 ; 原谅
+gnpg-14-5 ‖ 他成功的重要[原因] / 是 / 不怕困难 / 。 ‖ Tā chénggōng de zhòngyào yuányīn shì bú pà kùnnan. ‖ An important reason for his success is that he isn't afraid of difficulties. ‖ 因为 ; 原来 ; 原谅
+gnpg-14-6 ‖ 我国 / [处于] / 社会主义初级阶段 / 。 ‖ Wǒguó chǔyú shèhuì zhǔyì chūjí jiēduàn. ‖ Our country is in the primary stage of socialism. ‖ 处理 ; 由于 ; 关于
+gnpg-14-6 ‖ 人口增长 / 正[处于] / 下降时期 / 。 ‖ Rénkǒu zēngzhǎng zhèng chǔyú xiàjiàng shíqī. ‖ Population growth is in a period of decline. ‖ 处理 ; 由于 ; 关于
+gnpg-14-6 ‖ 这家公司 / 目前 / [处于]困难之中 / 。 ‖ Zhè jiā gōngsī mùqián chǔyú kùnnan zhī zhōng. ‖ This company is currently in difficulty. ‖ 处理 ; 由于 ; 关于
+gnpg-14-7 ‖ 这项政策 / 是[从]国家的长远利益 / [出发]的 / 。 ‖ Zhè xiàng zhèngcè shì cóng guójiā de chángyuǎn lìyì chūfā de. ‖ This policy is based on the country's long-term interests. ‖ 从…出现 ; 对…出发 ; 被…出发
+gnpg-14-7 ‖ 我们的计划 / 是[从]实际情况 / [出发]的 / 。 ‖ Wǒmen de jìhuà shì cóng shíjì qíngkuàng chūfā de. ‖ Our plan starts from the actual situation. ‖ 从…出现 ; 对…出发 ; 被…出发
+gnpg-14-7 ‖ 他的建议 / 是[从]大家的利益 / [出发]的 / 。 ‖ Tā de jiànyì shì cóng dàjiā de lìyì chūfā de. ‖ His suggestion starts from everyone's interests. ‖ 从…出现 ; 对…出发 ; 被…出发
+gnpg-14-8 ‖ 我们 / 要[把]理论与实践 / [结合]起来 / 。 ‖ Wǒmen yào bǎ lǐlùn yǔ shíjiàn jiéhé qǐlái. ‖ We must combine theory with practice. ‖ 被…结合 ; 把…结婚 ; 对…结合
+gnpg-14-8 ‖ 学校 / [把]学习与劳动 / [结合]起来 / ， / 以促进学生全面发展 / 。 ‖ Xuéxiào bǎ xuéxí yǔ láodòng jiéhé qǐlái, yǐ cùjìn xuésheng quánmiàn fāzhǎn. ‖ The school combines study with work to promote students' all-round development. ‖ 被…结合 ; 把…结婚 ; 对…结合
+gnpg-14-8 ‖ 政府 / [把]发展经济同保护环境 / [结合]起来 / 。 ‖ Zhèngfǔ bǎ fāzhǎn jīngjì tóng bǎohù huánjìng jiéhé qǐlái. ‖ The government combines economic development with environmental protection. ‖ 被…结合 ; 把…结婚 ; 对…结合
+gnpg-14-9 ‖ 各地 / 把人口调查工作 / 落到了[实处] / 。 ‖ Gè dì bǎ rénkǒu diàochá gōngzuò luò dào le shíchù. ‖ All areas have really carried out the population survey. ‖ 实在 ; 处理 ; 到处
+gnpg-14-9 ‖ 医院 / 把为病人服务 / 落到[实处] / 。 ‖ Yīyuàn bǎ wèi bìngrén fúwù luò dào shíchù. ‖ The hospital really puts serving patients into practice. ‖ 实在 ; 处理 ; 到处
+gnpg-14-9 ‖ 我们 / 一定要把这个决定 / 落到[实处] / 。 ‖ Wǒmen yídìng yào bǎ zhège juédìng luò dào shíchù. ‖ We must really carry out this decision. ‖ 实在 ; 处理 ; 到处
+gnpg-14-10 ‖ [令]人兴奋的是 / ， / 我们的产品 / 越来越受欢迎 / 。 ‖ Lìng rén xīngfèn de shì, wǒmen de chǎnpǐn yuè lái yuè shòu huānyíng. ‖ What is exciting is that our products are more and more popular. ‖ 另 ; 零 ; 领
+gnpg-14-10 ‖ [令]人高兴的是 / ， / 上大学的人 / 越来越多 / 。 ‖ Lìng rén gāoxìng de shì, shàng dàxué de rén yuè lái yuè duō. ‖ What is pleasing is that more and more people go to university. ‖ 另 ; 零 ; 领
+gnpg-14-10 ‖ [令]人兴奋的是 / ， / 人们的寿命 / 越来越长 / 。 ‖ Lìng rén xīngfèn de shì, rénmen de shòumìng yuè lái yuè cháng. ‖ What is exciting is that people are living longer and longer. ‖ 另 ; 零 ; 领
+gnpg-15-1 ‖ 环境保护 / 已[成为]全社会的大事 / ， / 其中心内容是减少污染 / 。 ‖ Huánjìng bǎohù yǐ chéngwéi quán shèhuì de dàshì, qí zhōngxīn nèiróng shì jiǎnshǎo wūrǎn. ‖ Protecting the environment has become a matter for all society; its core is reducing pollution. ‖ 作为 ; 认为 ; 以为
+gnpg-15-1 ‖ 节约用水 / 已[成为]城市工作的重点 / ， / 其中心内容是保护水源 / 。 ‖ Jiéyuē yòng shuǐ yǐ chéngwéi chéngshì gōngzuò de zhòngdiǎn, qí zhōngxīn nèiróng shì bǎohù shuǐyuán. ‖ Saving water has become a focus of the city's work; its core is protecting water sources. ‖ 作为 ; 认为 ; 以为
+gnpg-15-1 ‖ 这项运动 / 已[成为] / 全国性的活动 / 。 ‖ Zhè xiàng yùndòng yǐ chéngwéi quánguóxìng de huódòng. ‖ This campaign has become a nationwide activity. ‖ 作为 ; 认为 ; 以为
+gnpg-15-2 ‖ [作为]一个大国 / ， / 中国 / 应该保护环境 / 。 ‖ Zuòwéi yí gè dà guó, Zhōngguó yīnggāi bǎohù huánjìng. ‖ As a big country, China should protect the environment. ‖ 成为 ; 认为 ; 因为
+gnpg-15-2 ‖ [作为]学生 / ， / 我们 / 应该好好学习 / 。 ‖ Zuòwéi xuésheng, wǒmen yīnggāi hǎohǎo xuéxí. ‖ As students, we should study hard. ‖ 成为 ; 认为 ; 因为
+gnpg-15-2 ‖ [作为]市长 / ， / 他 / 对城市的环境负责 / 。 ‖ Zuòwéi shìzhǎng, tā duì chéngshì de huánjìng fùzé. ‖ As mayor, he is responsible for the city's environment. ‖ 成为 ; 认为 ; 因为
+gnpg-15-3 ‖ 很多动物 / [面临]着 / 灭绝的危险 / 。 ‖ Hěn duō dòngwù miànlín zhe mièjué de wēixiǎn. ‖ Many animals face the danger of extinction. ‖ 面前 ; 临时 ; 来临
+gnpg-15-3 ‖ 这个城市 / [面临]着 / 缺水的压力 / 。 ‖ Zhège chéngshì miànlín zhe quē shuǐ de yālì. ‖ This city faces the pressure of water shortage. ‖ 面前 ; 临时 ; 来临
+gnpg-15-3 ‖ 森林 / 正[面临]着 / 被破坏的危险 / 。 ‖ Sēnlín zhèng miànlín zhe bèi pòhuài de wēixiǎn. ‖ The forests face the danger of being destroyed. ‖ 面前 ; 临时 ; 来临
+gnpg-15-4 ‖ 植树造林 / 对保护环境 / [具有]重大意义 / 。 ‖ Zhí shù zào lín duì bǎohù huánjìng jùyǒu zhòngdà yìyì. ‖ Planting trees and forests is of great significance for protecting the environment. ‖ 拥护 ; 进行 ; 发生
+gnpg-15-4 ‖ 这项法律 / 对保护动物 / [具有]重大意义 / 。 ‖ Zhè xiàng fǎlǜ duì bǎohù dòngwù jùyǒu zhòngdà yìyì. ‖ This law is of great significance for protecting animals. ‖ 拥护 ; 进行 ; 发生
+gnpg-15-4 ‖ 减少污染 / ， / 这对人民的健康 / [具有]重大意义 / 。 ‖ Jiǎnshǎo wūrǎn, zhè duì rénmín de jiànkāng jùyǒu zhòngdà yìyì. ‖ Reducing pollution: this is of great significance for people's health. ‖ 拥护 ; 进行 ; 发生
+gnpg-15-5 ‖ 政府 / [加强]了对工厂的管理 / ， / [使]污染 / 减少了一半 / 。 ‖ Zhèngfǔ jiāqiáng le duì gōngchǎng de guǎnlǐ, shǐ wūrǎn jiǎnshǎo le yíbàn. ‖ The government tightened its control of factories, so pollution fell by half. ‖ 加强…把 ; 加班…使 ; 坚强…使
+gnpg-15-5 ‖ 城市 / [加强]了对河水的保护 / ， / [使]污染 / 减少了很多 / 。 ‖ Chéngshì jiāqiáng le duì héshuǐ de bǎohù, shǐ wūrǎn jiǎnshǎo le hěn duō. ‖ The city strengthened protection of its rivers, so pollution fell a lot. ‖ 加强…把 ; 加班…使 ; 坚强…使
+gnpg-15-5 ‖ 学校 / [加强]了对学生的安全教育 / ， / [使]事故 / 减少了 / 。 ‖ Xuéxiào jiāqiáng le duì xuésheng de ānquán jiàoyù, shǐ shìgù jiǎnshǎo le. ‖ The school stepped up safety education for students, so accidents fell. ‖ 加强…把 ; 加班…使 ; 坚强…使
+gnpg-15-6 ‖ 污染 / 得到了控制 / ， / 但噪音问题 / 呈上升[趋势] / 。 ‖ Wūrǎn dédào le kòngzhì, dàn zàoyīn wèntí chéng shàngshēng qūshì. ‖ Pollution has been brought under control, but noise problems are on the rise. ‖ 形势 ; 姿势 ; 优势
+gnpg-15-6 ‖ 城市的汽车数量 / 呈 / 上升[趋势] / 。 ‖ Chéngshì de qìchē shùliàng chéng shàngshēng qūshì. ‖ The number of cars in cities shows a rising trend. ‖ 形势 ; 姿势 ; 优势
+gnpg-15-6 ‖ 今年的空气质量 / 比去年 / 稍有[下降] / 。 ‖ Jīnnián de kōngqì zhìliàng bǐ qùnián shāo yǒu xiàjiàng. ‖ Air quality this year fell slightly compared with last year. ‖ 下来 ; 落后 ; 降落
+gnpg-15-7 ‖ [从]九十年代[以来] / ， / 森林面积 / 不断扩大 / 。 ‖ Cóng jiǔshí niándài yǐlái, sēnlín miànjī búduàn kuòdà. ‖ Since the 1990s, forest area has kept growing. ‖ 从…将来 ; 对…以来 ; 从…起来
+gnpg-15-7 ‖ [从]去年[以来] / ， / 这里种了一百万棵树 / ， / 目前 / 空气好多了 / 。 ‖ Cóng qùnián yǐlái, zhèlǐ zhòng le yì bǎi wàn kē shù, mùqián kōngqì hǎo duō le. ‖ Since last year a million trees have been planted here, and the air is now much better. ‖ 从…将来 ; 对…以来 ; 从…起来
+gnpg-15-7 ‖ [从]改革开放[以来] / ， / 人们的生活 / 有了很大变化 / 。 ‖ Cóng gǎigé kāifàng yǐlái, rénmen de shēnghuó yǒu le hěn dà biànhuà. ‖ Since reform and opening up, people's lives have changed greatly. ‖ 从…将来 ; 对…以来 ; 从…起来
+gnpg-15-8 ‖ 这个城市 / 已形成了 / 爱护环境的[风气] / 。 ‖ Zhège chéngshì yǐ xíngchéng le àihù huánjìng de fēngqì. ‖ Caring for the environment has become the common practice in this city. ‖ 风景 ; 天气 ; 空气
+gnpg-15-8 ‖ 这个城市的绿化 / 列 / 全国[前茅] / 。 ‖ Zhège chéngshì de lǜhuà liè quánguó qiánmáo. ‖ This city's greening ranks among the best in the country. ‖ 前面 ; 前进 ; 以前
+gnpg-15-8 ‖ 学校里 / 已形成了 / 节约用水的[风气] / 。 ‖ Xuéxiào lǐ yǐ xíngchéng le jiéyuē yòng shuǐ de fēngqì. ‖ Saving water has become the common practice in the school. ‖ 风景 ; 天气 ; 空气
+gnpg-15-9 ‖ 我们的环保技术 / 与发展的要求 / 还不[适应] / 。 ‖ Wǒmen de huánbǎo jìshù yǔ fāzhǎn de yāoqiú hái bú shìyìng. ‖ Our environmental technology does not yet meet the needs of development. ‖ 反应 ; 答应 ; 应该
+gnpg-15-9 ‖ 城市的交通 / 与人口增长的要求 / 还不[适应] / 。 ‖ Chéngshì de jiāotōng yǔ rénkǒu zēngzhǎng de yāoqiú hái bú shìyìng. ‖ City transport does not yet meet the needs of a growing population. ‖ 反应 ; 答应 ; 应该
+gnpg-15-9 ‖ 工人的技术水平 / 与新工作的要求 / 还不[适应] / 。 ‖ Gōngrén de jìshù shuǐpíng yǔ xīn gōngzuò de yāoqiú hái bú shìyìng. ‖ The workers' skills do not yet meet the needs of the new work. ‖ 反应 ; 答应 ; 应该
+gnpg-15-10 ‖ 政府 / [将]这片荒地 / [建为]森林公园 / 。 ‖ Zhèngfǔ jiāng zhè piàn huāngdì jiànwéi sēnlín gōngyuán. ‖ The government will turn this wasteland into a forest park. ‖ 被…建为 ; 将…建立 ; 对…建为
+gnpg-15-10 ‖ 市里 / [将]老工厂 / [建为]博物馆 / 。 ‖ Shì lǐ jiāng lǎo gōngchǎng jiànwéi bówùguǎn. ‖ The city will turn the old factory into a museum. ‖ 被…建为 ; 将…建立 ; 对…建为
+gnpg-15-10 ‖ 他们 / [将]这个小岛 / [建为]自然保护区 / 。 ‖ Tāmen jiāng zhège xiǎo dǎo jiànwéi zìrán bǎohùqū. ‖ They will turn this small island into a nature reserve. ‖ 被…建为 ; 将…建立 ; 对…建为
+gnpg-15-11 ‖ [尽管]做了很多工作 / ， / 但污染问题 / [仍然]很严重 / 。 ‖ Jǐnguǎn zuò le hěn duō gōngzuò, dàn wūrǎn wèntí réngrán hěn yánzhòng. ‖ Although a lot of work has been done, pollution is still serious. ‖ 因为…仍然 ; 尽管…所以 ; 只要…仍然
+gnpg-15-11 ‖ [尽管]下着大雨 / ， / 但大家 / [仍然]去植树 / 。 ‖ Jǐnguǎn xià zhe dà yǔ, dàn dàjiā réngrán qù zhí shù. ‖ Although it was pouring, everyone still went to plant trees. ‖ 因为…仍然 ; 尽管…所以 ; 只要…仍然
+gnpg-15-11 ‖ [尽管]他已经七十岁了 / ， / 但 / [仍然]每天工作 / 。 ‖ Jǐnguǎn tā yǐjīng qīshí suì le, dàn réngrán měitiān gōngzuò. ‖ Although he is already seventy, he still works every day. ‖ 因为…仍然 ; 尽管…所以 ; 只要…仍然
+gnpg-16-1 ‖ 中国 / 同这个国家 / [建立]了外交关系 / 。 ‖ Zhōngguó tóng zhège guójiā jiànlì le wàijiāo guānxi. ‖ China established diplomatic relations with this country. ‖ 成立 ; 建设 ; 立刻
+gnpg-16-1 ‖ 两国 / 决定 / [恢复]外交关系 / 。 ‖ Liǎng guó juédìng huīfù wàijiāo guānxi. ‖ The two countries decided to restore diplomatic relations. ‖ 回答 ; 复习 ; 回复
+gnpg-16-1 ‖ 我们 / 愿意同各国 / [发展]友好关系 / 。 ‖ Wǒmen yuànyì tóng gè guó fāzhǎn yǒuhǎo guānxi. ‖ We are willing to develop friendly relations with all countries. ‖ 发生 ; 发现 ; 出发
+gnpg-16-2 ‖ 联合国 / [为]解决地区冲突 / [作出]了贡献 / 。 ‖ Liánhéguó wèi jiějué dìqū chōngtū zuòchū le gòngxiàn. ‖ The United Nations has contributed to solving regional conflicts. ‖ 被…作出 ; 把…作出 ; 为…作为
+gnpg-16-2 ‖ 这位外交家 / [为]两国友好 / [作出]了很大贡献 / 。 ‖ Zhè wèi wàijiāojiā wèi liǎng guó yǒuhǎo zuòchū le hěn dà gòngxiàn. ‖ This diplomat contributed a great deal to friendship between the two countries. ‖ 被…作出 ; 把…作出 ; 为…作为
+gnpg-16-2 ‖ 我们 / 愿[为]亚洲的发展 / [作出]更大的贡献 / 。 ‖ Wǒmen yuàn wèi Yàzhōu de fāzhǎn zuòchū gèng dà de gòngxiàn. ‖ We are willing to make a greater contribution to Asia's development. ‖ 被…作出 ; 把…作出 ; 为…作为
+gnpg-16-3 ‖ 我们 / [为]世界和平 / [而]努力 / 。 ‖ Wǒmen wèi shìjiè hépíng ér nǔlì. ‖ We work hard for world peace. ‖ 为…就 ; 被…而 ; 对…而
+gnpg-16-3 ‖ 两国人民 / [为]共同的目标 / [而]奋斗 / 。 ‖ Liǎng guó rénmín wèi gòngtóng de mùbiāo ér fèndòu. ‖ The peoples of both countries strive for a common goal. ‖ 为…就 ; 被…而 ; 对…而
+gnpg-16-3 ‖ 他们 / [为]保护环境 / [而]工作 / 。 ‖ Tāmen wèi bǎohù huánjìng ér gōngzuò. ‖ They work for the protection of the environment. ‖ 为…就 ; 被…而 ; 对…而
+gnpg-16-4 ‖ 两国 / 在平等的[基础]上 / 进行合作 / 。 ‖ Liǎng guó zài píngděng de jīchǔ shang jìnxíng hézuò. ‖ The two countries cooperate on the basis of equality. ‖ 基本 ; 根本 ; 本来
+gnpg-16-4 ‖ 双方 / 在互相尊重的[基础]上 / 解决了问题 / 。 ‖ Shuāngfāng zài hùxiāng zūnzhòng de jīchǔ shang jiějué le wèntí. ‖ The two sides solved the problem on the basis of mutual respect. ‖ 基本 ; 根本 ; 本来
+gnpg-16-4 ‖ 在和平共处五项原则的[基础]上 / ， / 两国 / 建立了外交关系 / 。 ‖ Zài hépíng gòngchǔ wǔ xiàng yuánzé de jīchǔ shang, liǎng guó jiànlì le wàijiāo guānxi. ‖ On the basis of the Five Principles of Peaceful Coexistence, the two countries established diplomatic relations. ‖ 基本 ; 根本 ; 本来
+gnpg-16-5 ‖ 两国关系 / [以]相互信任 / [为]基础 / 。 ‖ Liǎng guó guānxi yǐ xiānghù xìnrèn wéi jīchǔ. ‖ Relations between the two countries are based on mutual trust. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-16-5 ‖ 这个协议 / [以]联合国宪章 / [为]基础 / 。 ‖ Zhège xiéyì yǐ Liánhéguó Xiànzhāng wéi jīchǔ. ‖ This agreement is based on the UN Charter. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-16-5 ‖ 这部电影 / [以]真实的历史 / [为]基础 / 。 ‖ Zhè bù diànyǐng yǐ zhēnshí de lìshǐ wéi jīchǔ. ‖ This film is based on real history. ‖ 把…为 ; 以…是 ; 被…为
+gnpg-16-6 ‖ 国家 / 不分大小 / ， / [一律]平等 / 。 ‖ Guójiā bù fēn dàxiǎo, yílǜ píngděng. ‖ All countries, big or small, are equal. ‖ 一起 ; 法律 ; 规律
+gnpg-16-6 ‖ 不分男女 / ， / 工资 / [一律]相同 / 。 ‖ Bù fēn nán nǚ, gōngzī yílǜ xiāngtóng. ‖ Men and women alike get the same pay. ‖ 一起 ; 法律 ; 规律
+gnpg-16-6 ‖ 这个问题 / 应[由]两国自己解决 / ， / 而不应[由]别国来管 / 。 ‖ Zhège wèntí yīng yóu liǎng guó zìjǐ jiějué, ér bù yīng yóu bié guó lái guǎn. ‖ This problem should be solved by the two countries themselves, not by other countries. ‖ 被…被 ; 对…对 ; 把…把
+gnpg-16-7 ‖ 和平 / [既]是我们的愿望 / ， / [也]是各国人民的愿望 / 。 ‖ Hépíng jì shì wǒmen de yuànwàng, yě shì gè guó rénmín de yuànwàng. ‖ Peace is our wish and also the wish of people everywhere. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-16-7 ‖ 这次合作 / [既]有利于中国 / ， / [也]有利于世界 / 。 ‖ Zhè cì hézuò jì yǒulìyú Zhōngguó, yě yǒulìyú shìjiè. ‖ This cooperation is good for China and also for the world. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-16-7 ‖ 他 / [既]会说法语 / ， / [也]会说西班牙语 / 。 ‖ Tā jì huì shuō Fǎyǔ, yě huì shuō Xībānyáyǔ. ‖ He can speak both French and Spanish. ‖ 一…就 ; 越…越 ; 只…才
+gnpg-16-8 ‖ 我们 / 要[把]两国关系 / 不断[推向]前进 / 。 ‖ Wǒmen yào bǎ liǎng guó guānxi búduàn tuīxiàng qiánjìn. ‖ We must keep pushing relations between our two countries forward. ‖ 被…推向 ; 把…推动 ; 对…推向
+gnpg-16-8 ‖ 双方 / [把]经济合作 / 不断[推向]前进 / ， / 使两国人民受益 / 。 ‖ Shuāngfāng bǎ jīngjì hézuò búduàn tuīxiàng qiánjìn, shǐ liǎng guó rénmín shòuyì. ‖ Both sides keep pushing economic cooperation forward so that the people of both countries benefit. ‖ 被…推向 ; 把…推动 ; 对…推向
+gnpg-16-8 ‖ 我们 / [把]改革 / 不断[推向]前进 / 。 ‖ Wǒmen bǎ gǎigé búduàn tuīxiàng qiánjìn. ‖ We keep pushing reform forward. ‖ 被…推向 ; 把…推动 ; 对…推向
+gnpg-16-9 ‖ [只要]有利于和平 / ， / 我们 / [都]是支持的 / 。 ‖ Zhǐyào yǒulìyú hépíng, wǒmen dōu shì zhīchí de. ‖ As long as it helps peace, we always support it. ‖ 只有…都 ; 只要…才 ; 虽然…都
+gnpg-16-9 ‖ [只要]是友好的国家 / ， / 我们 / [都]是欢迎的 / 。 ‖ Zhǐyào shì yǒuhǎo de guójiā, wǒmen dōu shì huānyíng de. ‖ As long as a country is friendly, we always welcome it. ‖ 只有…都 ; 只要…才 ; 虽然…都
+gnpg-16-9 ‖ [只要]对人民有好处 / ， / 政府 / [都]是愿意做的 / 。 ‖ Zhǐyào duì rénmín yǒu hǎochu, zhèngfǔ dōu shì yuànyì zuò de. ‖ As long as it benefits the people, the government is always willing to do it. ‖ 只有…都 ; 只要…才 ; 虽然…都
+gnpg-16-10 ‖ 中国政府 / 对这一地区的局势 / [表示]深切关注 / 。 ‖ Zhōngguó zhèngfǔ duì zhè yí dìqū de júshì biǎoshì shēnqiè guānzhù. ‖ The Chinese government expressed deep concern about the situation in this region. ‖ 表演 ; 表扬 ; 显示
+gnpg-16-10 ‖ 双方 / 对会谈的结果 / [表示]满意 / 。 ‖ Shuāngfāng duì huìtán de jiéguǒ biǎoshì mǎnyì. ‖ Both sides expressed satisfaction with the results of the talks. ‖ 表演 ; 表扬 ; 显示
+gnpg-16-10 ‖ 主席 / 对他们的工作 / [表示]赞赏 / 。 ‖ Zhǔxí duì tāmen de gōngzuò biǎoshì zànshǎng. ‖ The chairman expressed appreciation of their work. ‖ 表演 ; 表扬 ; 显示
+gnpg-16-11 ‖ 这个协议 / [不仅]符合两国的利益 / ， / [而且]对地区和平是必不可少的 / 。 ‖ Zhège xiéyì bùjǐn fúhé liǎng guó de lìyì, érqiě duì dìqū hépíng shì bì bù kě shǎo de. ‖ This agreement is not only in both countries' interests but also essential for regional peace. ‖ 不仅…所以 ; 虽然…而且 ; 因为…而且
+gnpg-16-11 ‖ 合作 / [不仅]符合双方的愿望 / ， / [而且]对发展是必不可少的 / 。 ‖ Hézuò bùjǐn fúhé shuāngfāng de yuànwàng, érqiě duì fāzhǎn shì bì bù kě shǎo de. ‖ Cooperation not only matches both sides' wishes but is also essential for development. ‖ 不仅…所以 ; 虽然…而且 ; 因为…而且
+gnpg-16-11 ‖ 和平 / 对经济发展 / 是[必不可少]的 / 。 ‖ Hépíng duì jīngjì fāzhǎn shì bì bù kě shǎo de. ‖ Peace is essential for economic development. ‖ 不可思议 ; 多多少少 ; 不多不少
