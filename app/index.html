@@ -1668,7 +1668,7 @@ function rvSettings(){
   <div class="rvbooks">${Object.keys(ds).map(k=>`<label class="rvl"><input type="checkbox" data-rvb="${esc(k)}"${keys.has(k)?' checked':''}${auto?' disabled':''}> ${esc(ds[k].name)}</label>`).join('')}</div></details>`;
 }
 function rvView(){
-  if(DIR()==='gr')return`<div class="panel"><h2>Daily review</h2><p class="sub">Grammar drills join Daily review in the next update. For now, practise them in All cards or Still learning with an NPCR grammar book open.</p><div class="row left"><button class="btn primary" data-a="gd-all">Open All cards</button></div></div>`;
+  if(DIR()==='gr')return`<div class="panel"><h2>Daily review</h2><p class="sub">Grammar drills join Daily review in the next update. For now, practise them in All cards or Still learning with a grammar book open (NPCR1, NPCR2, NPCR3 or GNP Grammer).</p><div class="row left"><button class="btn primary" data-a="gd-all">Open All cards</button></div></div>`;
   const td=Review.dayNum();
   if(rvLive()){
     const q=S.rv.q,f=rvFind(q.ids[q.pos]);
@@ -1816,8 +1816,8 @@ function lsResult(c){
 }
 function lsPick(id){const c=curCard();if(!c||flipped)return;LS.picked=id;LS.res={kind:'pick',ok:id===c[7],picked:id};flipped=true;render()}
 function lsCheck(){const c=curCard(),i=$('lsIn');if(!c||flipped||!i)return;const t=i.value.trim();if(!t){i.focus();return}const r=SayIt.checkTyped(lsPy(c),t);LS.res=Object.assign({kind:'type',typed:t},r);flipped=true;render()}
-/* ---------- Test me on: Grammar (drills.js + drills-data.js): drills for the NPCR grammar books ---------- */
-const GDBOOKS=['npcr1g','npcr2g','npcr3g'];
+/* ---------- Test me on: Grammar (drills.js + drills-data.js): drills for the NPCR and GNP grammar books ---------- */
+const GDBOOKS=['npcr1g','npcr2g','npcr3g','gnpg'];
 let GD={id:null,seq:0,q:null,res:null,round:{n:0,right:0,missed:[]},sum:false,loading:false,err:''};
 function gdLoad(){if(GD.loading||window.DRILL_DATA)return;GD.loading=true;loadScript(['drills-data.js']).then(()=>{GD.loading=false;render()}).catch(()=>{GD.loading=false;GD.err='The grammar drills couldn’t load. Connect to the internet once and reopen the app.';render()})}
 function gdSeg(q,fillWith){return Drills.segments(q.s.raw).map(x=>x.gap?(fillWith?`<b class="gdhl">${esc(x.gap)}</b>`:'<span class="gap">&nbsp;</span>'):esc(x.t)).join('')}
@@ -1827,7 +1827,7 @@ function gdFront(c){
     return`<div class="gdbox gdsum"><p class="gdq">${r.right} of ${r.n} right</p>${miss.length?`<div class="gdres bad"><p><b>To practise again:</b></p>${miss.map(x=>`<p class="hz">${esc(x[0])}</p>`).join('')}<p class="hint" style="text-align:left;margin:6px 0 0">Tap Again on these, and they stay in Still learning.</p></div>`:'<p class="gden">No mistakes. Well done!</p>'}<div class="row"><button class="btn primary" data-a="gd-more">Another 10</button><button class="btn" data-dir="zh">Back to Chinese</button></div></div>`}
   const list=DRILL_DATA[c[7]];
   if(!list){const here=GDBOOKS.includes(S.ui.deck);
-    return`<div class="gdbox"><p class="gden" style="margin-top:6px">${here?'This grammar point has no drills yet.':'Grammar drills are for the NPCR grammar books. Open one:'}</p><div class="row">${here?'':GDBOOKS.map(k=>`<button class="btn" data-a="study" data-d="${k}">${esc(BUILTIN[k].name)}</button>`).join('')}</div><p class="hint">GNP Grammer drills come in the next update.</p></div>`}
+    return`<div class="gdbox"><p class="gden" style="margin-top:6px">${here?'This grammar point has no drills yet.':'Grammar drills are for the grammar books. Open one:'}</p><div class="row">${here?'':GDBOOKS.map(k=>`<button class="btn" data-a="study" data-d="${k}">${esc(BUILTIN[k].name)}</button>`).join('')}</div></div>`}
   const seq=(S.gdn||{})[c[7]]||0;
   if(!GD.q||GD.id!==c[7]||GD.seq!==seq){GD.id=c[7];GD.seq=seq;GD.q=Drills.question(list,seq);GD.res=null}
   const q=GD.q;

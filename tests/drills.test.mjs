@@ -15,10 +15,10 @@ const SITE = resolve('_site');
 const html = readFileSync('app/index.html', 'utf8');
 const deck = (n) => { const i = html.indexOf('const ' + n + '='), s = html.indexOf('[', i), e = html.indexOf('\n', s); return JSON.parse(html.slice(s, e).replace(/;\s*$/, '')); };
 
-test('every NPCR grammar point has 3 well-formed practice sentences', () => {
+test('every NPCR and GNP grammar point has 3 well-formed practice sentences', () => {
   const data = readDrills();
-  const cards = ['NPCR1G', 'NPCR2G', 'NPCR3G'].flatMap(deck);
-  assert.equal(cards.length, 117);
+  const cards = ['NPCR1G', 'NPCR2G', 'NPCR3G', 'GNPG'].flatMap(deck);
+  assert.equal(cards.length, 282);
   for (const c of cards) {
     const list = data[c[7]];
     assert.ok(list && list.length === 3, `${c[7]} has ${list ? list.length : 0}`);
@@ -38,8 +38,9 @@ test('every NPCR grammar point has 3 well-formed practice sentences', () => {
       }
     }
   }
-  // Only NPCR grammar books for now
-  assert.deepEqual(Object.keys(data).filter(id => !/^npcr[123]g-/.test(id)), []);
+  // Only the four grammar books (not Sentence patterns)
+  assert.deepEqual(Object.keys(data).filter(id => !/^(npcr[123]g|gnpg)-/.test(id)), []);
+  assert.equal(Object.keys(data).length, 282);
 });
 
 test('the three kinds of question take turns and use every sentence', () => {
@@ -108,9 +109,9 @@ test('Test me on: Grammar in the app', async () => {
   // The Grammar choice comes after Listening
   assert.deepEqual(await page.$$eval('.dirseg button', b => b.map(x => x.textContent)), ['Chinese', 'English', 'Listening', 'Grammar']);
   await page.click('.dirseg [data-dir="gr"]');
-  // Not a grammar book: offers the NPCR grammar books
+  // Not a grammar book: offers the four grammar books
   await page.waitForSelector('.gdbox [data-a="study"]');
-  assert.deepEqual(await page.$$eval('.gdbox [data-a="study"]', b => b.map(x => x.dataset.d)), ['npcr1g', 'npcr2g', 'npcr3g']);
+  assert.deepEqual(await page.$$eval('.gdbox [data-a="study"]', b => b.map(x => x.dataset.d)), ['npcr1g', 'npcr2g', 'npcr3g', 'gnpg']);
   await page.click('.gdbox [data-a="study"][data-d="npcr2g"]');
   await page.waitForSelector('.gdtype');
   assert.equal(await page.evaluate(() => S.ui.dir), 'gr');
@@ -167,6 +168,18 @@ test('Test me on: Grammar in the app', async () => {
   assert.match(await page.textContent('#view'), /Grammar drills join Daily review/);
   await page.click('[data-a="gd-all"]');
   await page.waitForSelector('.gdtype');
+
+  // GNP Grammer: its drills work too, and the newspaper example stays on the back
+  await page.evaluate(() => { S.ui.deck = 'gnpg'; S.ui.cat = 'All'; S.ui.filter = 'all'; flipped = false; GD.q = null; render(); });
+  await page.waitForSelector('.gdtype');
+  const gid = await page.evaluate(() => curCard()[7]);
+  assert.match(gid, /^gnpg-/);
+  assert.equal(await kind(page), 'Fill the gap');
+  await answer(page, true);
+  assert.ok(await page.isVisible('.gdres.ok'));
+  await page.click('[data-a="good"]');
+  await page.waitForSelector('.gdtype');
+  assert.equal(await page.evaluate(id => S.gdn[id], gid), 1);
 
   // Offline: the drills still work after reopening with no internet
   for (let i = 0; i < 60; i++) {
