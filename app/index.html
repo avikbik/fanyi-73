@@ -46,7 +46,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .ex{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .ex .zh{font-size:1.35rem;margin:0}
 .ex .sp{color:var(--mute);margin:2px 0}
-.ex .se{margin:0}.say{margin:12px 0 0;padding:12px;border:1px solid var(--line,#dde);border-radius:14px;text-align:center}.saynow{margin:4px 0;font-weight:600}.saynow .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad,#c33);animation:sayp 1s infinite alternate}@keyframes sayp{to{opacity:.25}}.sayheard{min-height:1.6em;font-size:1.3rem;margin:6px 0}.sayres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}.sy{display:flex;flex-direction:column;align-items:center;min-width:3.2em;padding:6px 6px 4px;border-radius:10px;border:2px solid}.sy b{font-size:1.6rem;font-weight:400}.sy i{font-style:normal;font-size:.8rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.sy small{font-size:.66rem;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.sy.ok{border-color:var(--ok,#1a8);background:#e8f7f1}.sy.no{border-color:var(--bad,#c33);background:#fdecec}.sy.tn{border-color:#d08a00;background:#fff6e0}.sy .pl{margin:2px 0;color:#345}.sayscore{font-weight:600;margin:4px 0}.sayscore.good{color:var(--ok,#1a8)}.rvans .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.rvans small{font-size:.72rem;opacity:.75;font-weight:400}.rvsrc{margin:0 0 6px;font-size:.8rem;color:var(--mute,#666);text-align:center}.rvp{text-align:center;margin:0 0 8px}.rvstreak{text-align:center;margin:12px 0 0;font-weight:600}.rvset summary{cursor:pointer;font-weight:600}.rvl{display:flex;gap:8px;align-items:center;margin:8px 0}.rvbooks{columns:2 12em}.rvbooks .rvl{break-inside:avoid;margin:4px 0}.segn{display:inline-block;min-width:1.4em;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--bad,#c33);color:#fff;font-size:.72rem;line-height:1.5}
+.ex .se{margin:0}.say{margin:12px 0 0;padding:12px;border:1px solid var(--line,#dde);border-radius:14px;text-align:center}.saynow{margin:4px 0;font-weight:600}.saynow .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad,#c33);animation:sayp 1s infinite alternate}@keyframes sayp{to{opacity:.25}}.sayheard{min-height:1.6em;font-size:1.3rem;margin:6px 0}.sayres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}.sy{display:flex;flex-direction:column;align-items:center;min-width:3.2em;padding:6px 6px 4px;border-radius:10px;border:2px solid}.sy b{font-size:1.6rem;font-weight:400}.sy i{font-style:normal;font-size:.8rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.sy small{font-size:.66rem;font-family:-apple-system,BlinkMacSystemFont,sans-serif}.sy.ok{border-color:var(--ok,#1a8);background:#e8f7f1}.sy.no{border-color:var(--bad,#c33);background:#fdecec}.sy.tn{border-color:#d08a00;background:#fff6e0}.sy .pl{margin:2px 0;color:#345}.sayscore{font-weight:600;margin:4px 0}.sayscore.good{color:var(--ok,#1a8)}.enq{font-size:1.6rem;line-height:1.35;margin:18px 0 6px;font-weight:600}.dirseg{margin-top:6px;align-items:center}.dirseg .dl{font-size:.8rem;color:var(--mute,#667);margin-right:6px;align-self:center}.rvans .btn{display:flex;flex-direction:column;align-items:center;line-height:1.2}.rvans small{font-size:.72rem;opacity:.75;font-weight:400}.rvsrc{margin:0 0 6px;font-size:.8rem;color:var(--mute,#666);text-align:center}.rvp{text-align:center;margin:0 0 8px}.rvstreak{text-align:center;margin:12px 0 0;font-weight:600}.rvset summary{cursor:pointer;font-weight:600}.rvl{display:flex;gap:8px;align-items:center;margin:8px 0}.rvbooks{columns:2 12em}.rvbooks .rvl{break-inside:avoid;margin:4px 0}.segn{display:inline-block;min-width:1.4em;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--bad,#c33);color:#fff;font-size:.72rem;line-height:1.5}
 .notes{border-top:1px solid var(--line);margin-top:14px;padding-top:6px;text-align:left}
 .notes>summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--accent,inherit)}
 .notes .nb{font-size:.95rem;line-height:1.55}
@@ -272,7 +272,7 @@ const bigFS=s=>{const n=[...s].length;return n<=2?'':`font-size:${Math.max(1.7,M
 const midFS=s=>{const n=[...s].length;return n<=4?'':`font-size:${Math.max(1.4,Math.min(2.4,9.6/n)).toFixed(2)}rem`};
 
 /* ---------- saved state (IndexedDB, with localStorage as fallback) ---------- */
-function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false,srs:{},rv:{last:0,streak:0,newDay:0,newN:0,perDay:10,books:null,he:false,q:null}}}
+function defaults(){return{v:2,t:0,ui:{tab:'cards',deck:'starter',cat:'All',filter:'all',pmode:'word'},boxes:{},best:{},nav:{},sent:{},decks:{},pending:[],auto:false,srs:{},srs2:{en:{}},boxes2:{en:{}},rv:{last:0,streak:0,newDay:0,newN:0,nm:{},perDay:10,books:null,he:false,q:null}}}
 const PWA=!!window.__PWA;
 // Filled in by build.mjs: the build date and the code version (first characters of the commit).
 const APPVER='__APPVER__'.startsWith('__')?'development copy':'__APPVER__';
@@ -330,7 +330,7 @@ async function load(){
   try{const r=localStorage.getItem(LSK());if(r)b=JSON.parse(r)}catch(e){}
   const pick=[a,b].filter(x=>x&&x.v===2).sort((x,y)=>(y.t||0)-(x.t||0))[0];
   LOADINFO=pick?(pick===a?'browser database':'local storage'):'nothing found';
-  if(pick){S=Object.assign(defaults(),pick);S.ui=Object.assign(defaults().ui,pick.ui||{});S.rv=Object.assign(defaults().rv,pick.rv||{});S.srs=pick.srs||{}}
+  if(pick){S=Object.assign(defaults(),pick);S.ui=Object.assign(defaults().ui,pick.ui||{});S.rv=Object.assign(defaults().rv,pick.rv||{});S.srs=pick.srs||{};S.srs2=Object.assign({en:{}},pick.srs2||{});S.boxes2=Object.assign({en:{}},pick.boxes2||{})}
   {const sd=window.__SEED;
     if(sd&&sd.v===2){
       if(!pick){S=Object.assign(defaults(),sd);S.ui=Object.assign(defaults().ui,sd.ui||{});S.ui.tab='cards';LOADINFO='the offline copy’s built-in data'}
@@ -604,6 +604,12 @@ async function instClick(){
 }
 /* ---------- decks, cards, order ---------- */
 const allDecks=()=>Object.assign({},BUILTIN,S.decks);
+/* Which way the cards test you (Cards → "Test me on"): 'zh' = see Chinese, recall English (as always);
+   'en' = see English, recall the Chinese. Each way has its own boxes and review dates, so knowing a word when you
+   see it never hides that you can't yet recall it. Chinese keeps the original S.boxes / S.srs. */
+const DIR=()=>S.ui.dir==='en'?'en':'zh';
+const SRS=()=>DIR()==='zh'?S.srs:(S.srs2[DIR()]||(S.srs2[DIR()]={}));
+const BOX=()=>DIR()==='zh'?S.boxes:(S.boxes2[DIR()]||(S.boxes2[DIR()]={}));
 const curDeck=()=>allDecks()[S.ui.deck]||BUILTIN.starter;
 const sentOf=c=>S.sent[c[7]]||(c[3]?[c[3],c[4],c[5]]:null);
 function cats(){return[...new Set(curDeck().cards.map(c=>c[6]).filter(Boolean))]}
@@ -617,11 +623,11 @@ function fixUI(){
 function viewCards(mode){
   let c=curDeck().cards;
   if(S.ui.cat!=='All')c=c.filter(x=>x[6]===S.ui.cat);
-  if(mode==='cards'&&S.ui.filter==='learning')c=c.filter(x=>(S.boxes[x[7]]||0)<3);
+  if(mode==='cards'&&S.ui.filter==='learning'){const B=BOX();c=c.filter(x=>(B[x[7]]||0)<3)}
   return c;
 }
 const cmap=()=>new Map(curDeck().cards.map(c=>[c[7],c]));
-const viewKey=mode=>mode+'|'+S.ui.deck+'|'+S.ui.cat+(mode==='cards'?'|'+S.ui.filter:'');
+const viewKey=mode=>mode+'|'+S.ui.deck+'|'+S.ui.cat+(mode==='cards'?'|'+S.ui.filter+(DIR()==='zh'?'':'|'+DIR()):'');
 function nav(mode){
   fixUI();
   const ids=viewCards(mode).map(c=>c[7]),set=new Set(ids),k=viewKey(mode);
@@ -960,7 +966,7 @@ async function gen1(){
 }
 function deleteDeck(id){
   const d=S.decks[id];if(!d)return;
-  for(const c of d.cards){delete S.sent[c[7]];delete S.boxes[c[7]];delete S.srs[c[7]];delete S.best[c[7]+'word'];delete S.best[c[7]+'sentence']}
+  for(const c of d.cards){delete S.sent[c[7]];delete S.boxes[c[7]];delete S.srs[c[7]];for(const m in S.srs2)delete S.srs2[m][c[7]];for(const m in S.boxes2)delete S.boxes2[m][c[7]];delete S.best[c[7]+'word'];delete S.best[c[7]+'sentence']}
   for(const k of Object.keys(S.nav))if(k.split('|')[1]===id)delete S.nav[k];
   S.pending=S.pending.filter(x=>x!==id);delete S.decks[id];if(S.ui.deck===id){S.ui.deck='starter';S.ui.cat='All';S.ui.filter='all'}
   LIB.confirmDel=null;save();render();
@@ -1321,6 +1327,8 @@ async function restoreBackup(f){
     for(const k in d.best||{})S.best[k]=Math.max(S.best[k]==null?0:S.best[k],d.best[k]);
     for(const k in d.nav||{})if(!S.nav[k])S.nav[k]=d.nav[k];
     Review.merge(S.srs,d.srs);Review.seed(S.srs,S.boxes,Review.dayNum());
+    for(const m in d.srs2||{})Review.merge(S.srs2[m]||(S.srs2[m]={}),d.srs2[m]);
+    for(const m in d.boxes2||{}){const B=S.boxes2[m]||(S.boxes2[m]={});for(const k in d.boxes2[m])B[k]=Math.max(B[k]||0,d.boxes2[m][k])}
     if(d.rv&&d.rv.last>(S.rv.last||0)){S.rv.last=d.rv.last;S.rv.streak=d.rv.streak||0}
     if(SAMPLE)queueAllMissing();
     save();LIB.bmsg=`Backup restored. It now holds ${Object.keys(S.decks).length} uploaded deck${Object.keys(S.decks).length===1?'':'s'}.`;
@@ -1332,9 +1340,9 @@ async function restoreBackup(f){
 let flipped=false,resumed=false;
 function rate(good){
   const n=nav('cards'),id=n.order[n.pos];if(id==null)return;
-  const b=S.boxes[id]||0;S.boxes[id]=good?Math.min(4,b+1):0;
-  {const td=Review.dayNum();if(!good||Review.isDue(S.srs[id],td))Review.grade(S.srs,id,good?'good':'again',td)} /* a card that isn't due yet keeps its date on Got it */
-  const gone=S.ui.filter==='learning'&&S.boxes[id]>=3;
+  const B=BOX(),R=SRS(),b=B[id]||0;B[id]=good?Math.min(4,b+1):0;
+  {const td=Review.dayNum();if(!good||Review.isDue(R[id],td))Review.grade(R,id,good?'good':'again',td)} /* a card that isn't due yet keeps its date on Got it */
+  const gone=S.ui.filter==='learning'&&B[id]>=3;
   if(!gone)n.pos=Math.min(n.order.length,n.pos+1);
   flipped=false;save();render();
 }
@@ -1584,22 +1592,25 @@ function scrubGo(el){
 // further out; "Again" brings it back later in the same session. The old boxes are kept in step, so Still learning
 // and "known" counts work as before.
 let RVSET=false;
-function rvKeys(){const ds=allDecks();let k=(S.rv.books||[]).filter(x=>ds[x]);if(!k.length)k=Review.startedBooks(ds,S.srs);if(!k.length)k=[ds[S.ui.deck]?S.ui.deck:'starter'];return k}
+function rvKeys(){const ds=allDecks();let k=(S.rv.books||[]).filter(x=>ds[x]);if(!k.length)k=Review.startedBooks(ds,SRS());if(!k.length)k=[ds[S.ui.deck]?S.ui.deck:'starter'];return k}
 const rvAuto=()=>!(S.rv.books&&S.rv.books.length);
-const rvNewLeft=()=>{const td=Review.dayNum();return Math.max(0,(S.rv.perDay|0)-(S.rv.newDay===td?S.rv.newN:0))};
+// New cards started today, counted separately for each way of testing.
+const rvNewUsed=td=>{if(DIR()==='zh')return S.rv.newDay===td?S.rv.newN:0;const x=(S.rv.nm||{})[DIR()];return x&&x.d===td?x.n:0};
+function rvNewAdd(td){if(DIR()==='zh'){if(S.rv.newDay!==td){S.rv.newDay=td;S.rv.newN=0}S.rv.newN++;return}S.rv.nm=S.rv.nm||{};const x=S.rv.nm[DIR()];S.rv.nm[DIR()]=x&&x.d===td?{d:td,n:x.n+1}:{d:td,n:1}}
+const rvNewLeft=()=>Math.max(0,(S.rv.perDay|0)-rvNewUsed(Review.dayNum()));
 function rvFind(id){const ds=allDecks();for(const k in ds){const c=ds[k].cards.find(x=>x[7]===id);if(c)return{c,k,name:ds[k].name}}return null}
-function rvLive(){const q=S.rv.q;return!!(q&&q.day===Review.dayNum()&&q.pos<q.ids.length)}
+function rvLive(){const q=S.rv.q;return!!(q&&q.day===Review.dayNum()&&(q.dir||'zh')===DIR()&&q.pos<q.ids.length)}
 function rvCard(){if(!rvLive())return null;const f=rvFind(S.rv.q.ids[S.rv.q.pos]);return f?f.c:null}
 function rvStart(){
-  const td=Review.dayNum(),{due,fresh}=Review.buildQueue(allDecks(),rvKeys(),S.srs,td,rvNewLeft());
-  S.rv.q={day:td,ids:due.concat(fresh),pos:0};flipped=false;save();render();
+  const td=Review.dayNum(),{due,fresh}=Review.buildQueue(allDecks(),rvKeys(),SRS(),td,rvNewLeft());
+  S.rv.q={day:td,dir:DIR(),ids:due.concat(fresh),pos:0};flipped=false;save();render();
 }
 function rvAnswer(ans){
   const c=rvCard();if(!c)return;
-  const id=c[7],td=Review.dayNum(),wasNew=!S.srs[id];
-  Review.grade(S.srs,id,ans,td);
-  const b=S.boxes[id]||0;S.boxes[id]=ans==='again'?0:Math.min(4,b+1);
-  if(wasNew){if(S.rv.newDay!==td){S.rv.newDay=td;S.rv.newN=0}S.rv.newN++}
+  const R=SRS(),B=BOX(),id=c[7],td=Review.dayNum(),wasNew=!R[id];
+  Review.grade(R,id,ans,td);
+  const b=B[id]||0;B[id]=ans==='again'?0:Math.min(4,b+1);
+  if(wasNew)rvNewAdd(td);
   if(ans==='again')S.rv.q.ids.push(id); /* comes back later in this session */
   S.rv.q.pos++;Review.markDay(S.rv,td);flipped=false;save();render();
 }
@@ -1618,18 +1629,17 @@ function rvView(){
   if(rvLive()){
     const q=S.rv.q,f=rvFind(q.ids[q.pos]);
     if(!f){q.pos++;save();return rvView()} /* the card's book was removed */
-    const c=f.c,s=S.srs[c[7]],left=q.ids.length-q.pos;
+    const c=f.c,s=SRS()[c[7]],left=q.ids.length-q.pos;
     let h=`<p class="hint rvp" id="rvLeft">Daily review · ${rvPl(left,'card')} left</p><div class="panel"><p class="rvsrc">${esc(f.name)}${c[6]&&c[6]!=='Pattern'?' · '+esc(c[6]):''}${s?'':' · <b>new</b>'}</p>`;
-    if(!flipped)h+=`<button class="flipzone" data-a="flip" aria-label="Reveal answer"><div class="big hz" style="${bigFS(c[0])}">${esc(c[0])}</div><p class="hint">Say it in your head, then tap to reveal</p></button>
-    <div class="row"><button class="btn" data-a="listen">Listen</button><button class="btn primary" data-a="flip">Show answer</button></div>`;
+    if(!flipped)h+=cardFront(c);
     else{
       const p=Review.preview(s),bt=(a,cls,l)=>`<button class="btn ${cls}" data-a="rv-${a}">${l}<small>${Review.gapText(p[a])}</small></button>`;
       h+=cardBack(c)+`<div class="row rvans">${bt('again','again','Again')}${S.rv.he?bt('hard','','Hard'):''}${bt('good','good','Got it')}${S.rv.he?bt('easy','','Easy'):''}</div>`;
     }
     return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><p class="note">Space flips. ${S.rv.he?'1 Again, 2 Hard, 3 Got it, 4 Easy.':'1 is Again, 2 is Got it.'} The small text shows when the card comes back.</p>`;
   }
-  const ds=allDecks(),keys=rvKeys(),{due,fresh}=Review.buildQueue(ds,keys,S.srs,td,rvNewLeft());
-  const st=Review.streakNow(S.rv,td),tom=Review.dueCount(ds,keys,S.srs,td+1);
+  const ds=allDecks(),keys=rvKeys(),R=SRS(),{due,fresh}=Review.buildQueue(ds,keys,R,td,rvNewLeft());
+  const st=Review.streakNow(S.rv,td),tom=Review.dueCount(ds,keys,R,td+1);
   const books=keys.map(k=>esc(ds[k].name)).join(', ');
   let h=`<div class="panel rvhome">`;
   if(due.length+fresh.length){
@@ -1723,6 +1733,15 @@ async function sayGo(){
   }catch(e){sayStopMic();SAY.st='idle';SAY.msg=e&&e.name==='NotAllowedError'?'Allow the microphone to use Say it.':'Say it couldn’t start: '+(e&&e.message||e);render()}
 }
 function sayReset(){sayStopMic();SAY={id:null,mode:'word',st:'idle',heard:'',res:null,msg:''}}
+/* The front of a card: Chinese (recall the meaning) or, in "Test me on: English", the English meaning
+   (recall the Chinese). The English front leaves out any Chinese in brackets, so it doesn't give the answer away. */
+function enFront(c){const e=(window.CardAudio?CardAudio.cleanEn(c[2]):c[2]).replace(/\s+([:,.;])/g,'$1');return e||c[2]}
+function cardFront(c){
+  if(DIR()==='en')return`<button class="flipzone" data-a="flip" aria-label="Reveal answer"><p class="enq">${esc(enFront(c))}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}<p class="hint">Say or write it in Chinese, then tap to check</p></button>
+    <div class="row"><button class="btn primary" data-a="flip">Show answer</button></div>`;
+  return`<button class="flipzone" data-a="flip" aria-label="Reveal answer"><div class="big hz" style="${bigFS(c[0])}">${esc(c[0])}</div><p class="hint">Say it in your head, then tap to reveal</p></button>
+    <div class="row"><button class="btn" data-a="listen">Listen</button><button class="btn primary" data-a="flip">Show answer</button></div>`;
+}
 /* The back of a card: the same in All cards, Still learning and Daily review. */
 function cardBack(c){
     const st=sentOf(c),can=SAMPLE&&navigator.onLine,busy=one.id===c[7];
@@ -1743,7 +1762,7 @@ function cardsView(){
     return h+`<div class="panel"><p class="mid hz">全部完成</p><p class="en">${learn?'Nothing left to learn in this view.':'This deck has no cards.'}</p>${learn?'<div class="row"><button class="btn primary" data-a="showall">Show all cards</button></div>':''}</div>`;
   }
   if(n.pos>=len){
-    const cs=viewCards('cards'),k=cs.filter(c=>(S.boxes[c[7]]||0)>=3).length,all=S.ui.filter==='all';
+    const B=BOX(),cs=viewCards('cards'),k=cs.filter(c=>(B[c[7]]||0)>=3).length,all=S.ui.filter==='all';
     return h+scrubBar(n,len,len)+`<div class="panel"><p class="mid hz">做得好</p>
       <p class="en">You’ve been through all ${len} cards.${all?` ${k} of ${cs.length} are marked as known.`:''}</p>
       <div class="row"><button class="btn primary" data-a="restart">Start again</button><button class="btn" data-a="shuffle">Shuffle and start</button>${all&&k<cs.length?'<button class="btn" data-a="learning">Only cards still learning</button>':''}</div></div>
@@ -1753,8 +1772,7 @@ function cardsView(){
   const st=sentOf(c);
   h+=scrubBar(n,len,n.pos)+`<div class="panel">`;
   if(!flipped){
-    h+=`<button class="flipzone" data-a="flip" aria-label="Reveal answer"><div class="big hz" style="${bigFS(c[0])}">${esc(c[0])}</div><p class="hint">Say it in your head, then tap to reveal</p></button>
-    <div class="row"><button class="btn" data-a="listen">Listen</button><button class="btn primary" data-a="flip">Show answer</button></div>`;
+    h+=cardFront(c);
   }else{
     h+=cardBack(c)+`
     <div class="row"><button class="btn again" data-a="again">Again</button><button class="btn good" data-a="good">Got it</button></div>`;
@@ -1957,8 +1975,9 @@ function renderBar(){
   if(cs.length>1)h+=`<select id="catSel" aria-label="Category"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}"${c===S.ui.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
   h+='</div>';
   if(t==='cards'&&S.ui.review)h='';
-  if(t==='cards'){const m=S.ui.audio?'audio':S.ui.review?'review':S.ui.filter,nd=Review.dueCount(ds,rvKeys(),S.srs,Review.dayNum());
+  if(t==='cards'){const m=S.ui.audio?'audio':S.ui.review?'review':S.ui.filter,nd=Review.dueCount(ds,rvKeys(),SRS(),Review.dayNum());
     h+=`<div class="seg"><button data-f="all" aria-pressed="${m==='all'}">All cards</button><button data-f="learning" aria-pressed="${m==='learning'}">Still learning</button><button data-f="review" aria-pressed="${m==='review'}">Review${nd?`<span class="segn" aria-label=", ${nd} due">${nd}</span>`:''}</button><button data-f="audio" aria-pressed="${m==='audio'}">Audio</button></div>`}
+  if(t==='cards'&&!S.ui.audio)h+=`<div class="seg dirseg" role="group" aria-label="Test me on"><span class="dl">Test me on</span><button data-dir="zh" aria-pressed="${DIR()==='zh'}">Chinese</button><button data-dir="en" aria-pressed="${DIR()==='en'}">English</button></div>`;
   bar.innerHTML=h;
 }
 function render(){
@@ -2002,6 +2021,7 @@ $('decks').addEventListener('change',e=>{
   flipped=false;resumed=false;resetPrac();save();render();
 });
 $('decks').addEventListener('click',e=>{
+  const dbt=e.target.closest('[data-dir]');if(dbt){S.ui.dir=dbt.dataset.dir==='en'?'en':'zh';flipped=false;resumed=false;save();render();return}
   const b=e.target.closest('[data-f]');if(!b)return;
   const f=b.dataset.f;S.ui.audio=f==='audio';S.ui.review=f==='review';if(f==='all'||f==='learning')S.ui.filter=f;
   if(f==='review')RVSET=false;
