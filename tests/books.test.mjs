@@ -57,7 +57,7 @@ for (const [label, opts] of [['Android Chrome (Pixel 7)', devices['Pixel 7']], [
     await page.waitForFunction(() => !document.body.classList.contains('authing'));
 
     // Tabs: Library before Settings, no Account tab
-    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Cards', 'Interpreter', 'Words', 'Library', 'Settings', 'Save']);
+    assert.deepEqual(await page.$$eval('.tabs [role=tab]', bs => bs.map(b => b.textContent.trim())), ['Cards', 'Interpreter', 'Words', 'Library', 'Settings']);
     await page.click('#tab-books');
     await page.waitForSelector('#bkIn', { state: 'attached' });
     assert.match(await page.textContent('#view'), /No books yet/);

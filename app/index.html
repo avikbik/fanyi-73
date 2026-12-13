@@ -225,7 +225,6 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
   <button role="tab" id="tab-ana" aria-selected="false">Words</button>
   <button role="tab" id="tab-books" aria-selected="false">Library</button>
   <button role="tab" id="tab-lib" aria-selected="false">Settings</button>
-  <button role="tab" id="tab-save" aria-selected="false">Save</button>
 </div>
 <div id="decks"></div>
 <div id="view"><p class="hint">Loading…</p></div>
@@ -470,7 +469,7 @@ function authHTML(full){
     <div class="row left"><button class="btn primary" type="submit"${AUTH.busy?' disabled':''}>${AUTH.busy?'Creating…':'Create account'}</button></div></form>
     ${us.length?`<p class="sub" style="margin:14px 0 0;text-align:center"><button class="link" data-a="auth-in">Back to sign in</button></p>`:''}`;
   }else{
-    h+=`<p class="sub">Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. First download its backup file: after you create the account again, restore it on the Save tab and your decks and progress come back.</p>
+    h+=`<p class="sub">Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. First download its backup file: after you create the account again, restore it in Settings, Save & backup and your decks and progress come back.</p>
     ${us.map(u=>`<div class="row left" style="margin:8px 0 0;align-items:center"><b style="min-width:6em">${esc(u.name)}</b><button type="button" class="btn" data-a="auth-backup" data-n="${esc(u.name)}">Download backup</button><button type="button" class="btn" data-a="auth-erase" data-n="${esc(u.name)}">${AUTH.confirm===u.name?'Tap again to erase':'Erase'}</button></div>`).join('')}
     ${AUTH.msg?`<p class="sub" role="status" style="margin:10px 0 0">${esc(AUTH.msg)}</p>`:''}
     <p class="sub" style="margin:10px 0 0"><button class="link" data-a="auth-in">Back to sign in</button></p>`;
@@ -480,7 +479,8 @@ function authHTML(full){
 // Account has two screens: Account (sign in, switch) and Get the app (install on this device, the PC/CD version, share).
 // Settings has three screens: Settings (voice packs, files, backups), Account (sign in, switch) and Get the app.
 // Account used to be its own tab; it keeps its internal name 'acct' so everything that opens it still works.
-function setSubs(){const t=S.ui.tab==='acct'?(S.ui.asub==='get'?'get':'acct'):'lib';const b=(v,l)=>`<button role="tab" data-a="${v==='lib'?'set-sub':'acct-sub'}" data-s="${v}" aria-pressed="${t===v}" aria-selected="${t===v}">${l}</button>`;return`<div class="seg" role="tablist" aria-label="Settings" style="margin-bottom:10px">${b('lib','Settings')}${b('acct','Account')}${b('get','Get the app')}</div>`}
+// Save used to be its own tab too; it keeps its internal name 'save' and now sits in Settings as "Save & backup".
+function setSubs(){const t=S.ui.tab==='acct'?(S.ui.asub==='get'?'get':'acct'):S.ui.tab==='save'?'save':'lib';const b=(v,l)=>`<button role="tab" data-a="${v==='lib'?'set-sub':v==='save'?'save-sub':'acct-sub'}" data-s="${v}" aria-pressed="${t===v}" aria-selected="${t===v}">${l}</button>`;return`<div class="seg" role="tablist" aria-label="Settings" style="margin-bottom:10px">${b('lib','Settings')}${b('acct','Account')}${b('save','Save &amp; backup')}${b('get','Get the app')}</div>`}
 const acctSubs=setSubs;
 const PC_REL='https://github.com/avikbik/fanyi-73/releases/download/offline-pc/';
 const VIVO=/VivoBrowser/i.test(navigator.userAgent);
@@ -571,7 +571,7 @@ async function backupAccount(name){
   try{const db=await idb();b=await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('state-'+u.id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){}
   const data=[a,b].filter(x=>x&&x.v===2).sort((x,y)=>(y.t||0)-(x.t||0))[0];
   if(!data){AUTH.msg=`${name} has nothing saved yet, so there is nothing to back up.`;return authView()}
-  try{await fileOut(`fanyi-73-backup-${name.replace(/[\\/:*?"<>|]+/g,' ').trim()||'account'}-${dayStamp(new Date())}.json`,JSON.stringify({app:'hanyu-studio',data}),'application/json');AUTH.msg=`Backup of ${name} saved. Keep the file: restore it on the Save tab after you create the account again.`}
+  try{await fileOut(`fanyi-73-backup-${name.replace(/[\\/:*?"<>|]+/g,' ').trim()||'account'}-${dayStamp(new Date())}.json`,JSON.stringify({app:'hanyu-studio',data}),'application/json');AUTH.msg=`Backup of ${name} saved. Keep the file: restore it in Settings, Save & backup after you create the account again.`}
   catch(e){AUTH.msg='The backup couldn’t be saved here.'}
   authView();
 }
@@ -2036,7 +2036,7 @@ function libView(){
   const online=navigator.onLine,can=!!SAMPLE&&online,ds=allDecks();
   let h=setSubs();
   if(!online)h+=`<div class="banner warn"><span>You’re offline. ${PWA?'Everything you saved still works, including reading PDF and Word files.':'Saved decks, sentences and progress still work. Uploading files and writing sentences need a connection.'}</span></div>`;
-  {const n=Object.keys(S.sent||{}).length,u=Object.keys(S.decks||{}).length;h+=`<div class="banner"><span>Built-in sentences are bundled in the app and always work offline. Saved on this device: ${u} uploaded deck${u===1?'':'s'}, ${n} written sentence${n===1?'':'s'}. If this shows 0 after you upload, open the Save tab.</span></div>`}
+  {const n=Object.keys(S.sent||{}).length,u=Object.keys(S.decks||{}).length;h+=`<div class="banner"><span>Built-in sentences are bundled in the app and always work offline. Saved on this device: ${u} uploaded deck${u===1?'':'s'}, ${n} written sentence${n===1?'':'s'}. If this shows 0 after you upload, open Save & backup above.</span></div>`}
   h+=`<div class="panel"><h2>Add words from a file</h2><p class="sub">Upload a Pleco flashcard export (.txt), a word list (.txt or .csv), or a PDF or Word (.docx) file. Pleco files, word lists, PDF and Word files are all read on this device, even offline. For PDF and Word: ${PWA&&!SAMPLE?'The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.':'Claude reads it, finds the vocabulary and builds a deck you can study offline.'}</p>`;
   if(capsChecked&&!SAMPLE)h+=`<p class="sub">Claude isn’t connected, so words are read straight from the tables in your file and no example sentences are written. Connect Claude below to have sentences written automatically.</p>`;
   if(LIB.found){
@@ -2064,7 +2064,7 @@ function libView(){
     if(!d.builtin)h+=LIB.confirmDel===id?`<button class="btn again" data-a="del-yes" data-d="${esc(id)}">Delete deck</button><button class="btn" data-a="del-no">Keep</button>`:`<button class="btn" data-a="del" data-d="${esc(id)}">Delete</button>`;
     h+='</div></div>';
   }
-  h+=`</div><div class="panel"><h2>Keep it offline</h2><p class="sub">Open the Save tab to store your changes and check they were written, or to download a backup file.</p><div class="row left" style="margin-top:0"><button class="btn primary" data-a="gosave">Go to Save</button></div></div>`;
+  h+=`</div><div class="panel"><h2>Keep it offline</h2><p class="sub">Open Save & backup to store your changes and check they were written, or to download a backup file.</p><div class="row left" style="margin-top:0"><button class="btn primary" data-a="gosave">Go to Save</button></div></div>`;
   h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p></div>`;
   return h;
 }
@@ -2085,7 +2085,7 @@ function saveView(){
     if(DISKMSG)dp+=`<p class="sub" role="status" style="margin:10px 0 0">${esc(DISKMSG)}</p>`;
     dp+='</div>';
   }
-  return off+dp+`<div class="panel"><h2>Save for offline</h2><p class="sub">Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.</p>
+  return setSubs()+off+dp+`<div class="panel"><h2>Save for offline</h2><p class="sub">Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.</p>
   <p style="margin:0"><span class="chip" style="background:${DIRTY?'var(--t3)':'var(--jade)'}">${DIRTY?'Unsaved changes':'All changes saved'}</span></p>
   <p class="sub" style="margin:10px 0 0">In this session: ${d} uploaded deck${d===1?'':'s'} (${cards} words), ${n} written sentence${n===1?'':'s'}. When this page opened it found: ${esc(LOADINFO)}.</p>
   <div class="row left"><button class="btn primary" data-a="savenow"${SAVEBUSY?' disabled':''}>Save now</button></div>
@@ -2124,7 +2124,7 @@ function render(){
   if(!flipped&&LS.res)lsReset();
   if(SAY.id){const c=S.ui.tab==='cards'&&!S.ui.audio&&flipped?curCard():null;if(!c||c[7]!==SAY.id)sayReset()}
   if(AUD&&AUD.state.state!=='stop'&&!(S.ui.tab==='cards'&&S.ui.audio))AUD.stop();
-  for(const t of['cards','int','ana','books','lib','save'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&S.ui.tab==='acct'));
+  for(const t of['cards','int','ana','books','lib'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&(S.ui.tab==='acct'||S.ui.tab==='save')));
   renderBar();
   const t=S.ui.tab;
   let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+backupBanner();
@@ -2148,7 +2148,6 @@ $('tab-cards').onclick=()=>setTab('cards');
 $('tab-int').onclick=()=>setTab('int');
 $('tab-ana').onclick=()=>{setTab('ana');loadDict()};
 $('tab-lib').onclick=()=>setTab('lib');
-$('tab-save').onclick=()=>setTab('save');
 $('tab-books').onclick=()=>setTab('books');
 $('decks').addEventListener('change',e=>{
   if(e.target.id==='deckSel'){stopRec();S.ui.deck=e.target.value;S.ui.cat='All'}
@@ -2214,6 +2213,7 @@ view.addEventListener('click',e=>{
   if(a==='live-go'){liveGo();return}
   if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';if(S.ui.tab!=='acct')setTab('acct');else{save();render()}return}
   if(a==='set-sub'){setTab('lib');return}
+  if(a==='save-sub'){setTab('save');return}
   if(a==='bk-open'){bkOpen(b.dataset.id);return}
   if(a==='bk-close'){bkClose();return}
   if(a==='bk-del'){bkDel(b.dataset.id);return}

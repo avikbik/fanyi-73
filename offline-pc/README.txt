@@ -20,7 +20,7 @@ LINUX OR MAC
 
 GOOD TO KNOW
   - Your decks and progress are saved in the browser on this PC, separately
-    from the web version. Use the Save tab to back up or move them.
+    from the web version. Use Settings > Save & backup to back up or move them.
   - You can copy this whole folder to the PC's disk and start it from there,
     so the CD is not needed every time.
   - Fanyi 73 always opens at http://localhost:7373/fanyi-73/ ; keep that
