@@ -113,7 +113,11 @@ jobs:
           SITE=$($N api listSites --data '{"filter":"all","per_page":"100"}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s.slice(s.indexOf("[")));const x=a.find(x=>/^fanyi73-hub-/.test(x.name));console.log(x?x.id+" "+x.name:"")})')
           if [ -z "$SITE" ]; then
             NAME="fanyi73-hub-$(openssl rand -hex 4)"
-            $N api createSite --data "{\"body\":{\"name\":\"$NAME\"}}" > /dev/null
+            H="Authorization: Bearer $NETLIFY_AUTH_TOKEN"
+            SLUG=$(curl -fsS -H "$H" https://api.netlify.com/api/v1/accounts | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);console.log((a[0]||{}).slug||"")})')
+            echo "Team: $SLUG"
+            CODE=$(curl -sS -o /tmp/site.json -w '%{http_code}' -X POST -H "$H" -H "Content-Type: application/json" --data "{\"name\":\"$NAME\"}" "https://api.netlify.com/api/v1/$SLUG/sites")
+            echo "Create project: HTTP $CODE"; head -c 400 /tmp/site.json | sed 's/"[a-f0-9]\{40,\}"/"…"/g'; echo
             SITE=$($N api listSites --data '{"filter":"all","per_page":"100"}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s.slice(s.indexOf("[")));const x=a.find(x=>/^fanyi73-hub-/.test(x.name));console.log(x?x.id+" "+x.name:"")})')
           fi
           [ -n "$SITE" ] || { echo "::error::Could not create the Netlify project"; exit 1; }
