@@ -2,8 +2,8 @@
    Paraformer (small, Chinese + English) recognises each piece. Both run in sherpa-onnx WebAssembly.
    While someone is still speaking, the words so far are recognised about every 1.5 s and sent as 'partial'.
    Messages in:  {type:'init'} · {type:'audio', samples:Float32Array, rate?} · {type:'flush'} · {type:'test', url}
-   Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text} (a pause ended the sentence)
-                 · {type:'flushed', text} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message} */
+   Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text, samples} (a pause ended the sentence)
+                 · {type:'flushed', text, segs:[{text, samples}]} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message} */
 'use strict';
 // The Emscripten glue was built for Node and asks for its "path" module; this is a small browser version of it.
 const pathShim = (() => {
@@ -21,7 +21,7 @@ importScripts('store.js', 'sherpa-asr-wasm.js', 'sherpa-onnx-asr.js', 'sherpa-on
 
 const PACK = 'asr-para', FILES = ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx'];
 const RATE = 16000, WIN = 512, PARTIAL_EVERY = 1.5 * RATE, MAX_PARTIAL = 10 * RATE;
-let M = null, rec = null, vad = null;
+let M = null, rec = null, vad = null, flushed = [];
 let rest = new Float32Array(0);       // samples waiting to fill one VAD window
 let speech = [], speechLen = 0, sinceInterim = 0, wasSpeaking = false;
 
@@ -61,7 +61,7 @@ function finals() {
   while (!vad.isEmpty()) {
     const seg = vad.front(); vad.pop();
     const text = recognise(seg.samples);
-    if (text) postMessage({ type: 'final', text });
+    if (text) postMessage({ type: 'final', text, samples: Float32Array.from(seg.samples) });
     speech = []; speechLen = 0; sinceInterim = 0;
   }
 }
@@ -82,9 +82,10 @@ function feed(samples) {
   }
 }
 function flush() {
-  vad.flush(); let text = '';
-  while (!vad.isEmpty()) { const seg = vad.front(); vad.pop(); const t = recognise(seg.samples); if (t) text += (text ? ' ' : '') + t; }
+  vad.flush(); let text = ''; const segs = [];
+  while (!vad.isEmpty()) { const seg = vad.front(); vad.pop(); const t = recognise(seg.samples); if (t) { text += (text ? ' ' : '') + t; segs.push({ text: t, samples: Float32Array.from(seg.samples) }); } }
   vad.free(); vad = newVad(); rest = new Float32Array(0); speech = []; speechLen = 0; sinceInterim = 0; wasSpeaking = false;
+  flushed = segs;
   return text;
 }
 
@@ -104,7 +105,7 @@ onmessage = async (e) => {
   try {
     if (m.type === 'init') postMessage({ type: 'ready', ms: await init() });
     else if (m.type === 'audio') feed(resample(m.samples, m.rate || RATE));
-    else if (m.type === 'flush') postMessage({ type: 'flushed', text: flush() });
+    else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, segs: flushed }); flushed = []; }
     else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url)) });
   } catch (err) { postMessage({ type: 'error', message: String(err && err.message || err) }); }
 };
