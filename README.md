@@ -52,6 +52,7 @@ Each file is checked by size and SHA-256 after download. Download over Wi-Fi: ab
 | Translation Chinese → English | 252 MB | Helsinki-NLP OPUS-MT zh-en (ONNX, 8-bit) | CC-BY-4.0 |
 | Translation English → Chinese | 252 MB | Helsinki-NLP OPUS-MT en-zh (ONNX, 8-bit) | CC-BY-4.0 |
 | Camera reading | 21.5 MB | PaddleOCR PP-OCRv5 mobile text detection + recognition (simplified, traditional, English), from npm `pdfmarkdown-ppocrv5-models` | Apache-2.0 |
+| Stroke order | 4.3 MB | Stroke shapes and order for about 3,800 characters (every character in the books + the 3,500 common characters of 现代汉语常用字表), from Make Me a Hanzi via npm `hanzi-writer-data`; drawn and checked by Hanzi Writer (MIT). Built by `tools/build-strokes.mjs` | Arphic Public License |
 
 The model files are copies kept in this repository under `app/models/`, served from GitHub Pages.
 `tools/models.json` lists them; the **Voice packs** workflow (`.github/workflows/models.yml`) runs

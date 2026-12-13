@@ -2,6 +2,7 @@
 import { build } from 'esbuild';
 import { buildDict } from './tools/build-dict.mjs';
 import { buildVoice } from './tools/build-voice.mjs';
+import { buildStrokes } from './tools/build-strokes.mjs';
 import { cpSync, rmSync, readFileSync, writeFileSync, mkdirSync, writeFileSync as w } from 'node:fs';
 
 const out = '_site';
@@ -11,6 +12,8 @@ w(`${out}/.nojekyll`, '');
 // Offline dictionary (CC-CEDICT), downloaded by the app the first time Analyse is opened.
 const dict = buildDict(`${out}/dict`);
 console.log('Voice packs', JSON.stringify(buildVoice(out)));
+// Stroke order pack (after the voice packs, so it comes last in Settings → Voice packs) and Hanzi Writer.
+console.log('Stroke pack', JSON.stringify(buildStrokes(out)));
 w(`${out}/dict/index.json`, JSON.stringify({ file: dict.name, version: dict.version, entries: dict.entries, bytes: dict.bytes }));
 await build({
   entryPoints: ['src/claude.js'],

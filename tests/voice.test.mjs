@@ -21,7 +21,7 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 
 test('every voice pack file in the manifest is in the built site with the right size', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'mt-zh-en', 'mt-en-zh', 'ocr-v5']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
   for (const p of m.packs) {
     let total = 0;
     for (const f of p.files) {
@@ -83,7 +83,7 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
   await page.click('[data-a="vp-all"]');
-  await page.waitForFunction(() => VP.list.length === 5 && VP.list.every(x => x.current) && !VP.busy, null, { timeout: 600000 });
+  await page.waitForFunction(() => VP.list.length === 6 && VP.list.every(x => x.current) && !VP.busy, null, { timeout: 600000 });
   assert.equal(await page.evaluate(() => VP.err), '');
 
   const runTest = async () => {
