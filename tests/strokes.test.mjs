@@ -39,7 +39,7 @@ test('the Stroke pack covers the books and the 3,500 common characters, with its
   assert.ok(have.length / want.length > 0.99, `${have.length} of ${want.length}`);
   assert.ok(existsSync(join(SITE, 'models/strokes/ARPHICPL.TXT')));
   assert.ok(existsSync(join(SITE, 'vendor/hanzi-writer.min.js')));
-  assert.match(readFileSync(join(SITE, 'sw.js'), 'utf8'), /'strokes\.js'.*'vendor\/hanzi-writer\.min\.js'/s);
+  assert.match(readFileSync(join(SITE, 'sw.js'), 'utf8'), /["']strokes\.js["'].*["']vendor\/hanzi-writer\.min\.js["']/s);
 });
 
 // Draws one stroke with the mouse, through points given in the character's own 1024 box (as in the stroke data).

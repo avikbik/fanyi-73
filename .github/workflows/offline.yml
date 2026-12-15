@@ -62,6 +62,8 @@ jobs:
           SIZE=$(stat -c %s dist/offline/Fanyi73-Offline.iso)
           echo "CD image: $SIZE bytes"
           test "$SIZE" -lt 737000000 || { echo "Too big for a 700 MB CD"; exit 1; }
+          # Fingerprints so anyone can check a download is the real, unchanged one.
+          (cd dist/offline && sha256sum Fanyi73-Offline.iso Fanyi73-Offline.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Check the Linux/Mac starter serves the app
         run: |
           cd dist/offline/Fanyi73-Offline && FANYI_NO_BROWSER=1 python3 tools/server.py & sleep 2
@@ -72,7 +74,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Offline Fanyi 73 for a PC, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Burn Fanyi73-Offline.iso to a CD (or unzip Fanyi73-Offline.zip to a USB stick or folder), then double-click 'Start Fanyi 73.bat'. See README.txt inside."
+          NOTES="Offline Fanyi 73 for a PC, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Burn Fanyi73-Offline.iso to a CD (or unzip Fanyi73-Offline.zip to a USB stick or folder), then double-click 'Start Fanyi 73.bat'. See README.txt inside. Download only from this page; check a download against SHA256SUMS.txt (Windows: certutil -hashfile Fanyi73-Offline.zip SHA256). (c) Bikash Thapa. All rights reserved."
           gh release view offline-pc >/dev/null 2>&1 || gh release create offline-pc --title "Fanyi 73 offline PC version" --notes "$NOTES" --target "$GITHUB_SHA"
           gh release edit offline-pc --notes "$NOTES"
-          gh release upload offline-pc dist/offline/Fanyi73-Offline.iso dist/offline/Fanyi73-Offline.zip --clobber
+          gh release upload offline-pc dist/offline/Fanyi73-Offline.iso dist/offline/Fanyi73-Offline.zip dist/offline/SHA256SUMS.txt --clobber

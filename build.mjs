@@ -50,4 +50,45 @@ writeFileSync(`${out}/index.html`, readFileSync(`${out}/index.html`, 'utf8').rep
 writeFileSync(`${out}/version.txt`, `Fanyi 73 version ${ver}\n`);
 const sw = `${out}/sw.js`;
 writeFileSync(sw, readFileSync(sw, 'utf8').replace('__BUILD__', id).replace('__FONTVER__', fontVer));
+await protect(out);
 console.log('Built', out, 'build', id);
+
+// Published code is compressed (minified) and stamped with the copyright line, and the page gets a content security
+// policy: the browser runs only this app's own scripts (exact fingerprints of the two built-in scripts plus files from
+// the app's own address) and talks only to the app itself, the learner hubs, GitHub (PC download count) and Anthropic.
+async function protect(dir) {
+  const { transform } = await import('esbuild');
+  const { readdirSync } = await import('node:fs');
+  const { createHash } = await import('node:crypto');
+  const NOTICE = '/*! Fanyi 73 (c) Bikash Thapa. All rights reserved. https://avikbik.github.io/fanyi-73/ */\n';
+  const mini = async (code, opts = {}) => (await transform(code, { minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8', ...opts })).code;
+  const files = [...readdirSync(dir).filter(f => f.endsWith('.js')).map(f => `${dir}/${f}`),
+    ...readdirSync(`${dir}/voice`).filter(f => /\.m?js$/.test(f)).map(f => `${dir}/voice/${f}`)];
+  for (const f of files) writeFileSync(f, NOTICE + await mini(readFileSync(f, 'utf8'), f.endsWith('.mjs') ? { format: 'esm', target: 'es2022' } : {}));
+  let html = readFileSync(`${dir}/index.html`, 'utf8');
+  const hashes = [];
+  // Inline scripts (the small start-up line and the main app); a <script> written inside a string never starts a line like these.
+  html = await replaceAsync(html, /<script>([\s\S]*?)<\/script>/g, async (m, code) => {
+    const c = await mini(code);
+    hashes.push(`'sha256-${createHash('sha256').update(c, 'utf8').digest('base64')}'`);
+    return `<script>${c}</script>`;
+  });
+  const hubs = [...readFileSync('app/hub-config.js', 'utf8').matchAll(/'(https:\/\/[^'\/]+)/g)].map(x => x[1]);
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`,
+    "worker-src 'self' blob:",
+    `connect-src 'self' blob: data: ${hubs.join(' ')} https://api.github.com https://api.anthropic.com http://127.0.0.1:* http://localhost:*`,
+    "img-src 'self' data: blob:", "media-src 'self' data: blob:", "font-src 'self' data:",
+    "style-src 'self' 'unsafe-inline'", "object-src 'none'", "base-uri 'self'", "form-action 'none'",
+  ].join('; ');
+  const head = '<meta charset="utf-8">';
+  if (!html.includes(head)) throw new Error('index.html head changed; update protect() in build.mjs');
+  html = html.replace(head, `${head}<meta http-equiv="Content-Security-Policy" content="${csp}"><!-- Fanyi 73 (c) Bikash Thapa. All rights reserved. -->`);
+  writeFileSync(`${dir}/index.html`, html);
+}
+async function replaceAsync(s, re, fn) {
+  const parts = []; let last = 0;
+  for (const m of s.matchAll(re)) { parts.push(s.slice(last, m.index), await fn(...m)); last = m.index + m[0].length; }
+  return parts.join('') + s.slice(last);
+}
