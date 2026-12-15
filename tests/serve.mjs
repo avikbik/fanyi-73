@@ -12,7 +12,7 @@ export async function serve(roots, { onCsp } = {}) {
     const url = new URL(req.url, 'http://x');
     // The app reports anything its content security policy blocked; that fails the test run.
     if (url.pathname === '/__csp') {
-      let b = ''; req.on('data', c => b += c); req.on('end', () => { if (onCsp) return onCsp(b); b = b.replace(/[^\x20-\x7e]+/g, ' ').slice(0, 300); console.error('CONTENT SECURITY POLICY BLOCKED:', b); process.exitCode = 1; });
+      let b = ''; req.on('data', c => b += c); req.on('end', () => { if (onCsp) return onCsp(b); b = b.replace(/\n|\r/g, ' ').replace(/[^\x20-\x7e]+/g, ' ').slice(0, 300); console.error('CONTENT SECURITY POLICY BLOCKED:', b); process.exitCode = 1; });
       res.writeHead(204); return res.end();
     }
     const prefix = Object.keys(roots).find(p => url.pathname.startsWith(p));
