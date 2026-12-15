@@ -22,7 +22,7 @@ jobs:
     # Checks the Windows starter serves files correctly (types, redirect, 404, no access outside the site).
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: offline-pc
       - name: Start the Windows starter on a small test site
@@ -50,8 +50,8 @@ jobs:
     needs: windows-starter
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
