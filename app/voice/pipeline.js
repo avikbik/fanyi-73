@@ -68,8 +68,11 @@
     const n = dir === 'zh-en' ? (String(t).match(/[\u3400-\u9fff]/g) || []).length * 2 + (String(t).match(/\d+/g) || []).length * 2 : String(t).split(/\s+/).filter(Boolean).length * 3;
     return Math.min(200, Math.max(12, n + 8));
   }
-  // Phones with 4 GB or less load the second translation direction only when it is first needed, to save memory.
-  const lowMemory = () => typeof navigator !== 'undefined' && (navigator.deviceMemory || 8) <= 4;
+  // iPhones and iPads (iPadOS says it is a Mac, but has a touch screen). Safari restarts a page that uses too much memory.
+  const isIOS = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  // Phones with 4 GB or less, and all iPhones/iPads (Safari doesn't say how much memory there is and restarts a page
+  // that uses too much), load the second translation direction only when it is first needed, to save memory.
+  const lowMemory = () => typeof navigator !== 'undefined' && (isIOS() || (navigator.deviceMemory || 8) <= 4);
 
   class Interpreter {
     constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory() }) {
@@ -155,6 +158,6 @@
     }
   }
 
-  const api = { language, tidy, direction, short, join, maxTokens, Interpreter };
+  const api = { language, tidy, direction, short, join, maxTokens, isIOS, lowMemory, Interpreter };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.VoicePipeline = api;
 })(typeof self !== 'undefined' ? self : this);

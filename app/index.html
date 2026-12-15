@@ -1111,12 +1111,12 @@ async function voiceGet(ids){
   VP.ctl=new AbortController();
   try{
     for(const id of ids){
-      const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?p.bytes:0;render();
+      const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?p.bytes:0;crumb('Downloading voice packs');render();
       let t=0;await VoicePacks.download(id,(d,tot)=>{VP.done=d;VP.total=tot;const now=Date.now();if(now-t>300){t=now;const m=$('vpMeter');if(m)m.style.width=Math.round(100*d/tot)+'%';const l=$('vpLabel');if(l)l.textContent=`Downloading: ${mb(d)} of ${mb(tot)}`}},VP.ctl.signal);
       await voiceRefresh();
     }
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
-  VP.busy=null;VP.ctl=null;await voiceRefresh();
+  VP.busy=null;VP.ctl=null;if(!LIV.on&&!LIV.busy)crumb(null);await voiceRefresh();
 }
 async function voiceDel(id){await VoicePacks.remove(id);await voiceRefresh()}
 function voiceHTML(){
@@ -1157,6 +1157,10 @@ function camView(){
   return Camera.html();
 }
 function intView(){
+  if(CRASH)return crashHTML()+intView2();
+  return intView2();
+}
+function intView2(){
   if(PWA&&VP.ready&&S.ui.isub==='cam')return intSubs()+camView();
   return(PWA&&VP.ready?intSubs():'')+liveView();
 }
@@ -1176,11 +1180,29 @@ function liveHTML(){
   <p class="hz lpart" id="livPart">${esc(LIV.partial)}</p>
   <div class="row left"><input type="text" id="livType" enterkeyhint="go" placeholder="Or type a sentence to translate" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-a="live-type">Translate</button></div></div>`;
 }
+// Breadcrumb: what the interpreter was doing, kept until it finishes. If the phone restarts the page (an iPhone does
+// that when a page uses too much memory), the next start finds it, goes back to the Interpreter and says what happened.
+function crumb(t){try{t?localStorage.setItem('fanyi-crash-at',JSON.stringify({t,at:Date.now()})):localStorage.removeItem('fanyi-crash-at')}catch(e){}}
+let CRASH=null;
+function crashCheck(){
+  let c=null;try{c=JSON.parse(localStorage.getItem('fanyi-crash-at')||'null')}catch(e){}
+  crumb(null);
+  if(c&&c.t&&Date.now()-c.at<10*60e3){CRASH=c;return true}
+  return false;
+}
+// A normal close or switch away clears it (a crashed page gets no pagehide); coming back from the back/forward cache sets it again.
+addEventListener('pagehide',()=>crumb(null));
+addEventListener('pageshow',e=>{if(e.persisted&&(LIV.on||LIV.busy))crumb(LIV.on?'Listening':'Loading the interpreter')});
+function crashHTML(){
+  if(!CRASH)return'';
+  const ios=window.VoicePipeline?VoicePipeline.isIOS():/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return`<div class="banner warn" id="crashNote" role="alert"><span><b>Fānyì 73 restarted while ${esc(CRASH.t.replace(/…$/,'').toLowerCase())}.</b> The ${ios?'iPhone':'phone'} most likely ran out of memory for this page. To help: close other apps and browser tabs, then choose <b>中文 → EN</b> or <b>EN → 中文</b> instead of Auto, so only one translation model is loaded.${ios?' On iPhone the app now loads one translation direction at a time.':''}</span><button class="btn" data-a="crash-ok">OK</button></div>`;
+}
 function liveEvent(ev){
-  if(ev.type==='status'){LIV.status=ev.text;const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
+  if(ev.type==='status'){LIV.status=ev.text;if(LIV.busy)crumb(ev.text);const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
   else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
   else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
-  else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;render()}
+  else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;crumb(null);render()}
   else if(ev.type==='line'){
     if(!LIV.lines.includes(ev.line))LIV.lines.push(ev.line);
     const box=$('livLines');if(!box)return;
@@ -1196,15 +1218,17 @@ function liveSetup(){
 }
 async function liveGo(){
   if(LIV.busy)return;
-  if(LIV.on){LIV.busy=true;render();try{await IP.stop()}catch(e){}LIV.on=false;LIV.busy=false;render();return}
-  LIV.busy=true;LIV.err='';render();
-  try{const ip=await liveSetup();ip.setMode(LIV.mode);await ip.start();LIV.on=true}
-  catch(e){LIV.err=e&&e.name==='NotAllowedError'?'Allow the microphone to use the interpreter.':(e&&e.message||'The interpreter couldn’t start.')}
+  if(LIV.on){LIV.busy=true;render();try{await IP.stop()}catch(e){}LIV.on=false;LIV.busy=false;crumb(null);render();return}
+  LIV.busy=true;LIV.err='';render();crumb('Loading the interpreter');
+  // Free the camera reader first (it holds its own models) unless the Camera is in use.
+  if(OCRW&&!(window.Camera&&S.ui.isub==='cam'))dropWorker('ocr');
+  try{const ip=await liveSetup();ip.setMode(LIV.mode);await ip.start();LIV.on=true;crumb('Listening')}
+  catch(e){crumb(null);LIV.err=e&&e.name==='NotAllowedError'?'Allow the microphone to use the interpreter.':(e&&e.message||'The interpreter couldn’t start.')}
   LIV.busy=false;render();
 }
 async function liveType(){
   const i=$('livType'),t=i&&i.value.trim();if(!t)return;i.value='';
-  try{const ip=await liveSetup();ip.setMode(LIV.mode);ip.heard(t)}catch(e){LIV.err=e&&e.message||String(e);render()}
+  try{const ip=await liveSetup();ip.setMode(LIV.mode);const l=ip.heard(t);if(l&&!LIV.on){crumb('Translating');ip.queue.then(()=>{if(!LIV.on&&!LIV.busy)crumb(null)})}}catch(e){LIV.err=e&&e.message||String(e);render()}
 }
 function liveCopy(){
   const done=LIV.lines.filter(l=>l.state==='done'),avg=done.length?done.reduce((a,l)=>a+l.ms,0)/done.length/1000:0;
@@ -2455,6 +2479,7 @@ view.addEventListener('click',e=>{
   if(a==='vp-ocr'){ocrTest();return}
   if(a==='vp-mic'){voiceMic();return}
   if(a==='live-go'){liveGo();return}
+  if(a==='crash-ok'){CRASH=null;render();return}
   if(a==='acct-sub'){S.ui.asub=b.dataset.s==='get'?'get':'acct';if(S.ui.tab!=='acct')setTab('acct');else{save();render()}return}
   if(a==='set-sub'){setTab('lib');return}
   if(a==='save-sub'){setTab('save');return}
@@ -2612,6 +2637,7 @@ function applyUpdate(){
 async function boot(){
   await load();Review.seed(S.srs,S.boxes,Review.dayNum());ready=true;fixUI();
   S.ui.tab='prog';PG.book=null; /* the app always opens on Progress, after signing in and on every start */
+  if(crashCheck())S.ui.tab='int'; /* unless the page was restarted while the interpreter was busy */
   const t=S.ui.tab;
   if(t==='cards'||t==='prac'){const n=nav(t);resumed=n.pos>0&&n.pos<n.order.length}
   render();
