@@ -16,6 +16,15 @@ WINDOWS
      no internet is used). After that the Interpreter tab works.
   If Windows asks whether to allow the script, choose Run / Allow.
 
+PRODUCT CODE (first start only)
+  Fanyi 73 asks for a product code the first time it starts on a computer.
+  The screen shows this computer's Request ID (like PC-7F3A-91C2).
+  Ask Bikash for a code: tap "Request a code", scan the QR code with your
+  phone, or email avikbik@gmail.com with your name and the Request ID.
+  Type the code you receive and the app is unlocked on this computer for
+  good. A code works only on the computer it was made for; another computer
+  needs its own code. No internet is needed on this computer.
+
 LINUX OR MAC
   Open a terminal in this folder and run:  sh start-linux-mac.sh
   (needs Python 3, which most Linux and Mac computers have).

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -39,7 +39,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.btn:focus-wi
 .pgkey{display:flex;gap:14px;font-size:.78rem;color:var(--mute);margin:6px 0 14px}.pgkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .pgbk{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;font:inherit;color:var(--ink);cursor:pointer}.pgbn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 5px}.pgbn small,.pgsub{color:var(--mute);font-size:.8rem}.pgsub{display:block;margin-top:4px}.pgst{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.pgst i{display:block}.pgst .k{background:var(--jade)}.pgst .l{background:#e8b04a}
 .cm h3{margin:0 0 6px;font-size:1rem}.cmrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cmrow:last-of-type{border-bottom:0}.cmav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}.cmrow b{font-weight:600}.cmrow small{display:block;color:var(--mute);font-size:.8rem}.cmrow .r{margin-left:auto;text-align:right;font-size:.85rem}.cmme{background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:10px;padding:0 8px}
-.hubask{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center}.hubask .panel{border-radius:18px 18px 0 0;width:100%;max-width:640px;box-sizing:border-box;max-height:90vh;overflow:auto}.hubl{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.hubl input{width:20px;height:20px;margin-top:3px;flex:none}.hubl small{display:block;color:var(--mute);font-size:.82rem}.hubown{margin-top:14px}.hubown summary{cursor:pointer;color:var(--mute)}.hubkey{flex:1;min-width:0;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.cdin{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--surface,#fff);margin:0 0 8px}.cdrep summary{cursor:pointer;color:var(--mute);font-size:.88rem;margin:2px 0 8px}.cdnew{display:block;margin-top:12px}.cdcode{font:700 1.05rem monospace;margin:4px 0 8px;word-break:break-all}.cdrow{display:grid;grid-template-columns:56px 1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:start}.cdrow small.sub{margin:0}.cdst{font-size:.82rem;color:var(--mute);text-align:right}.hubask{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.45);display:flex;align-items:flex-end;justify-content:center}.hubask .panel{border-radius:18px 18px 0 0;width:100%;max-width:640px;box-sizing:border-box;max-height:90vh;overflow:auto}.hubl{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.hubl input{width:20px;height:20px;margin-top:3px;flex:none}.hubl small{display:block;color:var(--mute);font-size:.82rem}.hubown{margin-top:14px}.hubown summary{cursor:pointer;color:var(--mute)}.hubkey{flex:1;min-width:0;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .ow h3{margin:0 0 6px;font-size:1rem}.ow .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.ow .t{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.ow .t b{display:block;font-size:1.5rem}.ow .t small{color:var(--mute);font-size:.8rem}.owh,.owr summary{display:grid;grid-template-columns:2.2fr 1.3fr .8fr 1fr 1fr;gap:4px;font-size:.82rem;padding:7px 2px;border-bottom:1px solid var(--line)}.owh{color:var(--mute);font-weight:600}.owh span:not(:first-child),.owr summary span:not(:first-child){text-align:right}.owr summary{cursor:pointer;list-style:none}.owr summary::-webkit-details-marker{display:none}.owd{padding:8px 2px 12px;border-bottom:1px solid var(--line)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .pgways{width:100%;border-collapse:collapse;font-size:.9rem}.pgways th{font-weight:600;color:var(--mute);font-size:.8rem}.pgways td,.pgways th{padding:6px 4px;border-bottom:1px solid var(--line)}.pgways td:not(:first-child),.pgways th:not(:first-child){text-align:right}
 .big{font-size:clamp(4rem,22vw,6.5rem);line-height:1.1;text-align:center;margin:10px 0;font-weight:700;overflow-wrap:anywhere}
@@ -501,7 +501,7 @@ function getAppView(){
   let h=installHTML();
   if(VIVO&&PWA&&!STANDALONE)h+=`<div class="banner warn"><span>You’re in Vivo Browser. For the most reliable offline app, open <b>${esc(APP_URL)}</b> in <b>Chrome</b> and install it from there: Chrome keeps the app’s saved data safer. Your data in this browser stays here, so move it with Save → Download backup, then Restore from backup in Chrome.</span></div>`;
   h+=`<div class="panel" id="getPC"><h2>On a computer, with no internet</h2>
-  <p class="sub">The offline PC version holds the whole app with its voice packs (about 650 MB). It runs on Windows, Mac or Linux without internet and installs nothing. ${on?'':'<b>Downloading it needs an internet connection.</b>'}</p>
+  <p class="sub">The offline PC version holds the whole app with its voice packs (about 650 MB). It runs on Windows, Mac or Linux without internet and installs nothing. On first start it asks for a <b>product code</b>: it shows a Request ID, and you ask Bikash for a code by email. Each code works on one computer. ${on?'':'<b>Downloading it needs an internet connection.</b>'}</p>
   <div class="row left" style="margin-top:0"><a class="btn primary" href="${PC_REL}Fanyi73-Offline.zip" rel="noopener" download>Download for PC (.zip)</a><a class="btn" href="${PC_REL}Fanyi73-Offline.iso" rel="noopener" download>CD image (.iso)</a></div>
   <ol class="sub" style="margin:10px 0 0;padding-left:20px"><li>Unzip the file (or burn the .iso to a CD).</li><li>Windows: double-click <b>Start Fanyi 73.bat</b>. Mac or Linux: run <b>sh start-linux-mac.sh</b>.</li><li>First time only: Settings → Voice packs → <b>Download all</b> (copies the packs from the folder, no internet used).</li></ol>
   <p class="sub" style="margin:10px 0 0">Your decks and progress on the PC are separate from this device. Move them with Save → Download backup, then Restore from backup on the PC. This copy is version ${esc(APPVER)}; the PC download is always the newest.</p>
@@ -2079,7 +2079,7 @@ function libView(){
   }
   h+=`</div><div class="panel"><h2>Keep it offline</h2><p class="sub">Open Save & backup to store your changes and check they were written, or to download a backup file.</p><div class="row left" style="margin-top:0"><button class="btn primary" data-a="gosave">Go to Save</button></div></div>`;
   h+=hubSettingsHTML();
-  h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p><p class="sub" id="appCopyright" style="margin:8px 0 0">© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: ${esc(APP_URL)}</p></div>`;
+  h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p><p class="sub" id="appCopyright" style="margin:8px 0 0">© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: ${esc(APP_URL)}</p>${(()=>{const l=window.Licence&&Licence.info();return l?`<p class="sub" id="pcLicence" style="margin:8px 0 0">PC/CD version, product code #${String(l.n).padStart(4,'0')}${l.name?' · licensed to '+esc(l.name):''} · Request ID ${esc(l.req)}</p>`:''})()}</div>`;
   return h;
 }
 
@@ -2191,7 +2191,7 @@ function pgAct(a,b){
 // Each account chooses once (nothing ticked): show my progress to other learners, send it to Bikash. An anonymous
 // count (random device number, app version, device type, installed) is sent unless switched off. Never words,
 // decks, notes, books, recordings, photos or passwords. Without a connection or a hub, nothing changes.
-const HUBS={busy:false,dirty:true,last:0,timer:0,cls:null,clsAt:0,clsBusy:false,own:null,ownAt:0,ownBusy:false,pc:null,msg:'',omsg:'',open:null};
+const HUBS={busy:false,dirty:true,last:0,timer:0,cls:null,clsAt:0,clsBusy:false,own:null,ownAt:0,ownBusy:false,pc:null,msg:'',omsg:'',open:null,codes:null,codesBusy:false,cmsg:'',made:null};
 const hubPrefs=()=>S.hub||(S.hub={asked:false,cls:false,own:false,anon:true});
 function hubSummary(){
   const h=hubPrefs(),share={cls:!!h.cls,own:!!h.own},td=Review.dayNum();
@@ -2289,7 +2289,44 @@ function ownerHubView(){
     }
     h+=`</div><p class="sub" style="margin:10px 0 0">Tap a learner to see their books and the last 4 weeks. App versions in use: ${Object.entries(o.versions).sort((a,b)=>b[1]-a[1]).map(([v,n])=>esc(v)+' ('+n+')').join(', ')||'—'}.</p>`;
   }
+  return h+'</div>'+codesHTML();
+}
+// Product codes for the PC/CD version (licence.js): made by the main hub, one per computer (its Request ID).
+function codesLoad(force){
+  if(HUBS.codesBusy||(!force&&HUBS.codes))return;
+  HUBS.codesBusy=true;Hub.codes().then(l=>{HUBS.codesBusy=false;if(l)HUBS.codes=l;else if(!HUBS.codes)HUBS.cmsg=navigator.onLine?'Couldn’t load the codes from the hub.':'Connect to the internet to see and make codes.';if(S.ui.tab==='owner')render()});
+}
+function codesHTML(){
+  codesLoad(false);
+  const v=k=>esc((CODEF[k]||''));
+  let h=`<div class="panel" id="codesPanel"><h2>Product codes (PC/CD)</h2><p class="sub">The PC/CD version asks for a code on first start and shows a Request ID (PC-XXXX-XXXX). Make a code for that Request ID and email it. It works only on that computer. Only you can make codes.</p>
+  <input class="cdin" id="cdName" placeholder="Name" value="${v('name')}" maxlength="40"><input class="cdin" id="cdEmail" type="email" placeholder="Email" value="${v('email')}" maxlength="80">
+  <input class="cdin" id="cdReq" placeholder="Request ID (PC-XXXX-XXXX)" value="${v('req')}" autocomplete="off" spellcheck="false">
+  <details class="cdrep"${CODEF.n?' open':''}><summary>New computer for someone who already has a code?</summary><input class="cdin" id="cdN" inputmode="numeric" placeholder="Their code number, e.g. 7" value="${v('n')}"></details>
+  <div class="row left"><button class="btn primary" data-a="code-make"${HUBS.codesBusy==='make'?' disabled':''}>${HUBS.codesBusy==='make'?'Making…':'Make code'}</button></div>`;
+  if(HUBS.cmsg)h+=`<p class="sub" role="status" style="margin:8px 0 0">${esc(HUBS.cmsg)}</p>`;
+  const m=HUBS.made;
+  if(m)h+=`<div class="banner ok cdnew"><div style="font-size:.85rem">${m.repl?'Replacement':'New'} code #${String(m.n).padStart(4,'0')}${m.name?' for '+esc(m.name):''} · ${esc(m.req)}</div><div class="cdcode" id="cdMade">${esc(m.code)}</div>
+  <div class="row left" style="margin:0"><button class="btn" data-a="code-copy">Copy</button>${m.email?`<a class="btn primary" href="${esc(Licence.replyMailto(m.email,m.name,m.req,m.code,m.n))}">✉ Email it</a>`:''}</div></div>`;
+  h+='</div>';
+  const l=HUBS.codes;
+  h+=`<div class="panel"><h2>Codes given (${l?new Set(l.map(x=>x.n)).size:'…'})</h2><p class="sub">“In use” means that PC was online with Fānyì 73 recently and reported its code. A standalone PC never reports. <button class="link" data-a="code-refresh">Refresh</button></p>`;
+  for(const c of l||[])h+=`<div class="cdrow"><b>#${String(c.n).padStart(4,'0')}</b><span>${esc(c.name||'—')}${c.repl?' <small>(replacement)</small>':''}<br><small class="sub">${esc(c.email||'')}${c.email?' · ':''}${esc(c.req)} · ${new Date(c.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</small><br><small class="sub" style="font-family:monospace">${esc(c.code)}</small></span><span class="cdst">${c.seen?'in use · '+hubAgo(c.seen):'not seen online'}</span></div>`;
+  if(l&&!l.length)h+=`<p class="sub" style="margin:0">No codes yet.</p>`;
   return h+'</div>';
+}
+const CODEF={name:'',email:'',req:'',n:''};
+document.addEventListener('input',e=>{const k={cdName:'name',cdEmail:'email',cdReq:'req',cdN:'n'}[e.target&&e.target.id];if(k)CODEF[k]=e.target.value});
+function codesAct(a){
+  if(a==='code-refresh'){HUBS.cmsg='';codesLoad(true);render();return}
+  if(a==='code-copy'){const c=HUBS.made&&HUBS.made.code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>{HUBS.cmsg='Code copied.';render()},()=>{});return}
+  if(a==='code-make'){
+    for(const k of['name','email','req','n']){const e=$('cd'+k[0].toUpperCase()+k.slice(1));if(e)CODEF[k]=e.value.trim()}
+    if(!Licence.normReq(CODEF.req)){HUBS.cmsg='Type the Request ID from their email. It looks like PC-7F3A-91C2.';return render()}
+    if(!CODEF.n&&!CODEF.name){HUBS.cmsg='Type their name.';return render()}
+    HUBS.codesBusy='make';HUBS.cmsg='';render();
+    Hub.makeCode({name:CODEF.name,email:CODEF.email,req:Licence.normReq(CODEF.req),n:+CODEF.n||undefined}).then(r=>{HUBS.made=r;CODEF.name=CODEF.email=CODEF.req=CODEF.n='';HUBS.codesBusy=false;codesLoad(true)},e=>{HUBS.codesBusy=false;HUBS.cmsg=navigator.onLine?'Couldn’t make the code: '+(e.message||e):'Connect to the internet to make codes.';render()});
+  }
 }
 function hubAct(a,b){
   const h=hubPrefs();
@@ -2423,6 +2460,7 @@ view.addEventListener('click',e=>{
   if(a==='save-sub'){setTab('save');return}
   if(a==='owner-sub'){setTab('owner');return}
   if(a.startsWith('hub-')){hubAct(a,b);return}
+  if(a.startsWith('code-')){codesAct(a);return}
   if(a.startsWith('pg-')){pgAct(a,b);return}
   if(a==='bk-open'){bkOpen(b.dataset.id);return}
   if(a==='bk-close'){bkClose();return}
@@ -2591,13 +2629,15 @@ async function boot(){
   updateWatch();persistCheck(false).then(()=>{if(S.ui.tab==='save')render()});
   setTimeout(dictPrefetch,4000);
   if(window.Hub&&Hub.enabled())setTimeout(()=>hubSync(true),3000);
+  if(window.Licence&&Licence.info()&&window.Hub&&Hub.enabled())setTimeout(()=>Licence.report(Hub.urls()[0]),5000);
 }
 (async()=>{
   let sid=null;try{sid=localStorage.getItem('fanyi-session')||sessionStorage.getItem('fanyi-session')}catch(e){}
   const u=getUsers().find(x=>x.id===sid);
-  if(u){UID=u.id;UNAME=u.name}
-  else if(PWA){authView();return}
-  await boot();
+  const go=async()=>{if(u){UID=u.id;UNAME=u.name}else if(PWA){authView();return}await boot()};
+  // The PC/CD version asks for a product code once (see licence.js); the website never does.
+  if(window.Licence&&Licence.isPC()&&!(await Licence.ok()))return Licence.lock(go);
+  await go();
 })();
 </script>
 

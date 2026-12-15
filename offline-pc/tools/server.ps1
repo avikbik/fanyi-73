@@ -32,6 +32,12 @@ Write-Host "  Keep this window open while you use it. Close it to stop."
 Write-Host ""
 if ($env:FANYI_NO_BROWSER -ne '1') { Open-App }
 
+# This computer's own fixed id, for the product code (the app turns it into a Request ID; it never leaves this PC).
+$MachineId = ''
+try { $MachineId = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Cryptography' -Name MachineGuid).MachineGuid } catch {}
+if (-not $MachineId) { try { $MachineId = (Get-CimInstance Win32_ComputerSystemProduct).UUID } catch {} }
+$PcIdJson = [System.Text.Encoding]::UTF8.GetBytes('{"id":"' + ($MachineId -replace '[^0-9A-Za-z-]', '') + '"}')
+
 $rootFull = [System.IO.Path]::GetFullPath($Root)
 while ($listener.IsListening) {
   $ctx = $listener.GetContext()
@@ -39,6 +45,7 @@ while ($listener.IsListening) {
   try {
     $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
     if ($path -eq '/' -or $path -eq '/fanyi-73') { $res.Redirect($Url); $res.Close(); continue }
+    if ($path -eq '/__pcid') { $res.ContentType = 'application/json'; $res.Headers.Add('Cache-Control', 'no-store'); $res.ContentLength64 = $PcIdJson.Length; $res.OutputStream.Write($PcIdJson, 0, $PcIdJson.Length); $res.Close(); continue }
     $rel = $path.TrimStart('/').Replace('/', '\')
     $file = [System.IO.Path]::GetFullPath((Join-Path $rootFull $rel))
     if (-not $file.StartsWith($rootFull, [StringComparison]::OrdinalIgnoreCase)) { $res.StatusCode = 403; $res.Close(); continue }

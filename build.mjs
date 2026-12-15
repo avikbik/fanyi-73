@@ -28,7 +28,7 @@ await build({
   outfile: `${out}/vendor/claude.js`,
 });
 // PDF and Word readers ship inside the app, so reading those files works offline too (pinned npm versions).
-for (const [src, name] of [['pdfjs-dist/build/pdf.min.js', 'pdf.min.js'], ['pdfjs-dist/build/pdf.worker.min.js', 'pdf.worker.min.js'], ['mammoth/mammoth.browser.min.js', 'mammoth.browser.min.js']])
+for (const [src, name] of [['pdfjs-dist/build/pdf.min.js', 'pdf.min.js'], ['pdfjs-dist/build/pdf.worker.min.js', 'pdf.worker.min.js'], ['mammoth/mammoth.browser.min.js', 'mammoth.browser.min.js'], ['qrcode-generator/dist/qrcode.js', 'qrcode.js']])
   cpSync(`node_modules/${src}`, `${out}/vendor/${name}`);
 // Chinese font: Noto Serif SC (SIL Open Font License) from npm, weights 500 and 700, served by the app itself instead
 // of Google Fonts. It comes in small pieces by character range; the app keeps all of them for offline use.

@@ -6,6 +6,16 @@ OUT=${1:-dist/offline}
 PKG="$OUT/Fanyi73-Offline"
 rm -rf "$OUT"; mkdir -p "$PKG/site"
 cp -R _site "$PKG/site/fanyi-73"
+# The PC/CD copy asks for a product code (app/licence.js). Its key comes from the owner key (a GitHub secret);
+# the owner key itself is never put in the package.
+if [ -n "$HUB_OWNER_KEY" ]; then
+  K=$(node -e "process.stdout.write(require('crypto').createHmac('sha256', process.env.HUB_OWNER_KEY).update('fanyi73-product-codes').digest('hex'))")
+  printf '/*! Fanyi 73 (c) Bikash Thapa. All rights reserved. */\nwindow.FANYI_EDITION={pc:true,k:"%s"};\n' "$K" > "$PKG/site/fanyi-73/edition.js"
+elif [ "$FANYI_ALLOW_NO_CODE" = "1" ]; then
+  echo "Warning: HUB_OWNER_KEY not set, so this package will NOT ask for a product code (test build only)."
+else
+  echo "HUB_OWNER_KEY is needed to build the PC package (or set FANYI_ALLOW_NO_CODE=1 for a test build)."; exit 1
+fi
 cp -R offline-pc/tools offline-pc/README.txt "offline-pc/Start Fanyi 73.bat" offline-pc/start-linux-mac.sh "$PKG/"
 # The version and build date, so a CD can be compared with the website (Settings → About this app)
 { echo; cat _site/version.txt; } >> "$PKG/README.txt"

@@ -8,6 +8,9 @@
 //   GET  /api/class   what learners who chose "Show my progress to other learners" shared, for the
 //                     "Learners this week" card. Nothing else.
 //   GET  /api/owner   everything, for Bikash's Owner view. Needs the owner key (header X-Owner-Key).
+//   POST /api/code    makes a numbered PC/CD product code for one computer's Request ID (owner key).
+//   GET  /api/codes   the list of codes given (owner key).
+//   POST /api/activate an unlocked PC, when online, reports its code (checked) so the list shows it in use.
 //
 // Nothing here is ever sent: words, decks, notes, books, recordings, photos, passwords, backups.
 
@@ -81,6 +84,34 @@ async function ownerOk(req, env) {
   return d === 0;
 }
 
+// ---------- PC/CD product codes (same rules as app/licence.js; tests check they agree) ----------
+const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const CODES = '~product-codes';
+const enc = s => new TextEncoder().encode(String(s));
+async function hmac(keyBytes, msg) {
+  const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc(msg)));
+}
+function b32(bytes, chars) {
+  let bits = 0, val = 0, out = '';
+  for (const x of bytes) { val = (val << 8) | x; bits += 8; while (bits >= 5 && out.length < chars) { out += ALPH[(val >>> (bits - 5)) & 31]; bits -= 5; } val &= (1 << bits) - 1; if (out.length >= chars) break; }
+  return out;
+}
+const tidy = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+export function normReq(s) {
+  let t = tidy(s); if (t.startsWith('PC')) t = t.slice(2);
+  return /^[0-9A-Z]{8}$/.test(t) ? 'PC-' + t.slice(0, 4) + '-' + t.slice(4) : null;
+}
+/** The product code for number n on the computer with Request ID req. */
+export async function productCode(ownerKey, n, req) {
+  req = normReq(req); n = Math.floor(Number(n));
+  if (!req || !(n >= 1 && n <= 9999)) return null;
+  const key = await hmac(enc(ownerKey), 'fanyi73-product-codes');
+  const m = b32(await hmac(key, n + '|' + req), 12);
+  return `F73-${String(n).padStart(4, '0')}-${m.slice(0, 4)}-${m.slice(4, 8)}-${m.slice(8)}`;
+}
+const isDevice = r => r && !r.codes;
+
 /** A short stable tag for a record, so the app can join the two hubs' lists without seeing device ids. */
 export function tag(id) { let h = 2166136261; for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
 
@@ -145,11 +176,43 @@ export async function handle(req, store, env = {}, now = Date.now()) {
     }
     if (path.endsWith('/api/class') && req.method === 'GET') {
       const me = url.searchParams.get('me');
-      return json(classView(await store.all(), now, validId(me) ? me : null));
+      return json(classView((await store.all()).filter(isDevice), now, validId(me) ? me : null));
     }
     if (path.endsWith('/api/owner') && req.method === 'GET') {
       if (!(await ownerOk(req, env))) return json({ error: 'owner key needed' }, 401);
-      return json(ownerView(await store.all(), now));
+      return json(ownerView((await store.all()).filter(isDevice), now));
+    }
+    if (path.endsWith('/api/codes') && req.method === 'GET') {
+      if (!(await ownerOk(req, env))) return json({ error: 'owner key needed' }, 401);
+      const reg = await store.get(CODES);
+      return json({ list: reg ? reg.list.slice().reverse() : [] });
+    }
+    if (path.endsWith('/api/code') && req.method === 'POST') {
+      if (!(await ownerOk(req, env))) return json({ error: 'owner key needed' }, 401);
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return json({ error: 'bad json' }, 400); }
+      const rq = normReq(b && b.req);
+      if (!rq) return json({ error: 'Request ID should look like PC-XXXX-XXXX' }, 400);
+      const reg = (await store.get(CODES)) || { codes: true, list: [] };
+      let n = Math.floor(Number(b.n)) || 0, repl = false;
+      if (n) { if (!reg.list.some(x => x.n === n)) return json({ error: 'No code #' + n + ' to replace' }, 400); repl = true; }
+      else n = reg.list.reduce((a, x) => Math.max(a, x.n), 0) + 1;
+      if (n > 9999) return json({ error: 'all 9999 numbers used' }, 400);
+      const code = await productCode(env.HUB_OWNER_KEY, n, rq);
+      const prev = reg.list.find(x => x.n === n);
+      const rec = { n, code, req: rq, name: clean(b.name, 40) || (prev && prev.name) || '', email: clean(b.email, 80) || (prev && prev.email) || '', at: now, repl: repl || undefined };
+      reg.list.push(rec); reg.last = now;
+      await store.put(CODES, reg);
+      return json(rec);
+    }
+    if (path.endsWith('/api/activate') && req.method === 'POST') {
+      const text = await req.text(); if (text.length > 1000) return json({ error: 'too big' }, 413);
+      let b; try { b = JSON.parse(text); } catch (e) { return json({ error: 'bad json' }, 400); }
+      const reg = await store.get(CODES); const rq = normReq(b && b.req);
+      const rec = reg && rq && reg.list.find(x => x.req === rq && x.code === String(b.code || '').toUpperCase());
+      if (!rec) return json({ error: 'unknown code' }, 404);
+      if (!rec.first) rec.first = now;
+      if (now - (rec.seen || 0) > 3600e3) { rec.seen = now; await store.put(CODES, reg); }
+      return json({ ok: true });
     }
     return json({ error: 'not found' }, 404);
   } catch (e) {
