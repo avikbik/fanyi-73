@@ -126,7 +126,24 @@
     } catch (e) { return null; }
   }
 
-  const api = { enabled, urls, deviceId, recordId, deviceType, send, learners, owner, ownerKey, setOwnerKey, forget, pcDownloads, mergeClass, mergeOwner };
+  /** PC/CD product codes (owner only). They live on the main hub alone, so numbers never clash.
+   *  codes(): the list, newest first; makeCode({ name, email, req, n? }): a new code (n = replacement for that number). */
+  async function codes(key) {
+    const u = urls(); if (!u.length) return null;
+    try { return (await req(u[0], '/api/codes', { headers: { 'X-Owner-Key': key || get(LS.owner) || '' } })).list; } catch (e) { return null; }
+  }
+  async function makeCode(c, key) {
+    const u = urls(); if (!u.length) throw new Error('no hub');
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(u[0] + '/api/code', { method: 'POST', signal: ctl.signal, cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Owner-Key': key || get(LS.owner) || '' }, body: JSON.stringify(c) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'hub ' + r.status);
+      return j;
+    } finally { clearTimeout(t); }
+  }
+
+  const api = { enabled, urls, deviceId, recordId, deviceType, send, learners, owner, ownerKey, setOwnerKey, forget, pcDownloads, mergeClass, mergeOwner, codes, makeCode };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Hub = api;
 })(typeof window !== 'undefined' ? window : globalThis);

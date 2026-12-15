@@ -42,6 +42,8 @@ jobs:
           $r = Invoke-WebRequest http://localhost:7373/fanyi-73/x.wasm -UseBasicParsing; if ($r.Headers['Content-Type'] -ne 'application/wasm') { throw 'wasm type' }
           $r = Get http://localhost:7373/fanyi-73/missing.js; if ([int]$r.StatusCode -ne 404) { throw "404 expected, got $([int]$r.StatusCode)" }
           $r = Get 'http://localhost:7373/fanyi-73/..%2F..%2Fsecret.txt'; if ([int]$r.StatusCode -eq 200) { throw 'served a file outside the site' }
+          $r = Invoke-WebRequest http://localhost:7373/__pcid -UseBasicParsing; $j = $r.Content | ConvertFrom-Json; if (-not $j.id -or $j.id.Length -lt 8) { throw "computer id missing: $($r.Content)" }
+          Write-Host "Computer id served (length $($j.id.Length))"
           Write-Host 'Windows starter OK'
 
   package:
@@ -54,6 +56,9 @@ jobs:
           node-version: 22
           cache: npm
       - name: Build the app and the offline package
+        env:
+          HUB_OWNER_KEY: ${{ secrets.HUB_OWNER_KEY }}
+          FANYI_ALLOW_NO_CODE: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: |
           sudo apt-get install -y genisoimage >/dev/null
           npm ci
@@ -65,9 +70,13 @@ jobs:
           # Fingerprints so anyone can check a download is the real, unchanged one.
           (cd dist/offline && sha256sum Fanyi73-Offline.iso Fanyi73-Offline.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Check the Linux/Mac starter serves the app
+        env:
+          HAS_KEY: ${{ secrets.HUB_OWNER_KEY != '' && '1' || '' }}
         run: |
           cd dist/offline/Fanyi73-Offline && FANYI_NO_BROWSER=1 python3 tools/server.py & sleep 2
           curl -fsS http://localhost:7373/fanyi-73/ | grep -q 'Bikash Thapa CH73'
+          curl -fsS http://localhost:7373/__pcid | grep -Eq '"id": ?"[0-9A-Za-z-]{8,}"'
+          if [ -n "$HAS_KEY" ]; then grep -q 'pc:true' dist/offline/Fanyi73-Offline/site/fanyi-73/edition.js; fi
           curl -fsSI http://localhost:7373/fanyi-73/voice/mt-worker.mjs | grep -qi 'content-type: text/javascript'
       - name: Publish on the "offline-pc" release
         if: github.event_name != 'pull_request'
