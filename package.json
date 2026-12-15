@@ -17,7 +17,7 @@
     "hanzi-writer": "3.7.3",
     "hanzi-writer-data": "2.0.1",
     "mammoth": "1.11.0",
-    "pdfjs-dist": "3.11.174",
+    "pdfjs-dist": "6.5.438",
     "playwright": "1.63.0",
     "qrcode-generator": "^2.0.4",
     "sherpa-onnx": "2.0.3"
