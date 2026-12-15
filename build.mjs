@@ -68,7 +68,7 @@ async function protect(dir) {
   let html = readFileSync(`${dir}/index.html`, 'utf8');
   const hashes = [];
   // Inline scripts (the small start-up line and the main app); a <script> written inside a string never starts a line like these.
-  html = await replaceAsync(html, /<script>([\s\S]*?)<\/script>/g, async (m, code) => {
+  html = await replaceAsync(html, /<script>([\s\S]*?)<\/script\s*>/gi, async (m, code) => {
     const c = await mini(code);
     hashes.push(`'sha256-${createHash('sha256').update(c, 'utf8').digest('base64')}'`);
     return `<script>${c}</script>`;
