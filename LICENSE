@@ -1,0 +1,26 @@
+Fanyi 73 (翻译 73)
+Copyright (c) 2026 Bikash Thapa. All rights reserved.
+
+This repository is public so that the app can be published on GitHub Pages and
+its automatic tests can be seen. Being able to read the code does NOT give you
+permission to use it.
+
+Without written permission from Bikash Thapa you may not copy, change, publish,
+host, sell, redistribute or make apps from the code, design, text, decks, flash
+cards, example sentences, grammar notes or drills in this repository, in whole
+or in part. You may use the official app at https://avikbik.github.io/fanyi-73/
+and the official offline PC download from
+https://github.com/avikbik/fanyi-73/releases for your own learning.
+
+Copies found elsewhere may be removed with a takedown notice (for example under
+the DMCA or the Indian Copyright Act, 1957).
+
+Third-party parts keep their own licences, which this notice does not change:
+pdf.js (Apache-2.0), mammoth (BSD-2-Clause), Hanzi Writer and hanzi-writer-data
+(MIT; character data from the Arphic Public License fonts), Noto Serif SC (SIL
+Open Font License 1.1), CC-CEDICT (CC BY-SA 4.0), onnxruntime-web (MIT),
+transformers.js (Apache-2.0), sherpa-onnx (Apache-2.0), the Anthropic SDK (MIT)
+and the speech, translation and text-reading models listed in tools/models.json,
+each under its own licence.
+
+Permission requests: open an issue at https://github.com/avikbik/fanyi-73/issues

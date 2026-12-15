@@ -1,5 +1,7 @@
 Fanyi 73 (翻译 73) - offline version for a PC
 Created by Bikash Thapa CH73
+Copyright (c) Bikash Thapa. All rights reserved. Do not copy, change or share this
+package; share the official link instead: https://avikbik.github.io/fanyi-73/
 
 This CD (or folder) holds the whole Fanyi 73 app, including the offline speech
 recognition and translation packs (about 640 MB). It needs no internet and

@@ -1,0 +1,19 @@
+# Dependabot. npm add-ons: only SECURITY fixes get a pull request (open-pull-requests-limit 0 turns off routine
+# version bumps, because some add-ons are pinned on purpose, e.g. sherpa-onnx is patched for the browser).
+# Workflow actions: checked weekly. Nothing changes until Bikash merges a pull request, and tests run on each one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: npm
+    directory: /hub/netlify
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

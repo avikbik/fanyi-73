@@ -1,0 +1,37 @@
+# GitHub's free security scan (CodeQL): looks for security bugs in the app's code and its workflows
+# on every change, every pull request and once a week. Findings appear under Security → Code scanning.
+name: Security scan (CodeQL)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - app/models
+              - app/vendor
+              - node_modules
+              - _site
+              - dist
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:${{ matrix.language }}

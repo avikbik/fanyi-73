@@ -1,5 +1,7 @@
 # Fānyì 73
 
+© Bikash Thapa. All rights reserved. The code is public only so the app can be published; it may not be copied or reused (see [LICENSE](LICENSE)). Official app: https://avikbik.github.io/fanyi-73/
+
 Fānyì 73 is a new app built from [Hànyǔ 73](https://github.com/avikbik/hanyu-studio). It will add a continuous, offline Chinese⇄English voice interpreter. It keeps all of Hànyǔ 73's flashcards, practice and decks. Hànyǔ 73 itself is never changed by this project.
 
 Status: phase 2 (Words: vocabulary analysis with pinyin), after phase 1 (Pleco export, import and lookup) and phase 0 (a renamed copy with its own storage, tests and a "Copy from Hànyǔ 73" option). The development plan is shared in the project thread.

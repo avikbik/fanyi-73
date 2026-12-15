@@ -360,7 +360,7 @@ test('a new version waits for "Reload", then switches as a whole set', async () 
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     await signUp(page, 'Updater', 'pass1234');
     const old = await page.evaluate(async () => (await caches.keys()).find(k => k.startsWith('fanyi-app-')));
-    writeFileSync(sw, orig.replace(/V=P\+'[^']+'/, "V=P+'testnext'"));
+    writeFileSync(sw, orig.replace(/V=P\+(['"])[^'"]+\1/, "V=P+'testnext'"));
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
     await page.waitForSelector('#updBanner', { timeout: 30000 });
     // Still the old version until asked

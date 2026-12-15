@@ -80,7 +80,7 @@
   // opts: { el (scroll container), pdfjs (window.pdfjsLib), blob, page, zoom, onPage(n, total) }
   async function open(opts) {
     const url = URL.createObjectURL(opts.blob);
-    const doc = await opts.pdfjs.getDocument({ url, disableAutoFetch: true }).promise;
+    const doc = await opts.pdfjs.getDocument({ url, disableAutoFetch: true, isEvalSupported: false }).promise;
     const el = opts.el, total = doc.numPages;
     let zoom = opts.zoom || 1, cur = Math.min(Math.max(1, opts.page || 1), total), closed = false, obs = null, tick = 0, trail = 0, pos = 0, want = 0;
     const first = await doc.getPage(1);
