@@ -26,6 +26,20 @@
       ]
     },
     {
+      "id": "asr-en",
+      "name": "English speech recognition (Moonshine)",
+      "license": "MIT",
+      "credit": "Moonshine tiny (Useful Sensors) via k2-fsa sherpa-onnx",
+      "archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-int8.tar.bz2",
+      "files": [
+        "preprocess.onnx",
+        "encode.int8.onnx",
+        "uncached_decode.int8.onnx",
+        "cached_decode.int8.onnx",
+        "tokens.txt"
+      ]
+    },
+    {
       "id": "tr-zh-en",
       "name": "Translation Chinese → English",
       "license": "MPL-2.0",

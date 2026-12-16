@@ -1096,7 +1096,7 @@ const trReady=()=>TRPACKS.every(vpCur),oldReady=()=>{const o=VP.list.filter(p=>p
 const trUse=()=>trReady()&&!(oldReady()&&localStorage.getItem('fanyi-tr-bad'));
 // Everything the interpreter needs is on the phone: speech + engine, and either translator.
 // Packs that make the interpreter better but that it can work without (punctuation for Chinese speech).
-const OPTPACKS=['punct'];
+const OPTPACKS=['punct','asr-en'];
 const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)&&!OPTPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
@@ -1142,6 +1142,7 @@ async function voiceGet(ids){
       await voiceRefresh();
       // A speech worker that is already running picks up the punctuation pack straight away.
       if(id==='punct'&&ASRW)ASRW.postMessage({type:'punct'});
+      if(id==='asr-en'&&ASRW&&IP)ASRW.postMessage({type:'mode',mode:IP.asrMode()});
     }
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
   VP.busy=null;VP.ctl=null;if(!LIV.on&&!LIV.busy)crumb(null);await voiceRefresh();
@@ -1205,6 +1206,9 @@ function liveView(){
   // Punctuation pack not on the phone yet: offer it (Chinese speech then gets ，。？ and is cut into sentences).
   const pu=VP.list.find(p=>p.id==='punct');
   if(pu&&!pu.current)return`<div class="banner" id="punctOffer"><span><b>Add punctuation to Chinese speech.</b> Questions and long speech translate better (${mb(pu.bytes-(VP.staged.punct||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="punct">Download</button>'}</div>`+liveHTML();
+  // English speech pack not on the phone yet: offer it (English is then heard far more accurately, with punctuation).
+  const en=VP.list.find(p=>p.id==='asr-en');
+  if(en&&!en.current)return`<div class="banner" id="enOffer"><span><b>Hear English much better.</b> Add the English speech model for EN → 中文 (${mb(en.bytes-(VP.staged['asr-en']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-en">Download</button>'}</div>`+liveHTML();
   return liveHTML();
 }
 function liveHTML(){

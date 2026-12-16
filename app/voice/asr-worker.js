@@ -5,7 +5,10 @@
    Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text, samples} (a pause ended the sentence)
                  · {type:'flushed', text, segs:[{text, samples}]} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message}
    With the punctuation pack on the phone, Chinese sentences also come with ptext: the same words with ，。？！ added
-   (text stays exactly as heard, for Say it). {type:'punct'} loads the pack after it has been downloaded. */
+   (text stays exactly as heard, for Say it). {type:'punct'} loads the pack after it has been downloaded.
+   With the English speech pack (Moonshine), {type:'mode', mode} sets how speech is read: 'en-zh' reads it all as
+   English with Moonshine; 'auto' reads with Paraformer first and reads again with Moonshine when it heard English;
+   anything else (the default, also for Say it) uses Paraformer only. {type:'english'} loads the pack after download. */
 'use strict';
 // The Emscripten glue was built for Node and asks for its "path" module; this is a small browser version of it.
 const pathShim = (() => {
@@ -23,7 +26,8 @@ importScripts('store.js', 'sherpa-asr-wasm.js', 'sherpa-onnx-asr.js', 'sherpa-on
 
 const PACK = 'asr-para', FILES = ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx'];
 const RATE = 16000, WIN = 512, PARTIAL_EVERY = 1.5 * RATE, MAX_PARTIAL = 10 * RATE;
-let M = null, rec = null, vad = null, flushed = [], punc = null;
+const HAN = /[\u3400-\u9fff]/g;
+let M = null, rec = null, vad = null, flushed = [], punc = null, recEn = null, mode = 'zh-en';
 let rest = new Float32Array(0);       // samples waiting to fill one VAD window
 let speech = [], speechLen = 0, sinceInterim = 0, wasSpeaking = false;
 
@@ -43,8 +47,35 @@ async function init() {
     modelConfig: { paraformer: { model: '/asr/model.int8.onnx' }, tokens: '/asr/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
   vad = newVad();
   await loadPunct().catch(() => {});
+  if (mode === 'en-zh' || mode === 'auto') await loadEnglish().catch(() => {});
   return performance.now() - t0;
 }
+// English speech (Moonshine tiny), from its own pack if it is on the phone. Loaded only when the interpreter can hear
+// English, so Say it and 中文 → EN don't use the extra memory.
+const EN = ['preprocess.onnx', 'encode.int8.onnx', 'uncached_decode.int8.onnx', 'cached_decode.int8.onnx', 'tokens.txt'];
+async function loadEnglish() {
+  if (recEn || !M) return !!recEn;
+  if (!(await VoiceStore.getPack('asr-en'))) return false;
+  M.FS.mkdir('/en');
+  try {
+    for (const f of EN) {
+      const b = await VoiceStore.getFile('asr-en/' + f);
+      if (!b) return false;
+      M.FS.writeFile('/en/' + f, new Uint8Array(await b.arrayBuffer()));
+    }
+    recEn = new OfflineRecognizer({ featConfig: { sampleRate: RATE, featureDim: 80 }, modelConfig: { moonshine: { preprocessor: '/en/preprocess.onnx',
+      encoder: '/en/encode.int8.onnx', uncachedDecoder: '/en/uncached_decode.int8.onnx', cachedDecoder: '/en/cached_decode.int8.onnx' },
+      tokens: '/en/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
+  } finally {
+    // The models are inside the engine now; the file copies are not needed.
+    for (const f of EN) { try { M.FS.unlink('/en/' + f); } catch (e) {} }
+    try { M.FS.rmdir('/en'); } catch (e) {}
+  }
+  return true;
+}
+const LAT = /[A-Za-z]/g;
+/** Mostly English? (Same rule as the interpreter: a Chinese character counts as about a word.) */
+function english(t) { const han = (t.match(HAN) || []).length, lat = (t.match(LAT) || []).length; return !(han * 2 >= lat / 4 && han); }
 // Punctuation (CT-Transformer, Chinese + English), from its own pack if it is on the phone. Optional: without it the
 // interpreter works as before.
 async function loadPunct() {
@@ -56,7 +87,6 @@ async function loadPunct() {
   try { M.FS.unlink('/asr/punct.onnx'); } catch (e) {}
   return true;
 }
-const HAN = /[\u3400-\u9fff]/g;
 /** Chinese (two or more characters): add punctuation. English waits for the English speech pack. */
 function punctuate(text) {
   if (!punc || (text.match(HAN) || []).length < 2) return undefined;
@@ -66,9 +96,16 @@ function punctuate(text) {
 const newVad = () => createVad(M, { sileroVad: { model: '/asr/silero_vad.onnx', threshold: 0.5, minSilenceDuration: 0.8,
   minSpeechDuration: 0.25, maxSpeechDuration: 12, windowSize: WIN }, sampleRate: RATE, numThreads: 1, provider: 'cpu', debug: 0, bufferSizeInSeconds: 30 });
 
+function read(r, samples) {
+  const s = r.createStream(); s.acceptWaveform(RATE, samples); r.decode(s);
+  const t = r.getResult(s).text; s.free(); return t.trim();
+}
 function recognise(samples) {
-  const s = rec.createStream(); s.acceptWaveform(RATE, samples); rec.decode(s);
-  const t = rec.getResult(s).text; s.free(); return t.trim();
+  if (recEn && mode === 'en-zh') return read(recEn, samples);
+  const t = read(rec, samples);
+  // Auto: Paraformer heard English, so read the same words again with the English model.
+  if (recEn && mode === 'auto' && t && english(t)) return read(recEn, samples) || t;
+  return t;
 }
 function resample(x, from) {
   if (from === RATE) return x;
@@ -127,6 +164,9 @@ onmessage = async (e) => {
     else if (m.type === 'audio') feed(resample(m.samples, m.rate || RATE));
     else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, ptext: punctuate(text), segs: flushed }); flushed = []; }
     else if (m.type === 'punct') postMessage({ type: 'punct', ok: await loadPunct() });
+    else if (m.type === 'mode') { mode = m.mode || 'zh-en'; if (mode !== 'zh-en' && rec) await loadEnglish().catch(() => {}); postMessage({ type: 'moded', mode, english: !!recEn }); }
+    else if (m.type === 'english') postMessage({ type: 'english', ok: await loadEnglish() });
+    else if (m.type === 'recognise') postMessage({ type: 'recognised', id: m.id, text: recognise(m.samples), ptext: undefined });
     else if (m.type === 'punctuate') postMessage({ type: 'punctuated', id: m.id, text: punctuate(m.text) || m.text });
     else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url)) });
   } catch (err) { postMessage({ type: 'error', message: String(err && err.message || err) }); }

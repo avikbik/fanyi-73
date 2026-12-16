@@ -154,3 +154,16 @@ test('a short punctuated piece is joined to the next one without its full stop',
   await ip.queue;
   assert.deepEqual(sent, ['近年来中国发生了很大的变化。']);
 });
+
+test('English from the English speech pack keeps its capitals and punctuation', () => {
+  assert.equal(tidy('Hello, nice to meet you. My name is David and I come from Nepal.', 'en'), 'Hello, nice to meet you. My name is David and I come from Nepal.');
+  assert.equal(tidy('Could you speak a little more slowly?', 'en'), 'Could you speak a little more slowly?');
+  assert.equal(tidy('i think so', 'en'), 'I think so.');
+});
+
+test('Auto asks for the English speech model only on phones with enough memory', () => {
+  const asr = fakeWorker(() => {});
+  assert.equal(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: false }).asrMode(), 'auto');
+  assert.equal(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: true }).asrMode(), 'zh-en');
+  assert.equal(new Interpreter({ asr, mt: asr, mode: 'en-zh', lazy: true }).asrMode(), 'en-zh');
+});

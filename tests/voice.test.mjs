@@ -21,7 +21,7 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 
 test('every voice pack file in the manifest is in the built site with the right size', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'asr-en', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
   // The old translator is kept online only for phones that have it, and is never offered for download.
   assert.deepEqual(m.packs.filter(p => p.legacy).map(p => p.id), ['mt-zh-en', 'mt-en-zh']);
   for (const p of m.packs) {
@@ -85,7 +85,7 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
   await page.click('[data-a="vp-all"]');
-  await page.waitForFunction(() => VP.list.filter(x => !x.legacy).length === 8 && VP.list.every(x => x.current === !x.legacy) && !VP.busy, null, { timeout: 600000 });
+  await page.waitForFunction(() => VP.list.filter(x => !x.legacy).length === 9 && VP.list.every(x => x.current === !x.legacy) && !VP.busy, null, { timeout: 600000 });
   assert.equal(await page.$$eval('[data-a="vp-get"]', l => l.length), 0, 'old packs are not offered');
   assert.equal(await page.evaluate(() => VP.err), '');
 
@@ -269,6 +269,13 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.ok(heard.length >= 1, 'something was heard');
   assert.ok(heard.every(l => l[3] === 'done' && l[2]), JSON.stringify(heard));
   console.log('live interpreter heard:', JSON.stringify(heard));
+  // With the English speech pack, English is read by Moonshine, with capitals and punctuation; Paraformer alone
+  // hears "the pool" instead of "Nepal".
+  const wav = readFileSync(new URL('./fixtures/hello-en.wav', import.meta.url)), pcm = Array.from(new Int16Array(wav.buffer, wav.byteOffset + 44, (wav.length - 44) >> 1), x => x / 32768);
+  const hear = (mode) => page.evaluate(async ([mode, pcm]) => { ASRW.postMessage({ type: 'mode', mode }); return (await ask1(ASRW, { type: 'recognise', id: 'r' + mode, samples: Float32Array.from(pcm) }, 'recognised')).text; }, [mode, pcm]);
+  assert.equal(await hear('en-zh'), 'Hello, nice to meet you. My name is David and I come from Nepal.');
+  assert.equal(await hear('auto'), 'Hello, nice to meet you. My name is David and I come from Nepal.');
+  assert.doesNotMatch(await hear('zh-en'), /Nepal/, 'Chinese-only reading uses Paraformer');
   // With the punctuation pack, Chinese speech gets ，。？ (the words heard stay as they were, for Say it).
   assert.ok(heard.some(l => l[0] === 'zh' && /[，。？]/.test(l[1])), JSON.stringify(heard));
   assert.equal(await page.evaluate(() => ask1(ASRW, { type: 'punctuate', id: 'p1', text: '这件衣服多少钱太贵了能便宜点吗' }, 'punctuated').then(d => d.text)), '这件衣服多少钱？太贵了，能便宜点吗？');
@@ -297,7 +304,7 @@ test('a phone with the old translator keeps it until the new one is downloaded a
   // As if the old translator packs had been downloaded before this update (their files are not needed for this test).
   await page.evaluate(async () => { for (const p of VP.list.filter(p => p.legacy)) await VoiceStore.putPack(p.id, { id: p.id, revision: p.revision, bytes: p.bytes, at: Date.now() }); await voiceRefresh(); });
   assert.equal(await page.evaluate(() => oldReady() && !trReady() && intReady()), true);
-  assert.deepEqual(await page.$$eval('[data-a="vp-get"]', l => l.map(b => b.dataset.p)), ['punct', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'ocr-v5', 'strokes'], 'old packs are never offered');
+  assert.deepEqual(await page.$$eval('[data-a="vp-get"]', l => l.map(b => b.dataset.p)), ['punct', 'asr-en', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'ocr-v5', 'strokes'], 'old packs are never offered');
   assert.match(await page.textContent('#voiceBox'), /In use until the new translator is downloaded/);
   // The Interpreter still works with the old translator, and offers the new one.
   await page.click('#tab-int');

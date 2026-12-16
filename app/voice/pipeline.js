@@ -18,7 +18,8 @@
     // A lone letter or two is usually noise picked up between sentences.
     if (!t || (!/[\u3400-\u9fff]/.test(t) && t.replace(/[^A-Za-z]/g, '').length < 2)) return '';
     if (lang === 'en') {
-      t = t.toLowerCase().replace(/\bi\b/g, 'I').replace(/\bi'(m|ll|d|ve)\b/g, "I'$1");
+      // The English speech pack already writes capitals and punctuation; only all-capitals or all-small text is redone.
+      if (t === t.toUpperCase() || t === t.toLowerCase()) t = t.toLowerCase().replace(/\bi\b/g, 'I').replace(/\bi'(m|ll|d|ve)\b/g, "I'$1");
       t = t.charAt(0).toUpperCase() + t.slice(1);
       if (!/[.!?]$/.test(t)) t += '.';
     } else {
@@ -102,6 +103,8 @@
     async prepare(dirs) {
       const t0 = Date.now();
       if (!this.ready.asr) { this.on({ type: 'status', text: 'Loading speech recognition…' }); await request(this.asr, { type: 'init' }, 'ready'); this.ready.asr = true; }
+      // Tell the speech worker which languages to listen for (it uses the English speech pack when English is expected).
+      this.asr.postMessage({ type: 'mode', mode: this.asrMode() });
       for (const d of dirs || (this.mode === 'auto' ? (this.lazy ? ['zh-en'] : ['zh-en', 'en-zh']) : [this.mode])) {
         if (this.ready[d]) continue;
         this.on({ type: 'status', text: `Loading translation ${d === 'zh-en' ? 'Chinese → English' : 'English → Chinese'}…` });
@@ -109,7 +112,9 @@
       }
       return Date.now() - t0;
     }
-    setMode(mode) { this.mode = mode; }
+    setMode(mode) { const ch = mode !== this.mode; this.mode = mode; if (ch && this.ready.asr) this.asr.postMessage({ type: 'mode', mode: this.asrMode() }); }
+    /** On phones short of memory (iPhones, 4 GB Android), Auto doesn't load the English speech model as well; EN → 中文 does. */
+    asrMode() { return this.mode === 'auto' && this.lazy ? 'zh-en' : this.mode; }
     /** Feed one sentence of text as if it had been heard (for typing and tests). */
     heard(text, whole) {
       const lang = language(text), dir = direction(this.mode, text), src = tidy(text, dir.slice(0, 2));
@@ -172,6 +177,8 @@
       this._stop(); this._stop = null;
       const last = await request(this.asr, { type: 'flush' }, 'flushed').catch(() => null);
       this.live = false; this.asr.removeEventListener('message', this._msg);
+      // Back to Chinese only, for Say it on cards, which uses the same speech worker.
+      this.asr.postMessage({ type: 'mode', mode: 'zh-en' });
       this.on({ type: 'partial', text: '' });
       if (last && last.text && last.text.trim()) this._final(last.ptext || last.text);
       this._release();
