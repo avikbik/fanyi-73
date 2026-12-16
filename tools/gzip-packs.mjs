@@ -4,7 +4,7 @@
 // on a phone stay valid and the models themselves are byte for byte the same.
 // In models/manifest.json each file gets gz: { bytes, parts? } and each pack dl = the bytes to download.
 // Old translator packs (legacy) are left as they are: they are never downloaded again.
-import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { gzip, constants } from 'node:zlib';
 import { promisify } from 'node:util';
 
@@ -13,8 +13,8 @@ const PART = 95 * 1024 * 1024;
 
 export async function gzipPacks(out) {
   const mf = `${out}/models/manifest.json`;
-  if (!existsSync(mf)) return [];
-  const manifest = JSON.parse(readFileSync(mf, 'utf8'));
+  let manifest;
+  try { manifest = JSON.parse(readFileSync(mf, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
   const jobs = [];
   for (const p of manifest.packs) {
     if (p.legacy) continue;
