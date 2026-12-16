@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -356,13 +356,29 @@ const idb=()=>dbp||(dbp=new Promise((res,rej)=>{
 }));
 async function idbGet(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('state'+SUF());q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function idbSet(v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,'state'+SUF());t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+// Puts a saved copy into the shape this version of the app expects.
+function norm(p){const x=Object.assign(defaults(),p);x.ui=Object.assign(defaults().ui,p.ui||{});x.rv=Object.assign(defaults().rv,p.rv||{});x.srs=p.srs||{};x.srs2=Object.assign({en:{},ls:{}},p.srs2||{});x.boxes2=Object.assign({en:{},ls:{}},p.boxes2||{});return x}
+const okCopy=x=>x&&x.v===2?x:null;
+function readLS(){try{const r=localStorage.getItem(LSK());return r?okCopy(JSON.parse(r)):null}catch(e){return null}}
+/* Keeping progress safe (review H5 and H6).
+   BASE = the save time of the newest copy this window has seen (loaded, written or taken from another window).
+   A copy in storage newer than BASE was written by another window (the installed app and a browser tab, say),
+   so it is taken in before this window writes: joined with this window's unsaved changes, or simply used if there are none.
+   IDBLATE = the browser database didn't answer within 3 s when the app opened: until it does, it is not written to,
+   so the real copy in it can't be overwritten by an older one; when it answers, both copies are joined. */
+let BASE=0,IDBLATE=false;
 async function load(){
-  let a=null,b=null;
-  try{a=await Promise.race([idbGet(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),3000))])}catch(e){idbOK=false}
-  try{const r=localStorage.getItem(LSK());if(r)b=JSON.parse(r)}catch(e){}
-  const pick=[a,b].filter(x=>x&&x.v===2).sort((x,y)=>(y.t||0)-(x.t||0))[0];
+  let a=null,b=null,late=null;const TO={},uid=UID;BASE=0;IDBLATE=false;
+  const ask=(async()=>{try{return await idbGet()}catch(e){idbOK=false;return null}})();
+  a=await Promise.race([ask,new Promise(r=>setTimeout(()=>r(TO),3000))]);
+  if(a===TO){a=null;IDBLATE=true;late=ask}
+  a=okCopy(a);b=readLS();
+  const copies=[a,b].filter(Boolean).sort((x,y)=>(y.t||0)-(x.t||0)),pick=copies[0];
   LOADINFO=pick?(pick===a?'browser database':'local storage'):'nothing found';
-  if(pick){S=Object.assign(defaults(),pick);S.ui=Object.assign(defaults().ui,pick.ui||{});S.rv=Object.assign(defaults().rv,pick.rv||{});S.srs=pick.srs||{};S.srs2=Object.assign({en:{},ls:{}},pick.srs2||{});S.boxes2=Object.assign({en:{},ls:{}},pick.boxes2||{})}
+  if(pick){S=norm(pick);BASE=pick.t||0;
+    // The two copies disagree (one of them wasn't saved last time): keep everything from both, then save the result.
+    if(copies[1]&&(copies[1].t||0)!==(pick.t||0)){StateMerge.mergeState(S,norm(copies[1]));DIRTY=true;LOADINFO+=', joined with '+(pick===a?'local storage':'the browser database')}}
+  if(late)late.then(c=>lateIDB(okCopy(c),b,uid));
   {const sd=window.__SEED;
     if(sd&&sd.v===2){
       if(!pick){S=Object.assign(defaults(),sd);S.ui=Object.assign(defaults().ui,sd.ui||{});S.ui.tab='cards';LOADINFO='the offline copy’s built-in data'}
@@ -371,25 +387,63 @@ async function load(){
   if(pick||window.__SEED){}
   else{try{const r=localStorage.getItem('fanyi-v1');if(r){const o=JSON.parse(r);S.boxes=o.boxes||{};S.best=o.best||{}}}catch(e){}}
 }
+// The browser database answered after the app had opened with the local storage copy: join what it holds.
+async function lateIDB(c,b,uid){
+  while(!ready&&UID===uid)await new Promise(r=>setTimeout(r,200));
+  if(UID!==uid)return; /* signed out meanwhile: the next sign-in reads the database again */
+  IDBLATE=false;
+  if(c&&(c.t||0)!==((b&&b.t)||0)){StateMerge.mergeState(S,norm(c));BASE=Math.max(BASE,c.t||0);LOADINFO+=', joined with the browser database';fixUI();render()}
+  save(); /* writes the joined copy to both places */
+}
+const withLock=f=>navigator.locks&&navigator.locks.request?navigator.locks.request('fanyi-73-state'+SUF(),f):f();
+const BCH=window.BroadcastChannel?new BroadcastChannel('fanyi-73-state'):null;
+// A newer copy saved by another window: joined with this window's unsaved changes, or used as it is if there are none.
+// This window keeps its own screen (tab, deck, place in the menus).
+function takeNewer(c){
+  if(!c||!((c.t||0)>BASE))return false;
+  if(DIRTY)StateMerge.mergeState(S,norm(c));
+  else{const ui=S.ui;S=norm(c);S.ui=ui;fixUI()}
+  BASE=c.t;LASTOK=Math.max(LASTOK,c.t);return true;
+}
+// Another window saved, or this one came back to the front: look for its copy.
+async function otherSaved(t){
+  if(!ready||(t!=null&&!(t>BASE)))return;
+  const before=BASE;
+  if(DIRTY)return flush(); /* flush takes the other copy in first */
+  takeNewer(readLS());
+  if(idbOK&&!IDBLATE&&!DIRTY){try{const c=okCopy(await idbGet());takeNewer(c)}catch(e){}}
+  if(BASE!==before)render();
+}
+if(BCH)BCH.onmessage=e=>{const d=e.data||{};if(d.u===(UID||null))otherSaved(d.t)};
+addEventListener('storage',e=>{if(e.key===LSK()&&e.newValue){try{otherSaved(JSON.parse(e.newValue).t)}catch(err){}}});
 const save=()=>{DIRTY=true;clearTimeout(saveT);saveT=setTimeout(flush,250)};
 async function flush(){
-  clearTimeout(saveT);if(!ready)return;S.t=Date.now();let ok=false;
+  clearTimeout(saveT);if(!ready)return;
+  // Another window may have saved since this one last did: take its changes in first, so neither overwrites the other.
+  takeNewer(readLS());
+  if(!DIRTY)return;
+  // The save time gets a random fraction of a millisecond, so two windows saving in the same millisecond never look like one copy.
+  const base0=BASE;S.t=Math.max(Date.now(),Math.floor(BASE)+1)+Math.random()*0.999;let ok=false;
   // local storage first: it is written at once, so a quick close of the app still keeps the latest place
   let ls=false;try{localStorage.setItem(LSK(),JSON.stringify(S));ls=true}catch(e){}
-  if(ls)ok=true;
-  if(idbOK){try{await idbSet(S);ok=true}catch(e){idbOK=false}}
-  if(ok){DIRTY=false;LASTOK=S.t}
+  if(ls){ok=true;BASE=S.t}
+  if(idbOK&&!IDBLATE){try{await withLock(async()=>{
+      const c=okCopy(await idbGet());
+      // The database holds a copy this window hasn't seen (another window saved there only): join it, save again.
+      if(c&&(c.t||0)>base0&&c.t!==S.t){StateMerge.mergeState(S,norm(c));S.t=Math.max(Date.now(),Math.floor(c.t)+1,Math.floor(S.t)+1)+Math.random()*0.999;try{localStorage.setItem(LSK(),JSON.stringify(S))}catch(e){}}
+      await idbSet(S)});ok=true}catch(e){idbOK=false}}
+  if(ok){DIRTY=false;LASTOK=S.t;BASE=S.t;try{BCH&&BCH.postMessage({u:UID||null,t:S.t})}catch(e){}}
   if(!ok&&!storageWarn){storageWarn=true;render()}
   if(ok)diskWrite();
   if(ok&&!askedPersist){askedPersist=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 }
 addEventListener('pagehide',flush);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else otherSaved(null)});
 
 async function saveNow(){
   if(SAVEBUSY)return;SAVEBUSY=true;SAVEMSG='Saving…';render();
   let idbN=null,lsN=null;
-  try{await flush();
+  try{DIRTY=true;await flush();
     try{const a=await idbGet();if(a&&a.t===S.t)idbN=a}catch(e){}
     try{const r=localStorage.getItem(LSK());if(r){const b=JSON.parse(r);if(b&&b.t===S.t)lsN=b}}catch(e){}
   }catch(e){}
@@ -625,7 +679,7 @@ async function diskLoad(){
 }
 async function allowDisk(){
   try{await DESK.permissions.request(['full-access'])}catch(e){DISKMSG='Permission wasn’t given: '+String(e&&e.message||e).slice(0,100)}
-  await diskState();if(DISK==='granted'){await flush();diskWrite()}render();
+  await diskState();if(DISK==='granted'){DIRTY=true;await flush();diskWrite()}render();
 }
 async function manageDisk(){try{await DESK.permissions.manage()}catch(e){}await diskState();render()}
 async function instClick(){
@@ -1002,7 +1056,7 @@ function deleteDeck(id){
   const d=S.decks[id];if(!d)return;
   for(const c of d.cards){delete S.sent[c[7]];delete S.boxes[c[7]];delete S.srs[c[7]];for(const m in S.srs2)delete S.srs2[m][c[7]];for(const m in S.boxes2)delete S.boxes2[m][c[7]];delete S.best[c[7]+'word'];delete S.best[c[7]+'sentence']}
   for(const k of Object.keys(S.nav))if(k.split('|')[1]===id)delete S.nav[k];
-  S.pending=S.pending.filter(x=>x!==id);delete S.decks[id];if(S.ui.deck===id){S.ui.deck='starter';S.ui.cat='All';S.ui.filter='all'}
+  S.pending=S.pending.filter(x=>x!==id);delete S.decks[id];(S.gone||(S.gone={}))[id]=Date.now(); /* so another window's copy doesn't bring it back */if(S.ui.deck===id){S.ui.deck='starter';S.ui.cat='All';S.ui.filter='all'}
   LIB.confirmDel=null;save();render();
 }
 function fileOut(name,text,type){
@@ -1256,6 +1310,7 @@ function liveEvent(ev){
   if(ev.type==='status'){LIV.status=ev.text;if(LIV.busy)crumb(ev.text);const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
   else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
   else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
+  else if(ev.type==='mt-restart')MTW=ev.mt; /* the translator crashed or hung: a fresh one replaced it */
   else if(ev.type==='slow')flash('This phone is too slow for the accurate Chinese model while listening, so the fast one is used.');
   else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;crumb(null);render()}
   else if(ev.type==='line'){
@@ -1269,7 +1324,7 @@ function liveEvent(ev){
 let IPP=null;
 function liveSetup(){
   // One interpreter only, even if two taps arrive while it is still loading.
-  return IPP||(IPP=loadScript(['voice/pipeline.js']).then(()=>IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent})).catch(e=>{IPP=null;throw e}));
+  return IPP||(IPP=loadScript(['voice/pipeline.js']).then(()=>IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent,makeMt:()=>{MTW=null;return worker('mt')}})).catch(e=>{IPP=null;throw e}));
 }
 async function liveGo(){
   if(LIV.busy)return;
@@ -2698,7 +2753,7 @@ function applyUpdate(){
   }).catch(()=>location.reload());
 }
 async function boot(){
-  await load();Review.seed(S.srs,S.boxes,Review.dayNum());ready=true;fixUI();
+  await load();Review.seed(S.srs,S.boxes,Review.dayNum());ready=true;fixUI();if(DIRTY)save(); /* the two saved copies were joined: save the result */
   S.ui.tab='prog';PG.book=null; /* the app always opens on Progress, after signing in and on every start */
   if(crashCheck())S.ui.tab='int'; /* unless the page was restarted while the interpreter was busy */
   const t=S.ui.tab;

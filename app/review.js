@@ -54,8 +54,9 @@
     };
   }
 
-  /** Records an answer ('again' | 'hard' | 'good' | 'easy') for one card and returns its new schedule. */
-  function grade(srs, id, ans, today) {
+  /** Records an answer ('again' | 'hard' | 'good' | 'easy') for one card and returns its new schedule.
+      w = when it was answered (seconds), so two copies of the progress (two windows) can be joined card by card. */
+  function grade(srs, id, ans, today, now) {
     const s = srs[id] || { d: today, i: 0, e: START_EASE, r: 0, l: 0 };
     const p = preview(srs[id]);
     if (ans === 'again') {
@@ -67,6 +68,7 @@
       if (ans === 'easy') s.e = s.e + 15;
       s.r = (s.r || 0) + 1; s.i = gap; s.d = today + gap;
     }
+    s.w = Math.floor((now == null ? Date.now() : now) / 1000);
     srs[id] = s;
     return s;
   }

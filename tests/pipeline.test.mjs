@@ -170,3 +170,66 @@ test('Auto asks for the English speech model only on phones with enough memory',
   assert.deepEqual(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: false, accurate: true }).modeMsg(), { type: 'mode', mode: 'auto', accurate: true });
   assert.deepEqual(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: true, accurate: false }).modeMsg(), { type: 'mode', mode: 'zh-en', accurate: false });
 });
+
+// Review H4: a translator that crashes or hangs is replaced by a fresh one, and no line stays on "Translating…".
+function crashyWorker(state, behave) {
+  const ls = { message: new Set(), error: new Set() };
+  const w = {
+    dead: false, addEventListener: (t, f) => ls[t].add(f), removeEventListener: (t, f) => ls[t].delete(f),
+    terminate() { w.dead = true; state.terminated++; },
+    postMessage(m) {
+      if (w.dead) return;
+      const emit = (d) => ls.message.forEach(f => f({ data: d })), crash = () => ls.error.forEach(f => f({ preventDefault() {} }));
+      setTimeout(() => behave(m, emit, crash, w), 3);
+    }
+  };
+  state.made++;
+  return w;
+}
+
+test('a translator that crashes is restarted and the line is translated by the new one', async () => {
+  const st = { made: 0, terminated: 0 }, inits = [], events = [];
+  const mk = () => crashyWorker(st, (m, emit, crash, w) => {
+    if (m.type === 'init') { inits.push(st.made + ':' + m.dir); return emit({ type: 'ready', dir: m.dir }); }
+    if (st.made === 1 && m.text === '二。') return crash(); // the first worker crashes on the second line
+    emit({ type: 'result', id: m.id, text: `w${st.made}:${m.text}`, ms: 1 });
+  });
+  const ip = new Interpreter({ asr: fakeWorker(() => {}), mt: mk(), makeMt: mk, on: (e) => events.push(e) });
+  ip.heard('一'); ip.heard('二'); ip.heard('三');
+  await ip.queue;
+  assert.deepEqual(ip.lines.map(l => l.state), ['done', 'done', 'done']);
+  assert.deepEqual(ip.lines.map(l => l.out), ['w1:一。', 'w2:二。', 'w2:三。']);
+  assert.equal(st.terminated, 1, 'the crashed worker was stopped');
+  assert.deepEqual(inits, ['1:zh-en', '2:zh-en'], 'the model was loaded again in the new worker');
+  assert.ok(events.some(e => e.type === 'mt-restart' && e.mt === ip.mt), 'the page is told about the new worker');
+});
+
+test('a translator that hangs is restarted after the time limit', async () => {
+  const st = { made: 0, terminated: 0 };
+  const mk = () => crashyWorker(st, (m, emit) => {
+    if (m.type === 'init') return emit({ type: 'ready', dir: m.dir });
+    if (st.made === 1) return; // the first worker never answers
+    emit({ type: 'result', id: m.id, text: 'ok', ms: 1 });
+  });
+  const ip = new Interpreter({ asr: fakeWorker(() => {}), mt: mk(), makeMt: mk, translateMs: 60 });
+  ip.heard('一'); ip.heard('二');
+  await ip.queue;
+  assert.deepEqual(ip.lines.map(l => [l.state, l.out]), [['done', 'ok'], ['done', 'ok']]);
+  assert.equal(st.made, 2);
+});
+
+test('a translator that keeps crashing ends in "failed" lines, never stuck, and restarts are limited', async () => {
+  const st = { made: 0, terminated: 0 };
+  const mk = () => crashyWorker(st, (m, emit, crash) => m.type === 'init' ? emit({ type: 'ready', dir: m.dir }) : crash());
+  const ip = new Interpreter({ asr: fakeWorker(() => {}), mt: mk(), makeMt: mk });
+  for (const t of ['一', '二', '三', '四', '五']) ip.heard(t);
+  await ip.queue;
+  assert.ok(ip.lines.every(l => l.state === 'failed'), 'every line ends as failed');
+  assert.ok(st.made <= 4, 'at most 3 restarts in a row: ' + st.made);
+  // A plain error message from a working translator (not a crash) does not restart it.
+  const st2 = { made: 0, terminated: 0 };
+  const mk2 = () => crashyWorker(st2, (m, emit) => m.type === 'init' ? emit({ type: 'ready', dir: m.dir }) : emit({ type: 'error', id: m.id, message: 'bad input' }));
+  const ip2 = new Interpreter({ asr: fakeWorker(() => {}), mt: mk2(), makeMt: mk2 });
+  ip2.heard('一'); await ip2.queue;
+  assert.equal(ip2.lines[0].state, 'failed'); assert.equal(st2.made, 1);
+});
