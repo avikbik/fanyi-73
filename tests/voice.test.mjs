@@ -4,6 +4,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { chromium, devices } from 'playwright';
 import { serve } from './serve.mjs';
@@ -19,22 +21,36 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
   assert.throws(() => patchSherpa('nothing here'), /glue changed/);
 });
 
-test('every voice pack file in the manifest is in the built site with the right size', () => {
+test('every voice pack file in the manifest is in the built site, sent compressed, and unpacks to the same checked file', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
+  const src = JSON.parse(readFileSync('app/models/manifest.json', 'utf8'));
   assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'asr-en', 'asr-sv', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
   // The old translator is kept online only for phones that have it, and is never offered for download.
   assert.deepEqual(m.packs.filter(p => p.legacy).map(p => p.id), ['mt-zh-en', 'mt-en-zh']);
+  let dl = 0, all = 0;
   for (const p of m.packs) {
     let total = 0;
+    // Packs already on a phone stay valid: same revision, sizes and checksums as the plain files.
+    const s0 = src.packs.find(x => x.id === p.id);
+    if (s0) { assert.equal(p.revision, s0.revision, p.id); assert.deepEqual(p.files.map(f => [f.name, f.bytes, f.sha256]), s0.files.map(f => [f.name, f.bytes, f.sha256]), p.id); }
     for (const f of p.files) {
-      const parts = f.parts ? f.parts.map(x => x.name || x) : [f.name];
-      const size = parts.reduce((s, n) => s + statSync(join(SITE, 'models', p.id, n)).size, 0);
-      assert.equal(size, f.bytes, `${p.id}/${f.name}`);
+      const parts = f.gz ? (f.gz.parts || [f.name + '.gz']) : f.parts ? f.parts.map(x => x.name || x) : [f.name];
+      const buf = Buffer.concat(parts.map(n => readFileSync(join(SITE, 'models', p.id, n))));
       for (const n of parts) assert.ok(statSync(join(SITE, 'models', p.id, n)).size < 100e6, `${n} is under GitHub's 100 MB limit`);
+      if (p.legacy) { assert.equal(buf.length, f.bytes, `${p.id}/${f.name}`); total += f.bytes; continue; }
+      if (f.gz) assert.equal(buf.length, f.gz.bytes, `${p.id}/${f.name}.gz`);
+      const raw = f.gz ? gunzipSync(buf) : buf;
+      assert.equal(raw.length, f.bytes, `${p.id}/${f.name}`);
+      assert.equal(createHash('sha256').update(raw).digest('hex'), f.sha256, `${p.id}/${f.name} unpacks to the checked file`);
+      assert.ok(!existsSync(join(SITE, 'models', p.id, f.name)) || !f.gz, `${p.id}/${f.name}: only the compressed copy is published`);
       total += f.bytes;
     }
     assert.equal(total, p.bytes, p.id);
+    if (!p.legacy) { dl += p.dl; all += p.bytes; }
   }
+  // The punctuation pack keeps only the words it needs; everything together downloads in well under 500 MB.
+  assert.ok(m.packs.find(p => p.id === 'punct').bytes < 25e6, 'punctuation pack is small');
+  assert.ok(dl < 500e6 && dl < all * 0.75, `download ${dl} of ${all}`);
 });
 
 let srv, browser;
@@ -84,8 +100,14 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.waitForSelector('[data-a="go-lib"]', { timeout: 30000 });
   await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
-  await page.click('[data-a="vp-all"]');
+  // The packs download by themselves (as on a learner's first open; automated browsers need this switch).
+  await page.evaluate(() => { localStorage.setItem('fanyi-auto-test', '1'); autoStart(); });
+  await page.waitForSelector('#autoBanner #apMeter', { timeout: 30000 });
+  await page.click('#tab-cards');
+  assert.ok(await page.$('#autoBanner'), 'the download banner shows on other tabs too');
+  await page.click('#tab-lib');
   await page.waitForFunction(() => VP.list.filter(x => !x.legacy).length === 10 && VP.list.every(x => x.current === !x.legacy) && !VP.busy, null, { timeout: 600000 });
+  await page.waitForFunction(() => !AUTO.on && !document.getElementById('autoBanner'));
   assert.equal(await page.$$eval('[data-a="vp-get"]', l => l.length), 0, 'old packs are not offered');
   assert.equal(await page.evaluate(() => VP.err), '');
 
@@ -349,5 +371,35 @@ test('a phone with the old translator keeps it until the new one is downloaded a
   assert.equal(await page.evaluate(() => MTW.kind), 'tr');
   await page.click('#tab-lib');
   assert.doesNotMatch(await page.textContent('#voiceBox'), /Old translator/);
+  await ctx.close();
+});
+
+test('on mobile data the automatic download asks first; iPhones skip the accurate Chinese model', { timeout: 120000 }, async () => {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
+  // A phone on mobile data (Chrome on Android reports this; here it is set by hand).
+  await ctx.addInitScript(() => {
+    localStorage.setItem('fanyi-auto-test', '1');
+    Object.defineProperty(navigator, 'connection', { value: { type: 'cellular', saveData: false, addEventListener() {} } });
+  });
+  const page = await ctx.newPage();
+  await page.goto(srv.url + '/fanyi-73/');
+  if (!(await page.$('#auPw2'))) await page.click('[data-a="auth-up"]');
+  await page.fill('#auName', 'Data'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => ready);
+  await page.waitForSelector('#autoAsk', { timeout: 30000 });
+  assert.equal(await page.evaluate(() => VP.busy), null, 'nothing downloads before the learner says so');
+  const ids = await page.evaluate(() => autoIds());
+  assert.ok(ids.includes('asr-para') && ids.includes('tr-zh-en') && !ids.includes('asr-sv'), ids.join());
+  assert.deepEqual(ids.slice(0, 2), ['engine', 'asr-para'], 'the interpreter packs come first');
+  await page.click('[data-a="auto-wait"]');
+  assert.equal(await page.$('#autoAsk'), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('fanyi-auto-data')), 'wait');
+  // Asked only once: opening the app again on mobile data doesn't ask again or start.
+  await page.reload();
+  await page.waitForFunction(() => ready);
+  await page.waitForTimeout(4500);
+  assert.equal(await page.$('#autoAsk'), null);
+  assert.equal(await page.evaluate(() => AUTO.on || !!VP.busy), false);
   await ctx.close();
 });

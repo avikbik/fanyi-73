@@ -34,7 +34,34 @@
     return new Blob(chunks);
   }
 
-  /** Downloads one pack. onProgress(done, total) in bytes. Throws on a checksum mismatch.
+  /** Bytes to download for a pack (packs are sent compressed; older manifests had plain files). */
+  const dlBytes = (p) => p.dl || p.bytes;
+  const fileDl = (f) => f.gz ? f.gz.bytes : f.bytes;
+
+  // Older browsers without DecompressionStream unpack with fflate (vendor/fflate.js, loaded only then).
+  let fflateP = null;
+  function loadFflate() {
+    if (root.fflate) return Promise.resolve();
+    return fflateP || (fflateP = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = 'vendor/fflate.js';
+      s.onload = () => res(); s.onerror = () => { fflateP = null; rej(new Error('Couldn’t load the unpacker. Check the connection and try again.')); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function gunzip(blob) {
+    if (typeof DecompressionStream === 'function') return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+    await loadFflate();
+    return new Promise((res, rej) => {
+      const out = [], g = new root.fflate.Gunzip((chunk, last) => { out.push(chunk); if (last) res(new Blob(out)); });
+      const rd = blob.stream().getReader();
+      (async () => { for (;;) { const { done, value } = await rd.read(); if (done) { g.push(new Uint8Array(0), true); break; } g.push(value); } })().catch(rej);
+    });
+  }
+  const isGz = async (blob) => { const b = new Uint8Array(await blob.slice(0, 2).arrayBuffer()); return b[0] === 0x1f && b[1] === 0x8b; };
+
+  /** Downloads one pack. onProgress(done, total) in bytes downloaded. Throws on a checksum mismatch.
+      Files come compressed (name.gz, or name.gz.partN) and are unpacked here; the check is on the unpacked file, so it
+      is exactly the file that was checked before packs were compressed.
       Each finished piece is kept, so if the connection drops, the next try continues from there. The pack only
       replaces the one on the device once every file is in and checked, all in one step. */
   async function download(id, onProgress, signal) {
@@ -42,20 +69,26 @@
     if (!p) throw new Error('Unknown pack ' + id);
     const stage = '~staging/' + id + '/', have = new Set(await S.listKeys(stage));
     let done = 0;
-    const tick = (n) => { done += n; onProgress && onProgress(done, p.bytes); };
+    const total = dlBytes(p), tick = (n) => { done += n; onProgress && onProgress(Math.min(done, total), total); };
     const moves = [];
     for (const f of p.files) {
       const key = stage + f.sha256;
-      if (have.has(key)) { tick(f.bytes); moves.push([key, f.name]); continue; }
-      const names = f.parts || [f.name], parts = [];
+      if (have.has(key)) { tick(fileDl(f)); moves.push([key, f.name]); continue; }
+      // Compressed pieces are kept under their own names (#z0, #z1…), never mixed with plain pieces from before.
+      const names = f.gz ? (f.gz.parts || [f.name + '.gz']) : (f.parts || [f.name]), tag = f.gz ? '#z' : '#', parts = [];
       for (let i = 0; i < names.length; i++) {
-        const pk = key + '#' + i;
+        const pk = key + tag + i;
         let b = have.has(pk) ? await S.getFile(pk) : null;
         if (b) tick(b.size);
         else { b = await fetchBytes(`models/${id}/${names[i]}`, tick, signal); if (names.length > 1) await S.putFile(pk, b); }
         parts.push(b);
       }
-      const blob = new Blob(parts);
+      let blob = new Blob(parts);
+      // A server that unpacks .gz files by itself hands over the plain file: then there is nothing to unpack.
+      if (f.gz && blob.size && await isGz(blob)) {
+        try { blob = blob.size === f.gz.bytes ? await gunzip(blob) : null; } catch (e) { blob = null; }
+        if (!blob) { await S.deleteKeys(key); throw new Error(`${f.name} didn’t download completely. Try again.`); }
+      }
       if (blob.size !== f.bytes || hex(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())) !== f.sha256) {
         await S.deleteKeys(key);
         throw new Error(`${f.name} didn’t pass its check. Try again.`);
@@ -67,11 +100,11 @@
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
 
-  /** Bytes already downloaded towards a pack (kept from a stopped download). */
+  /** Bytes already downloaded towards a pack (kept from a stopped download), counted as download bytes. */
   async function staged(id) {
     const m = await getManifest(), p = m.packs.find(x => x.id === id); if (!p) return 0;
     const keys = new Set(await S.listKeys('~staging/' + id + '/'));
-    return p.files.reduce((a, f) => a + (keys.has('~staging/' + id + '/' + f.sha256) ? f.bytes : 0), 0);
+    return p.files.reduce((a, f) => a + (keys.has('~staging/' + id + '/' + f.sha256) ? fileDl(f) : 0), 0);
   }
 
   async function remove(id) { await S.deletePack(id); await S.deleteKeys('~staging/' + id + '/'); }
@@ -91,5 +124,5 @@
     try { const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; }
   }
 
-  root.VoicePacks = { getManifest, status, download, remove, cleanup, storage, staged };
+  root.VoicePacks = { getManifest, status, download, remove, cleanup, storage, staged, dlBytes };
 })(typeof self !== 'undefined' ? self : this);
