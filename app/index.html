@@ -1096,7 +1096,11 @@ const trReady=()=>TRPACKS.every(vpCur),oldReady=()=>{const o=VP.list.filter(p=>p
 const trUse=()=>trReady()&&!(oldReady()&&localStorage.getItem('fanyi-tr-bad'));
 // Everything the interpreter needs is on the phone: speech + engine, and either translator.
 // Packs that make the interpreter better but that it can work without (punctuation for Chinese speech).
-const OPTPACKS=['punct','asr-en'];
+const OPTPACKS=['punct','asr-en','asr-sv'];
+// The speech pack comes as one download: Paraformer (fast, also for Say it) plus SenseVoice (accurate Chinese for the
+// interpreter). SenseVoice is a pack of its own on the phone, so phones that already have the speech pack keep working
+// while it downloads. Phones short of memory (iPhones, 4 GB Android) download it too but keep using Paraformer.
+const SPEECH=['asr-para','asr-sv'],lowMem=()=>window.VoicePipeline?VoicePipeline.lowMemory():(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(navigator.deviceMemory||8)<=4);
 const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)&&!OPTPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
@@ -1142,12 +1146,12 @@ async function voiceGet(ids){
       await voiceRefresh();
       // A speech worker that is already running picks up the punctuation pack straight away.
       if(id==='punct'&&ASRW)ASRW.postMessage({type:'punct'});
-      if(id==='asr-en'&&ASRW&&IP)ASRW.postMessage({type:'mode',mode:IP.asrMode()});
+      if((id==='asr-en'||id==='asr-sv')&&ASRW&&IP&&LIV.on)ASRW.postMessage(IP.modeMsg());
     }
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
   VP.busy=null;VP.ctl=null;if(!LIV.on&&!LIV.busy)crumb(null);await voiceRefresh();
 }
-async function voiceDel(id){await VoicePacks.remove(id);await voiceRefresh()}
+async function voiceDel(ids){for(const id of [].concat(ids))await VoicePacks.remove(id);await voiceRefresh()}
 function voiceHTML(){
   if(!PWA)return'';
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
@@ -1155,12 +1159,19 @@ function voiceHTML(){
   // Old translator packs are shown only while they are still on the phone, and are never downloaded again.
   const shown=VP.list.filter(p=>!p.legacy||p.installed),all=shown.filter(p=>!p.legacy).reduce((a,p)=>a+p.bytes,0),left=shown.filter(p=>!p.current&&!p.legacy),need=left.reduce((a,p)=>a+p.bytes-(VP.staged[p.id]||0),0);
   let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter, camera reading and stroke order (writing practice in Cards) need these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition, camera reading, translation and stroke order work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
-  for(const p of shown){
-    const busy=VP.busy===p.id;
+  for(let p of shown){
+    // The two speech models show as one pack (see SPEECH).
+    if(p.id==='asr-sv'&&shown.some(x=>x.id==='asr-para'))continue;
+    let ids=[p.id];
+    if(p.id==='asr-para'){const g=shown.filter(x=>SPEECH.includes(x.id));ids=g.filter(x=>!x.current).map(x=>x.id);
+      p={...p,name:g.length>1?'Speech recognition (Chinese + English, with accurate Chinese)':p.name,bytes:g.reduce((a,x)=>a+x.bytes,0),current:g.every(x=>x.current),installed:g.some(x=>x.installed),credit:g.map(x=>x.credit).join('; '),license:[...new Set(g.map(x=>x.license))].join('; ')};
+      if(!ids.length)ids=[p.id];
+    }
+    const busy=ids.includes(VP.busy)||(p.id==='asr-para'&&SPEECH.includes(VP.busy)),stg=p.id==='asr-para'?shown.filter(x=>SPEECH.includes(x.id)&&!x.current).reduce((a,x)=>a+(VP.staged[x.id]||0),0):VP.staged[p.id],del=p.id==='asr-para'?shown.filter(x=>SPEECH.includes(x.id)&&x.installed).map(x=>x.id):[p.id];
     if(p.legacy){h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${trReady()?'Removed automatically once the new translator has been checked':'In use until the new translator is downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div><div class="dbtns">${trReady()?`<button class="btn" data-a="vp-del" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;continue}
-    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':VP.staged[p.id]?`Partly downloaded (${mb(VP.staged[p.id])})`:p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
+    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':stg?`Partly downloaded (${mb(stg)})`:p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
     if(busy)h+=`<div class="meter"><div id="vpMeter" style="width:${VP.total?Math.round(100*VP.done/VP.total):0}%"></div></div><p class="dmeta" id="vpLabel" role="status" style="margin:4px 0 0">Downloading: ${mb(VP.done)} of ${mb(VP.total)}</p>`;
-    h+=`<div class="dbtns">${busy?'<button class="btn" data-a="vp-stop">Stop</button>':p.current?'':`<button class="btn" data-a="vp-get" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>${VP.staged[p.id]?'Continue':p.installed?'Update':'Download'}</button>`}${p.installed&&!busy?`<button class="btn" data-a="vp-del" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;
+    h+=`<div class="dbtns">${busy?'<button class="btn" data-a="vp-stop">Stop</button>':p.current?'':`<button class="btn" data-a="vp-get" data-p="${esc(ids.join(','))}"${VP.busy?' disabled':''}>${stg?'Continue':p.installed?'Update':'Download'}</button>`}${p.installed&&!busy?`<button class="btn" data-a="vp-del" data-p="${esc(del.join(','))}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;
   }
   if(left.length&&!VP.busy)h+=`<div class="row left"><button class="btn primary" data-a="vp-all">${Object.values(VP.staged).some(x=>x)?'Continue':'Download all'} (${mb(need)})</button></div>`;
   if(VP.err)h+=`<p class="err" role="alert">${esc(VP.err)}</p>`;
@@ -1208,6 +1219,9 @@ function liveView(){
   if(pu&&!pu.current)return`<div class="banner" id="punctOffer"><span><b>Add punctuation to Chinese speech.</b> Questions and long speech translate better (${mb(pu.bytes-(VP.staged.punct||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="punct">Download</button>'}</div>`+liveHTML();
   // English speech pack not on the phone yet: offer it (English is then heard far more accurately, with punctuation).
   const en=VP.list.find(p=>p.id==='asr-en');
+  // Phones that had the speech pack before SenseVoice joined it: offer the rest of the pack (not where it wouldn't be used).
+  const sv=VP.list.find(p=>p.id==='asr-sv');
+  if(sv&&!sv.current&&!lowMem())return`<div class="banner" id="svOffer"><span><b>Hear Chinese more accurately.</b> Finish the speech pack update with the accurate Chinese model (${mb(sv.bytes-(VP.staged['asr-sv']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-sv">Download</button>'}</div>`+liveHTML();
   if(en&&!en.current)return`<div class="banner" id="enOffer"><span><b>Hear English much better.</b> Add the English speech model for EN → 中文 (${mb(en.bytes-(VP.staged['asr-en']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-en">Download</button>'}</div>`+liveHTML();
   return liveHTML();
 }
@@ -1242,6 +1256,7 @@ function liveEvent(ev){
   if(ev.type==='status'){LIV.status=ev.text;if(LIV.busy)crumb(ev.text);const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
   else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
   else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
+  else if(ev.type==='slow')flash('This phone is too slow for the accurate Chinese model while listening, so the fast one is used.');
   else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;crumb(null);render()}
   else if(ev.type==='line'){
     if(!LIV.lines.includes(ev.line))LIV.lines.push(ev.line);
@@ -1313,6 +1328,12 @@ async function voiceTest(){
     vlog('Speech: starting…');const r1=await ask1(a,{type:'init'},'ready');vlog(`Speech: ready in ${ms(r1.ms)}`);
     const t=await ask1(a,{type:'test',url:new URL('voice/test-zh-en.wav',location.href).href},'test');
     vlog(`Speech: ${t.seconds.toFixed(1)} s of audio recognised in ${ms(t.ms)} (${(t.seconds*1000/t.ms).toFixed(1)}× faster than real time)\n  heard: ${t.text}`);
+    if(vpCur('asr-sv')){
+      vlog('Accurate Chinese (SenseVoice): starting…');const t0=performance.now();await ask1(a,{type:'mode',mode:'zh-en',accurate:true},'moded');vlog(`Accurate Chinese: ready in ${ms(performance.now()-t0)}`);
+      const s=await ask1(a,{type:'test',url:new URL('voice/test-zh-en.wav',location.href).href,whole:true},'test');
+      vlog(s.accurate?`Accurate Chinese: ${s.seconds.toFixed(1)} s recognised in ${ms(s.ms)} (${(s.seconds*1000/s.ms).toFixed(1)}× faster than real time)${lowMem()?' (not used while listening on this phone: memory)':''}\n  heard: ${s.text}`:'Accurate Chinese: could not start on this phone.');
+      a.postMessage({type:'mode',mode:'zh-en'});
+    }
     const m=worker('mt');
     for(const [dir,text] of [['zh-en','我想学习国际关系，因为这对我的工作很重要。'],['en-zh','I would like to study international relations because it is important for my work.']]){
       vlog(`Translation ${dir}: starting…`);const r=await ask1(m,{type:'init',dir},'ready');vlog(`Translation ${dir}: ready in ${ms(r.ms)}`);
@@ -2512,10 +2533,10 @@ view.addEventListener('click',e=>{
   if(a==='ana-add'){anaAdd([ANA.sel]);return}
   if(a==='ana-addall'){anaAdd(ANA.res.tokens.map((t,i)=>t.han&&t.status==='new'?i:-1).filter(i=>i>=0));return}
   if(a==='ana-dict'){loadDict(true);return}
-  if(a==='vp-get'){voiceGet([b.dataset.p]);return}
+  if(a==='vp-get'){voiceGet(b.dataset.p.split(','));return}
   if(a==='vp-all'){voiceGet(VP.list.filter(p=>!p.current&&!p.legacy).map(p=>p.id));return}
   if(a==='vp-tr'){voiceGet(VP.list.filter(p=>TRPACKS.includes(p.id)&&!p.current).map(p=>p.id));return}
-  if(a==='vp-del'){voiceDel(b.dataset.p);return}
+  if(a==='vp-del'){voiceDel(b.dataset.p.split(','));return}
   if(a==='vp-stop'){VP.ctl&&VP.ctl.abort();return}
   if(a==='vp-test'){voiceTest();return}
   if(a==='vp-ocr'){ocrTest();return}

@@ -166,4 +166,7 @@ test('Auto asks for the English speech model only on phones with enough memory',
   assert.equal(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: false }).asrMode(), 'auto');
   assert.equal(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: true }).asrMode(), 'zh-en');
   assert.equal(new Interpreter({ asr, mt: asr, mode: 'en-zh', lazy: true }).asrMode(), 'en-zh');
+  // The accurate Chinese model (SenseVoice) is asked for only where there is memory for it.
+  assert.deepEqual(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: false, accurate: true }).modeMsg(), { type: 'mode', mode: 'auto', accurate: true });
+  assert.deepEqual(new Interpreter({ asr, mt: asr, mode: 'auto', lazy: true, accurate: false }).modeMsg(), { type: 'mode', mode: 'zh-en', accurate: false });
 });

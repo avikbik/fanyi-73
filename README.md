@@ -45,14 +45,17 @@ The **Words** tab splits pasted or typed Chinese into words, shows pinyin over e
 
 In **Settings → Voice packs** you download the files that let Fānyì 73 listen and translate with no internet.
 They are stored on the device (IndexedDB database `fanyi-73-models`), so Hànyǔ 73's updates can't remove them.
-Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 650 MB in all.
+Each file is checked by size and SHA-256 after download. Download over Wi-Fi: about 700 MB in all.
 
 | Pack | Size | What it is | Licence |
 | --- | --- | --- | --- |
 | Voice engine | 42 MB | sherpa-onnx and onnxruntime-web WebAssembly | Apache-2.0, MIT |
-| Speech recognition | 83 MB | Paraformer small (Chinese + English) with the Silero voice detector, run by sherpa-onnx | Apache-2.0, MIT |
-| Translation Chinese → English | 252 MB | Helsinki-NLP OPUS-MT zh-en (ONNX, 8-bit) | CC-BY-4.0 |
-| Translation English → Chinese | 252 MB | Helsinki-NLP OPUS-MT en-zh (ONNX, 8-bit) | CC-BY-4.0 |
+| Speech recognition | 323 MB | One download, two packs on the phone: Paraformer small (Chinese + English, fast; words while speaking and Say it) with the Silero voice detector (83 MB), and SenseVoice small (accurate Chinese for each finished sentence, with punctuation; not used on iPhones and 4 GB phones, and switched off on a phone too slow for it) (240 MB), run by sherpa-onnx | Apache-2.0, MIT, FunASR Model License 1.1 |
+| Punctuation (optional) | 75.5 MB | CT-Transformer zh-en punctuation | FunASR Model License 1.1 |
+| English speech (optional) | 124 MB | Moonshine tiny English | MIT |
+| Translator engine | 5 MB | Bergamot translator (Firefox Translations) WebAssembly, from npm | MPL-2.0 |
+| Translation Chinese → English | 55 MB | Mozilla Firefox Translations zh-en model | MPL-2.0 |
+| Translation English → Chinese | 50 MB | Mozilla Firefox Translations en-zh model | MPL-2.0 |
 | Camera reading | 21.5 MB | PaddleOCR PP-OCRv5 mobile text detection + recognition (simplified, traditional, English), from npm `pdfmarkdown-ppocrv5-models` | Apache-2.0 |
 | Stroke order | 4.3 MB | Stroke shapes and order for about 3,800 characters (every character in the books + the 3,500 common characters of 现代汉语常用字表), from Make Me a Hanzi via npm `hanzi-writer-data`; drawn and checked by Hanzi Writer (MIT). Built by `tools/build-strokes.mjs` | Arphic Public License |
 

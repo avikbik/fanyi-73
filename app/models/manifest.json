@@ -79,6 +79,32 @@
       ]
     },
     {
+      "id": "asr-sv",
+      "name": "Accurate Chinese speech (SenseVoice, part of the speech pack)",
+      "license": "FunASR Model License 1.1 (free use with credit)",
+      "credit": "SenseVoice small (FunAudioLLM, Alibaba Tongyi Lab) via k2-fsa sherpa-onnx",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
+      "revision": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
+      "bytes": 239549735,
+      "files": [
+        {
+          "name": "model.int8.onnx",
+          "bytes": 239233841,
+          "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+          "parts": [
+            "model.int8.onnx.part0",
+            "model.int8.onnx.part1",
+            "model.int8.onnx.part2"
+          ]
+        },
+        {
+          "name": "tokens.txt",
+          "bytes": 315894,
+          "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+        }
+      ]
+    },
+    {
       "id": "tr-zh-en",
       "name": "Translation Chinese → English",
       "license": "MPL-2.0",
