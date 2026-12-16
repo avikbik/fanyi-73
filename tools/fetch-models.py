@@ -61,6 +61,10 @@ for p in cfg['packs']:
         # Single files from other addresses (for example the voice detector), added to the same pack.
         for name, url in p.get('urls', {}).items():
             d = os.path.join(tmp, p['id'] + '-' + name); get(url, d); src[name] = d; p['files'].append(name)
+        # Punctuation: keep only the words it needs (tools/prune-punct.py), so the pack is about 19 MB instead of 76.
+        if p.get('prune_en'):
+            subprocess.run(['python3', os.path.join(ROOT, 'tools', 'prune-punct.py'), src['model.int8.onnx'], str(p['prune_en'])], check=True)
+            p['revision'] += f"#en{p['prune_en']}"
     else:
         rev = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{p['hf']}/revision/main"))['sha']
         p['revision'] = rev

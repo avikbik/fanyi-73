@@ -76,7 +76,7 @@ test('voice pack download: checks free space, continues after Stop, and swaps th
   await page.evaluate(() => { delete VoicePacks.storage; VoicePacks.storage = async () => { try { const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; } }; });
   // Stop after the first file of the engine pack is in (the second one is held back so Stop lands during it)
   const { ctx: c } = { ctx };
-  await c.route('**/models/engine/ort.wasm', async r => { await new Promise(x => setTimeout(x, 4000)); r.continue().catch(() => {}); });
+  await c.route('**/models/engine/ort.wasm.gz', async r => { await new Promise(x => setTimeout(x, 4000)); r.continue().catch(() => {}); });
   await page.click('[data-a="vp-get"][data-p="engine"]');
   await until(page, async () => (await VoiceStore.listKeys('~staging/engine/')).length > 0);
   await page.$eval('[data-a="vp-stop"]', b => b.click());
@@ -86,13 +86,13 @@ test('voice pack download: checks free space, continues after Stop, and swaps th
   assert.equal((await page.textContent('[data-a="vp-get"][data-p="engine"]')).trim(), 'Continue');
   const before = await page.evaluate(() => VoicePacks.staged('engine'));
   assert.ok(before > 0);
-  await c.unroute('**/models/engine/ort.wasm');
+  await c.unroute('**/models/engine/ort.wasm.gz');
   // Continue: only the rest is fetched
   const got = [];
   page.on('request', r => { if (r.url().includes('/models/engine/')) got.push(r.url().split('/').pop()); });
   await page.click('[data-a="vp-get"][data-p="engine"]');
   await until(page, async () => (await VoicePacks.status()).find(p => p.id === 'engine').current);
-  assert.deepEqual(got, ['ort.wasm'], 'only the missing file');
+  assert.deepEqual(got, ['ort.wasm.gz'], 'only the missing file (sent compressed)');
   const left = await page.evaluate(() => VoiceStore.listKeys('~staging/'));
   assert.deepEqual(left, []);
   const files = await page.evaluate(async () => (await VoiceStore.listKeys('engine/')).sort());

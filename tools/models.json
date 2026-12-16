@@ -23,7 +23,8 @@
       "archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8.tar.bz2",
       "files": [
         "model.int8.onnx"
-      ]
+      ],
+      "prune_en": 50000
     },
     {
       "id": "asr-en",

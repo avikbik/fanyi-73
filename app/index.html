@@ -1140,7 +1140,7 @@ function anaAdd(list){
 }
 /* ---------- voice packs and device test ---------- */
 let VP={ready:false,staged:{},list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
-const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
+const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB',dlb=p=>p.dl||p.bytes; /* dlb = bytes to download (packs are sent compressed) */
 // Packs only the camera needs, and the Stroke pack (writing practice in Cards); the interpreter needs all the others. Camera and interpreter need the engine.
 const CAMPACKS=['ocr-v5'],OTHERPACKS=['strokes'],voicePacks=()=>VP.list.filter(p=>!p.legacy&&!CAMPACKS.includes(p.id)&&!OTHERPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
 // Translation: the Firefox translator (three packs). Phones that already had the old translator (legacy packs) keep
@@ -1195,8 +1195,9 @@ async function voiceGet(ids){
   VP.ctl=new AbortController();
   try{
     for(const id of ids){
-      const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?p.bytes:0;crumb('Downloading voice packs');render();
-      let t=0;await VoicePacks.download(id,(d,tot)=>{VP.done=d;VP.total=tot;const now=Date.now();if(now-t>300){t=now;const m=$('vpMeter');if(m)m.style.width=Math.round(100*d/tot)+'%';const l=$('vpLabel');if(l)l.textContent=`Downloading: ${mb(d)} of ${mb(tot)}`}},VP.ctl.signal);
+      const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?dlb(p):0;crumb('Downloading voice packs');render();
+      let t=0;await VoicePacks.download(id,(d,tot)=>{VP.done=d;VP.total=tot;const now=Date.now();if(now-t>300){t=now;const m=$('vpMeter');if(m)m.style.width=Math.round(100*d/tot)+'%';const l=$('vpLabel');if(l)l.textContent=`Downloading: ${mb(d)} of ${mb(tot)}`;if(AUTO.on)autoMeter(AUTO.base+d)}},VP.ctl.signal);
+      if(AUTO.on)AUTO.base+=p?dlb(p):0;
       await voiceRefresh();
       // A speech worker that is already running picks up the punctuation pack straight away.
       if(id==='punct'&&ASRW)ASRW.postMessage({type:'punct'});
@@ -1205,25 +1206,55 @@ async function voiceGet(ids){
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
   VP.busy=null;VP.ctl=null;if(!LIV.on&&!LIV.busy)crumb(null);await voiceRefresh();
 }
+/* Automatic download: right after the app is first opened (and on later opens until every pack is in), all packs
+   download by themselves, one after another, while the app can be used. Phones that can't run the accurate Chinese
+   model (iPhones, under 4 GB memory, see lowMem) skip it. On mobile data the app asks once first; "Wait for Wi-Fi"
+   is remembered and the download then starts by itself on Wi-Fi. Stop pauses it until the app is opened again.
+   Automated browsers (the tests) don't start it unless localStorage 'fanyi-auto-test' is set. */
+let AUTO={on:false,ask:false,stopped:false,base:0,total:0,err:''};
+const AUTO_ORDER=['engine','asr-para','tr-engine','tr-zh-en','tr-en-zh','ocr-v5','strokes','punct','asr-en','asr-sv'];
+const autoIds=()=>VP.list.filter(p=>!p.legacy&&!p.current&&!(p.id==='asr-sv'&&lowMem())).map(p=>p.id).sort((a,b)=>((AUTO_ORDER.indexOf(a)+1)||99)-((AUTO_ORDER.indexOf(b)+1)||99));
+const onCellular=()=>{const c=navigator.connection;return!!(c&&(c.type==='cellular'||c.saveData))};
+const autoNeed=ids=>ids.reduce((a,id)=>{const p=VP.list.find(x=>x.id===id);return a+(p?dlb(p):0)},0);
+async function autoStart(how){
+  if(!PWA||AUTO.on||AUTO.stopped||VP.busy||(navigator.webdriver&&!localStorage.getItem('fanyi-auto-test'))||!navigator.onLine)return;
+  if(!VP.ready){if(VP.loading){setTimeout(()=>autoStart(how),3000);return}await voiceInit();if(!VP.ready)return}
+  const ids=autoIds();
+  if(!ids.length){if(AUTO.ask||AUTO.err){AUTO.ask=false;AUTO.err='';render()}return}
+  const choice=localStorage.getItem('fanyi-auto-data');
+  if(how!=='now'&&onCellular()&&choice!=='1'){if(choice!=='wait'&&!AUTO.ask){AUTO.ask=true;render()}return}
+  AUTO.ask=false;AUTO.err='';AUTO.on=true;AUTO.base=0;AUTO.total=autoNeed(ids);render();
+  await voiceGet(ids);
+  AUTO.on=false;
+  if(VP.err&&autoIds().length)AUTO.err=VP.err;
+  render();
+}
+function autoMeter(d){const m=$('apMeter');if(m)m.style.width=Math.round(100*Math.min(d,AUTO.total)/(AUTO.total||1))+'%';const l=$('apLabel');if(l)l.textContent=`${mb(Math.min(d,AUTO.total))} of ${mb(AUTO.total)}`}
+function autoBanner(){
+  if(AUTO.on)return`<div class="banner" id="autoBanner" role="status" style="flex-wrap:wrap"><span><b>Downloading the offline packs (once).</b> Speech, translation and camera reading will then work with no internet. You can keep using the app. <span class="sub" id="apLabel">${mb(Math.min(AUTO.base+VP.done,AUTO.total))} of ${mb(AUTO.total)}</span></span><div class="meter" style="flex:1 1 100%"><div id="apMeter" style="width:${Math.round(100*Math.min(AUTO.base+VP.done,AUTO.total)/(AUTO.total||1))}%"></div></div><button class="btn" data-a="auto-stop">Stop</button></div>`;
+  if(AUTO.ask)return`<div class="banner" id="autoAsk" role="status"><span><b>Fānyì 73 needs to download its offline packs once (${mb(autoNeed(autoIds()))}).</b> You're on mobile data. Download now, or wait for Wi-Fi?</span><button class="btn primary" data-a="auto-now">Download now</button><button class="btn" data-a="auto-wait">Wait for Wi-Fi</button></div>`;
+  if(AUTO.err)return`<div class="banner warn" id="autoErr" role="status"><span>The offline packs download paused: ${esc(AUTO.err)} It carries on the next time you open the app, or in Settings → Voice packs.</span></div>`;
+  return'';
+}
 async function voiceDel(ids){for(const id of [].concat(ids))await VoicePacks.remove(id);await voiceRefresh()}
 function voiceHTML(){
   if(!PWA)return'';
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
   if(!VP.list.length)return`<div class="panel"><h2>Voice packs</h2><p class="sub">Connect to the internet once to see the voice packs and download them. After that they work with no internet.</p></div>`;
   // Old translator packs are shown only while they are still on the phone, and are never downloaded again.
-  const shown=VP.list.filter(p=>!p.legacy||p.installed),all=shown.filter(p=>!p.legacy).reduce((a,p)=>a+p.bytes,0),left=shown.filter(p=>!p.current&&!p.legacy),need=left.reduce((a,p)=>a+p.bytes-(VP.staged[p.id]||0),0);
-  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter, camera reading and stroke order (writing practice in Cards) need these on your phone: ${mb(all)} in total, downloaded once over Wi-Fi. After that, speech recognition, camera reading, translation and stroke order work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
+  const shown=VP.list.filter(p=>!p.legacy||p.installed),all=shown.filter(p=>!p.legacy).reduce((a,p)=>a+dlb(p),0),left=shown.filter(p=>!p.current&&!p.legacy),need=left.reduce((a,p)=>a+dlb(p)-(VP.staged[p.id]||0),0);
+  let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter, camera reading and stroke order (writing practice in Cards) need these on your phone: ${mb(all)} to download in total, once. They download by themselves when the app is opened (on mobile data it asks first); the buttons below are for doing it by hand. After that, speech recognition, camera reading, translation and stroke order work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
   for(let p of shown){
     // The two speech models show as one pack (see SPEECH).
     if(p.id==='asr-sv'&&shown.some(x=>x.id==='asr-para'))continue;
     let ids=[p.id];
     if(p.id==='asr-para'){const g=shown.filter(x=>SPEECH.includes(x.id));ids=g.filter(x=>!x.current).map(x=>x.id);
-      p={...p,name:g.length>1?'Speech recognition (Chinese + English, with accurate Chinese)':p.name,bytes:g.reduce((a,x)=>a+x.bytes,0),current:g.every(x=>x.current),installed:g.some(x=>x.installed),credit:g.map(x=>x.credit).join('; '),license:[...new Set(g.map(x=>x.license))].join('; ')};
+      p={...p,name:g.length>1?'Speech recognition (Chinese + English, with accurate Chinese)':p.name,bytes:g.reduce((a,x)=>a+x.bytes,0),dl:g.reduce((a,x)=>a+dlb(x),0),current:g.every(x=>x.current),installed:g.some(x=>x.installed),credit:g.map(x=>x.credit).join('; '),license:[...new Set(g.map(x=>x.license))].join('; ')};
       if(!ids.length)ids=[p.id];
     }
     const busy=ids.includes(VP.busy)||(p.id==='asr-para'&&SPEECH.includes(VP.busy)),stg=p.id==='asr-para'?shown.filter(x=>SPEECH.includes(x.id)&&!x.current).reduce((a,x)=>a+(VP.staged[x.id]||0),0):VP.staged[p.id],del=p.id==='asr-para'?shown.filter(x=>SPEECH.includes(x.id)&&x.installed).map(x=>x.id):[p.id];
     if(p.legacy){h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${trReady()?'Removed automatically once the new translator has been checked':'In use until the new translator is downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div><div class="dbtns">${trReady()?`<button class="btn" data-a="vp-del" data-p="${esc(p.id)}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;continue}
-    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(p.bytes)} · ${p.current?'<b>Ready on this device</b>':stg?`Partly downloaded (${mb(stg)})`:p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
+    h+=`<div class="drow"><div class="dname">${esc(p.name)}</div><div class="dmeta">${mb(dlb(p))} · ${p.current?'<b>Ready on this device</b>':stg?`Partly downloaded (${mb(stg)})`:p.installed?'Update available':'Not downloaded'} · ${esc(p.credit)} (${esc(p.license)})</div>`;
     if(busy)h+=`<div class="meter"><div id="vpMeter" style="width:${VP.total?Math.round(100*VP.done/VP.total):0}%"></div></div><p class="dmeta" id="vpLabel" role="status" style="margin:4px 0 0">Downloading: ${mb(VP.done)} of ${mb(VP.total)}</p>`;
     h+=`<div class="dbtns">${busy?'<button class="btn" data-a="vp-stop">Stop</button>':p.current?'':`<button class="btn" data-a="vp-get" data-p="${esc(ids.join(','))}"${VP.busy?' disabled':''}>${stg?'Continue':p.installed?'Update':'Download'}</button>`}${p.installed&&!busy?`<button class="btn" data-a="vp-del" data-p="${esc(del.join(','))}"${VP.busy?' disabled':''}>Delete</button>`:''}</div></div>`;
   }
@@ -1266,17 +1297,17 @@ function liveView(){
   const vl=voicePacks(),left=vl.filter(p=>!p.current);
   if(!intReady())return`<div class="panel"><h2>Interpreter</h2><p class="sub">The interpreter needs its voice packs on this phone first${left.length&&left.length<vl.length?` (${left.length} still to download)`:''}. Download them once over Wi-Fi in Settings → Voice packs; after that it works with no internet.</p><div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
   // Still on the old translator: offer the new one (it replaces the old packs and frees space).
-  if(!trReady()){const tl=VP.list.filter(p=>TRPACKS.includes(p.id)&&!p.current),n=tl.reduce((a,p)=>a+p.bytes-(VP.staged[p.id]||0),0);
+  if(!trReady()){const tl=VP.list.filter(p=>TRPACKS.includes(p.id)&&!p.current),n=tl.reduce((a,p)=>a+dlb(p)-(VP.staged[p.id]||0),0);
     return`<div class="banner" id="trOffer"><span><b>A more accurate, faster translator is ready.</b> Download it once (${mb(n)}); it replaces the old one and frees about 500 MB.</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-tr">Download</button>'}</div>`+liveHTML()}
   // Punctuation pack not on the phone yet: offer it (Chinese speech then gets ，。？ and is cut into sentences).
   const pu=VP.list.find(p=>p.id==='punct');
-  if(pu&&!pu.current)return`<div class="banner" id="punctOffer"><span><b>Add punctuation to Chinese speech.</b> Questions and long speech translate better (${mb(pu.bytes-(VP.staged.punct||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="punct">Download</button>'}</div>`+liveHTML();
+  if(pu&&!pu.current)return`<div class="banner" id="punctOffer"><span><b>Add punctuation to Chinese speech.</b> Questions and long speech translate better (${mb(dlb(pu)-(VP.staged.punct||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="punct">Download</button>'}</div>`+liveHTML();
   // English speech pack not on the phone yet: offer it (English is then heard far more accurately, with punctuation).
   const en=VP.list.find(p=>p.id==='asr-en');
   // Phones that had the speech pack before SenseVoice joined it: offer the rest of the pack (not where it wouldn't be used).
   const sv=VP.list.find(p=>p.id==='asr-sv');
-  if(sv&&!sv.current&&!lowMem())return`<div class="banner" id="svOffer"><span><b>Hear Chinese more accurately.</b> Finish the speech pack update with the accurate Chinese model (${mb(sv.bytes-(VP.staged['asr-sv']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-sv">Download</button>'}</div>`+liveHTML();
-  if(en&&!en.current)return`<div class="banner" id="enOffer"><span><b>Hear English much better.</b> Add the English speech model for EN → 中文 (${mb(en.bytes-(VP.staged['asr-en']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-en">Download</button>'}</div>`+liveHTML();
+  if(sv&&!sv.current&&!lowMem())return`<div class="banner" id="svOffer"><span><b>Hear Chinese more accurately.</b> Finish the speech pack update with the accurate Chinese model (${mb(dlb(sv)-(VP.staged['asr-sv']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-sv">Download</button>'}</div>`+liveHTML();
+  if(en&&!en.current)return`<div class="banner" id="enOffer"><span><b>Hear English much better.</b> Add the English speech model for EN → 中文 (${mb(dlb(en)-(VP.staged['asr-en']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-en">Download</button>'}</div>`+liveHTML();
   return liveHTML();
 }
 function liveHTML(){
@@ -1554,7 +1585,7 @@ const soHooks={
     if(VP.busy==='strokes')return{state:'busy',text:`Downloading the Stroke pack: ${mb(VP.done)} of ${mb(VP.total)}`};
     if(p.installed)return{state:'ok'};
     if(VP.busy)return{state:'busy',text:'Waiting for another download in Settings → Voice packs to finish…'};
-    return{state:'need',size:mb(p.bytes-(VP.staged[p.id]||0))};
+    return{state:'need',size:mb(dlb(p)-(VP.staged[p.id]||0))};
   },
   getPack:()=>voiceGet(['strokes']).then(()=>{if(VP.err)flash(VP.err)}),
 };
@@ -2513,7 +2544,7 @@ function render(){
   for(const t of['prog','cards','int','ana','books','lib'])$('tab-'+t).setAttribute('aria-selected',S.ui.tab===t||(t==='lib'&&(S.ui.tab==='acct'||S.ui.tab==='save'||S.ui.tab==='owner')));
   renderBar();
   const t=S.ui.tab;
-  let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+backupBanner();
+  let top=(notice?`<div class="banner warn" role="status"><span>${esc(notice)}</span></div>`:'')+updateBanner()+autoBanner()+backupBanner();
   if(t==='cards'||t==='prac'){
     if(LIB.gen)top+=`<div class="banner" role="status"><span>Writing example sentences for ${esc(LIB.gen.name)}: ${LIB.gen.done} of ${LIB.gen.total}</span><button class="link" data-a="stopgen">Stop</button></div>`;
     else if(LIB.genErr)top+=`<div class="banner warn" role="alert"><span>Sentence writing paused. ${esc(LIB.genErr.text)} Open the Settings tab to continue.</span></div>`;
@@ -2592,10 +2623,13 @@ view.addEventListener('click',e=>{
   if(a==='ana-addall'){anaAdd(ANA.res.tokens.map((t,i)=>t.han&&t.status==='new'?i:-1).filter(i=>i>=0));return}
   if(a==='ana-dict'){loadDict(true);return}
   if(a==='vp-get'){voiceGet(b.dataset.p.split(','));return}
-  if(a==='vp-all'){voiceGet(VP.list.filter(p=>!p.current&&!p.legacy).map(p=>p.id));return}
+  if(a==='vp-all'){AUTO.stopped=false;voiceGet(VP.list.filter(p=>!p.current&&!p.legacy).map(p=>p.id));return}
   if(a==='vp-tr'){voiceGet(VP.list.filter(p=>TRPACKS.includes(p.id)&&!p.current).map(p=>p.id));return}
   if(a==='vp-del'){voiceDel(b.dataset.p.split(','));return}
   if(a==='vp-stop'){VP.ctl&&VP.ctl.abort();return}
+  if(a==='auto-stop'){AUTO.stopped=true;VP.ctl&&VP.ctl.abort();return}
+  if(a==='auto-now'){localStorage.setItem('fanyi-auto-data','1');autoStart('now');return}
+  if(a==='auto-wait'){localStorage.setItem('fanyi-auto-data','wait');AUTO.ask=false;render();return}
   if(a==='vp-test'){voiceTest();return}
   if(a==='vp-ocr'){ocrTest();return}
   if(a==='vp-mic'){voiceMic();return}
@@ -2726,7 +2760,9 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='ArrowLeft'){go('prac',-1);resetPrac();resumed=false;render()}
   }
 });
-addEventListener('online',()=>{render();kick();if(ready&&window.Hub)hubSync(true)});
+addEventListener('online',()=>{render();kick();if(ready&&window.Hub)hubSync(true);if(ready)autoStart()});
+// On Wi-Fi again after "Wait for Wi-Fi": the automatic download starts by itself.
+if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',()=>{if(ready&&!onCellular())autoStart()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ready&&window.Hub&&HUBS.dirty&&Date.now()-HUBS.last>120e3)hubSync(true)});addEventListener('offline',render);
 
 /* ---------- start ---------- */
@@ -2769,6 +2805,7 @@ async function boot(){
     if(DESK&&DESK.install){try{INST=await DESK.install.state()}catch(e){}}
   }
   if(PWA){await connectAI();if(SAMPLE)queueAllMissing()}
+  if(PWA)setTimeout(()=>autoStart(),3000); /* offline packs download by themselves (see autoStart) */
   capsChecked=true;
   await diskLoad();
   if(!S.auto){S.auto=true;for(const id of['pat'])if(!S.pending.includes(id)&&BUILTIN[id].cards.some(c=>!sentOf(c)))S.pending.push(id);save()}

@@ -5,7 +5,7 @@ name: Fetch voice packs
 on:
   push:
     branches: ['claude/**']
-    paths: ['tools/models.json', 'tools/fetch-models.py']
+    paths: ['tools/models.json', 'tools/fetch-models.py', 'tools/prune-punct.py']
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Tools for the punctuation pack
+        run: pip install onnx==1.23.2 wordfreq==3.1.1
       - name: Download packs
         run: python3 tools/fetch-models.py
       - name: Commit packs
