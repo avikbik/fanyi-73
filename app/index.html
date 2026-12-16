@@ -1153,8 +1153,8 @@ const trUse=()=>trReady()&&!(oldReady()&&localStorage.getItem('fanyi-tr-bad'));
 const OPTPACKS=['punct','asr-en','asr-sv'];
 // The speech pack comes as one download: Paraformer (fast, also for Say it) plus SenseVoice (accurate Chinese for the
 // interpreter). SenseVoice is a pack of its own on the phone, so phones that already have the speech pack keep working
-// while it downloads. Phones short of memory (iPhones, 4 GB Android) download it too but keep using Paraformer.
-const SPEECH=['asr-para','asr-sv'],lowMem=()=>window.VoicePipeline?VoicePipeline.lowMemory():(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(navigator.deviceMemory||8)<=4);
+// while it downloads. iPhones (and phones reporting under 4 GB) download it too but keep using Paraformer; see VoicePipeline.accurateOK().
+const SPEECH=['asr-para','asr-sv'],lowMem=()=>window.VoicePipeline?!VoicePipeline.accurateOK():(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(navigator.deviceMemory||8)<4||!!localStorage.getItem('fanyi-sv-off'));
 const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)&&!OPTPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
@@ -1295,7 +1295,10 @@ let CRASH=null;
 function crashCheck(){
   let c=null;try{c=JSON.parse(localStorage.getItem('fanyi-crash-at')||'null')}catch(e){}
   crumb(null);
-  if(c&&c.t&&Date.now()-c.at<10*60e3){CRASH=c;return true}
+  if(c&&c.t&&Date.now()-c.at<10*60e3){
+    // The page restarted while the interpreter was on: stop using the accurate Chinese model on this phone (it uses the most memory).
+    if(/^(Listening|Loading)/.test(c.t)&&!lowMem()){try{localStorage.setItem('fanyi-sv-off','1')}catch(e){}c.sv=true}
+    CRASH=c;return true}
   return false;
 }
 // A normal close or switch away clears it (a crashed page gets no pagehide); coming back from the back/forward cache sets it again.
@@ -1304,7 +1307,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&(LIV.on||LIV.busy))crumb(LIV.on?
 function crashHTML(){
   if(!CRASH)return'';
   const ios=window.VoicePipeline?VoicePipeline.isIOS():/iPhone|iPad|iPod/.test(navigator.userAgent);
-  return`<div class="banner warn" id="crashNote" role="alert"><span><b>Fānyì 73 restarted while ${esc(CRASH.t.replace(/…$/,'').toLowerCase())}.</b> The ${ios?'iPhone':'phone'} most likely ran out of memory for this page. To help: close other apps and browser tabs, then choose <b>中文 → EN</b> or <b>EN → 中文</b> instead of Auto, so only one translation model is loaded.${ios?' On iPhone the app now loads one translation direction at a time.':''}</span><button class="btn" data-a="crash-ok">OK</button></div>`;
+  return`<div class="banner warn" id="crashNote" role="alert"><span><b>Fānyì 73 restarted while ${esc(CRASH.t.replace(/…$/,'').toLowerCase())}.</b> The ${ios?'iPhone':'phone'} most likely ran out of memory for this page. To help: close other apps and browser tabs, then choose <b>中文 → EN</b> or <b>EN → 中文</b> instead of Auto, so only one translation model is loaded.${ios?' On iPhone the app now loads one translation direction at a time.':''}${CRASH.sv?' The accurate Chinese model is now switched off on this phone to save memory.':''}</span><button class="btn" data-a="crash-ok">OK</button></div>`;
 }
 function liveEvent(ev){
   if(ev.type==='status'){LIV.status=ev.text;if(LIV.busy)crumb(ev.text);const e=$('livStatus');if(e)e.textContent=LIV.err||LIV.status}
