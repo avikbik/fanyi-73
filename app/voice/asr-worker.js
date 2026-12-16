@@ -3,7 +3,9 @@
    While someone is still speaking, the words so far are recognised about every 1.5 s and sent as 'partial'.
    Messages in:  {type:'init'} · {type:'audio', samples:Float32Array, rate?} · {type:'flush'} · {type:'test', url}
    Messages out: {type:'ready', ms} · {type:'partial', text} · {type:'final', text, samples} (a pause ended the sentence)
-                 · {type:'flushed', text, segs:[{text, samples}]} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message} */
+                 · {type:'flushed', text, segs:[{text, samples}]} (the words left when listening stopped) · {type:'test', ...} · {type:'error', message}
+   With the punctuation pack on the phone, Chinese sentences also come with ptext: the same words with ，。？！ added
+   (text stays exactly as heard, for Say it). {type:'punct'} loads the pack after it has been downloaded. */
 'use strict';
 // The Emscripten glue was built for Node and asks for its "path" module; this is a small browser version of it.
 const pathShim = (() => {
@@ -17,11 +19,11 @@ const pathShim = (() => {
       relative: (from, to) => { const f = normalize(from).split('/').filter(Boolean), t = normalize(to).split('/').filter(Boolean); let i = 0; while (i < f.length && i < t.length && f[i] === t[i]) i++; return [...Array(f.length - i).fill('..'), ...t.slice(i)].join('/'); } } };
 })();
 self.require = (n) => { if (n === 'path') return pathShim; throw new Error('require(' + n + ') is not available here'); };
-importScripts('store.js', 'sherpa-asr-wasm.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js');
+importScripts('store.js', 'sherpa-asr-wasm.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js', 'sherpa-onnx-punctuation.js');
 
 const PACK = 'asr-para', FILES = ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx'];
 const RATE = 16000, WIN = 512, PARTIAL_EVERY = 1.5 * RATE, MAX_PARTIAL = 10 * RATE;
-let M = null, rec = null, vad = null, flushed = [];
+let M = null, rec = null, vad = null, flushed = [], punc = null;
 let rest = new Float32Array(0);       // samples waiting to fill one VAD window
 let speech = [], speechLen = 0, sinceInterim = 0, wasSpeaking = false;
 
@@ -40,7 +42,25 @@ async function init() {
   rec = new OfflineRecognizer({ featConfig: { sampleRate: RATE, featureDim: 80 },
     modelConfig: { paraformer: { model: '/asr/model.int8.onnx' }, tokens: '/asr/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
   vad = newVad();
+  await loadPunct().catch(() => {});
   return performance.now() - t0;
+}
+// Punctuation (CT-Transformer, Chinese + English), from its own pack if it is on the phone. Optional: without it the
+// interpreter works as before.
+async function loadPunct() {
+  if (punc || !M) return !!punc;
+  const b = await VoiceStore.getFile('punct/model.int8.onnx');
+  if (!b) return false;
+  M.FS.writeFile('/asr/punct.onnx', new Uint8Array(await b.arrayBuffer()));
+  punc = new OfflinePunctuation({ model: { ctTransformer: '/asr/punct.onnx', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
+  try { M.FS.unlink('/asr/punct.onnx'); } catch (e) {}
+  return true;
+}
+const HAN = /[\u3400-\u9fff]/g;
+/** Chinese (two or more characters): add punctuation. English waits for the English speech pack. */
+function punctuate(text) {
+  if (!punc || (text.match(HAN) || []).length < 2) return undefined;
+  try { return punc.addPunct(text); } catch (e) { return undefined; }
 }
 // A pause of 0.8 s ends a sentence; a sentence is cut at 12 s at the latest.
 const newVad = () => createVad(M, { sileroVad: { model: '/asr/silero_vad.onnx', threshold: 0.5, minSilenceDuration: 0.8,
@@ -61,7 +81,7 @@ function finals() {
   while (!vad.isEmpty()) {
     const seg = vad.front(); vad.pop();
     const text = recognise(seg.samples);
-    if (text) postMessage({ type: 'final', text, samples: Float32Array.from(seg.samples) });
+    if (text) postMessage({ type: 'final', text, ptext: punctuate(text), samples: Float32Array.from(seg.samples) });
     speech = []; speechLen = 0; sinceInterim = 0;
   }
 }
@@ -105,7 +125,9 @@ onmessage = async (e) => {
   try {
     if (m.type === 'init') postMessage({ type: 'ready', ms: await init() });
     else if (m.type === 'audio') feed(resample(m.samples, m.rate || RATE));
-    else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, segs: flushed }); flushed = []; }
+    else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, ptext: punctuate(text), segs: flushed }); flushed = []; }
+    else if (m.type === 'punct') postMessage({ type: 'punct', ok: await loadPunct() });
+    else if (m.type === 'punctuate') postMessage({ type: 'punctuated', id: m.id, text: punctuate(m.text) || m.text });
     else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url)) });
   } catch (err) { postMessage({ type: 'error', message: String(err && err.message || err) }); }
 };

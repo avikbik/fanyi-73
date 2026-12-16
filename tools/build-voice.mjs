@@ -22,12 +22,21 @@ export function patchSherpa(src) {
   return src.slice(0, i) + 'if(ENVIRONMENT_IS_NODE){' + src.slice(a, b + loopEnd.length) + '}' + src.slice(b + loopEnd.length);
 }
 
+// The punctuation helper ends with a Node-only export; in the browser worker it must not run.
+export function patchPunct(src) {
+  const tail = 'module.exports = {';
+  const i = src.lastIndexOf(tail);
+  if (i < 0) throw new Error('sherpa-onnx punctuation file changed; update tools/build-voice.mjs');
+  return src.slice(0, i) + "if (typeof module == 'object' && module.exports) " + src.slice(i);
+}
+
 export function buildVoice(out) {
   mkdirSync(`${out}/voice`, { recursive: true });
   mkdirSync(`${out}/models/engine`, { recursive: true });
   writeFileSync(`${out}/voice/sherpa-asr-wasm.js`, patchSherpa(read('sherpa-onnx/sherpa-onnx-wasm-nodejs.js').toString('utf8')));
   copyFileSync(new URL('sherpa-onnx/sherpa-onnx-asr.js', nm), `${out}/voice/sherpa-onnx-asr.js`);
   copyFileSync(new URL('sherpa-onnx/sherpa-onnx-vad.js', nm), `${out}/voice/sherpa-onnx-vad.js`);
+  writeFileSync(`${out}/voice/sherpa-onnx-punctuation.js`, patchPunct(read('sherpa-onnx/sherpa-onnx-punctuation.js').toString('utf8')));
   copyFileSync(new URL('@huggingface/transformers/dist/transformers.min.js', nm), `${out}/voice/transformers.min.js`);
   copyFileSync(new URL('onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs', nm), `${out}/voice/ort-wasm-simd-threaded.asyncify.mjs`);
   // Camera reading uses the same runtime (and the same ort.wasm) directly, through its WebGPU + WebAssembly loader.

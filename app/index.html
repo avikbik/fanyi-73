@@ -1095,7 +1095,9 @@ const TRPACKS=['tr-engine','tr-zh-en','tr-en-zh'],vpCur=id=>{const p=VP.list.fin
 const trReady=()=>TRPACKS.every(vpCur),oldReady=()=>{const o=VP.list.filter(p=>p.legacy);return o.length>1&&o.every(p=>p.current)};
 const trUse=()=>trReady()&&!(oldReady()&&localStorage.getItem('fanyi-tr-bad'));
 // Everything the interpreter needs is on the phone: speech + engine, and either translator.
-const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
+// Packs that make the interpreter better but that it can work without (punctuation for Chinese speech).
+const OPTPACKS=['punct'];
+const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)&&!OPTPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
   try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
@@ -1138,6 +1140,8 @@ async function voiceGet(ids){
       const p=VP.list.find(x=>x.id===id);VP.busy=id;VP.done=0;VP.total=p?p.bytes:0;crumb('Downloading voice packs');render();
       let t=0;await VoicePacks.download(id,(d,tot)=>{VP.done=d;VP.total=tot;const now=Date.now();if(now-t>300){t=now;const m=$('vpMeter');if(m)m.style.width=Math.round(100*d/tot)+'%';const l=$('vpLabel');if(l)l.textContent=`Downloading: ${mb(d)} of ${mb(tot)}`}},VP.ctl.signal);
       await voiceRefresh();
+      // A speech worker that is already running picks up the punctuation pack straight away.
+      if(id==='punct'&&ASRW)ASRW.postMessage({type:'punct'});
     }
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
   VP.busy=null;VP.ctl=null;if(!LIV.on&&!LIV.busy)crumb(null);await voiceRefresh();
@@ -1198,6 +1202,9 @@ function liveView(){
   // Still on the old translator: offer the new one (it replaces the old packs and frees space).
   if(!trReady()){const tl=VP.list.filter(p=>TRPACKS.includes(p.id)&&!p.current),n=tl.reduce((a,p)=>a+p.bytes-(VP.staged[p.id]||0),0);
     return`<div class="banner" id="trOffer"><span><b>A more accurate, faster translator is ready.</b> Download it once (${mb(n)}); it replaces the old one and frees about 500 MB.</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-tr">Download</button>'}</div>`+liveHTML()}
+  // Punctuation pack not on the phone yet: offer it (Chinese speech then gets ，。？ and is cut into sentences).
+  const pu=VP.list.find(p=>p.id==='punct');
+  if(pu&&!pu.current)return`<div class="banner" id="punctOffer"><span><b>Add punctuation to Chinese speech.</b> Questions and long speech translate better (${mb(pu.bytes-(VP.staged.punct||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="punct">Download</button>'}</div>`+liveHTML();
   return liveHTML();
 }
 function liveHTML(){
