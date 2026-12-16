@@ -359,6 +359,9 @@ async function idbSet(v){const db=await idb();return new Promise((res,rej)=>{con
 // Puts a saved copy into the shape this version of the app expects.
 function norm(p){const x=Object.assign(defaults(),p);x.ui=Object.assign(defaults().ui,p.ui||{});x.rv=Object.assign(defaults().rv,p.rv||{});x.srs=p.srs||{};x.srs2=Object.assign({en:{},ls:{}},p.srs2||{});x.boxes2=Object.assign({en:{},ls:{}},p.boxes2||{});return x}
 const okCopy=x=>x&&x.v===2?x:null;
+// When the review timetable moved to FSRS (2026-12): a copy of the schedule as it was (SM-2) is kept once on this
+// device, under its own name ('sm2' + account), in case it is ever needed. Nothing reads it in normal use.
+async function sm2Copy(){if(S.rv.fsrs)return;try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify({t:Date.now(),srs:S.srs,srs2:S.srs2})),'sm2'+SUF());t.oncomplete=()=>res();t.onerror=()=>rej(t.error)});S.rv.fsrs=Review.dayNum();save()}catch(e){}}
 function readLS(){try{const r=localStorage.getItem(LSK());return r?okCopy(JSON.parse(r)):null}catch(e){return null}}
 /* Keeping progress safe (review H5 and H6).
    BASE = the save time of the newest copy this window has seen (loaded, written or taken from another window).
@@ -1552,7 +1555,7 @@ function rate(good){
   if(DIR()==='gr'){GD.q=null;GD.res=null;if(GD.round.n>=10)GD.sum=true}
   const n=nav('cards'),id=n.order[n.pos];if(id==null)return;
   const B=BOX(),R=SRS(),b=B[id]||0;B[id]=good?Math.min(4,b+1):0;logAns(good);
-  {const td=Review.dayNum();if(!good||Review.isDue(R[id],td))Review.grade(R,id,good?'good':'again',td)} /* a card that isn't due yet keeps its date on Got it */
+  {const td=Review.dayNum();if(!good||Review.isDue(R[id],td))Review.grade(R,id,good?'good':'again',td,undefined,rvRet())} /* a card that isn't due yet keeps its date on Got it */
   const gone=S.ui.filter==='learning'&&B[id]>=3;
   if(!gone)n.pos=Math.min(n.order.length,n.pos+1);
   flipped=false;save();render();
@@ -1844,7 +1847,7 @@ function rvStart(){
 function rvAnswer(ans){
   const c=rvCard();if(!c)return;
   const R=SRS(),B=BOX(),id=c[7],td=Review.dayNum(),wasNew=!R[id];
-  Review.grade(R,id,ans,td);logAns(ans!=='again');
+  Review.grade(R,id,ans,td,undefined,rvRet());logAns(ans!=='again');
   const b=B[id]||0;B[id]=ans==='again'?0:Math.min(4,b+1);
   if(wasNew)rvNewAdd(td);
   if(ans==='again')S.rv.q.ids.push(id); /* comes back later in this session */
@@ -1852,11 +1855,14 @@ function rvAnswer(ans){
   S.rv.q.pos++;Review.markDay(S.rv,td);flipped=false;save();render();
 }
 const rvPl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+// How much to remember: the chance (85%, 90% or 95%) of still knowing a card on its review day. Higher = more reviews.
+const RETS=[0.85,0.9,0.95],rvRet=()=>RETS.includes(S.rv.ret)?S.rv.ret:Review.RETENTION;
 function rvSettings(){
   const ds=rvDecks(),keys=new Set(rvKeys()),auto=rvAuto();
   return `<details class="rvset" id="rvSet"${RVSET?' open':''}><summary>Review settings</summary>
   <label class="rvl">New ${rvNoun()}s a day <select id="rvNew">${[0,5,10,15,20,30,50].map(v=>`<option value="${v}"${v===(S.rv.perDay|0)?' selected':''}>${v}</option>`).join('')}</select></label>
   <label class="rvl"><input type="checkbox" id="rvHE"${S.rv.he?' checked':''}> Show Hard and Easy buttons too</label>
+  <label class="rvl">How much to remember <select id="rvRet">${RETS.map(v=>`<option value="${v}"${v===rvRet()?' selected':''}>${Math.round(v*100)}%${v===0.85?' (fewer reviews)':v===0.95?' (more reviews)':''}</option>`).join('')}</select></label>
   <p class="hint" style="margin:10px 0 4px">${DIR()==='gr'?'Grammar books in the daily review (for Test me on: Grammar)':'Books in the daily review'}</p>
   <label class="rvl"><input type="checkbox" id="rvAuto"${auto?' checked':''}> Choose for me: the books I have started</label>
   <div class="rvbooks">${Object.keys(ds).map(k=>`<label class="rvl"><input type="checkbox" data-rvb="${esc(k)}"${keys.has(k)?' checked':''}${auto?' disabled':''}> ${esc(ds[k].name)}</label>`).join('')}</div></details>`;
@@ -1870,20 +1876,20 @@ function rvView(){
     let h=`<p class="hint rvp" id="rvLeft">Daily review · ${rvPl(left,rvNoun())} left</p><div class="panel"><p class="rvsrc">${esc(f.name)}${c[6]&&c[6]!=='Pattern'?' · '+esc(c[6]):''}${s?'':' · <b>new</b>'}</p>`;
     if(!flipped)h+=cardFront(c);
     else{
-      const p=Review.preview(s),bt=(a,cls,l)=>`<button class="btn ${cls}" data-a="rv-${a}">${l}<small>${Review.gapText(p[a])}</small></button>`;
+      const p=Review.preview(s,td,rvRet()),bt=(a,cls,l)=>`<button class="btn ${cls}" data-a="rv-${a}">${l}<small>${Review.gapText(p[a])}</small></button>`;
       h+=cardBack(c)+`<div class="row rvans">${bt('again','again','Again')}${S.rv.he?bt('hard','','Hard'):''}${bt('good','good','Got it')}${S.rv.he?bt('easy','','Easy'):''}</div>`;
     }
     return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><p class="note">${DIR()==='gr'?(flipped?'':'Answer the question to see the grammar point. '):'Space flips. '}${S.rv.he?'1 Again, 2 Hard, 3 Got it, 4 Easy.':'1 is Again, 2 is Got it.'} The small text shows when the card comes back.</p>`;
   }
   const ds=rvDecks(),keys=rvKeys(),R=SRS(),{due,fresh}=Review.buildQueue(ds,keys,R,td,rvNewLeft()),nn=rvNoun();
-  const st=Review.streakNow(S.rv,td),tom=Review.dueCount(ds,keys,R,td+1);
+  const st=Review.streakNow(S.rv,td),[tomK,tom]=(()=>{for(let k=1;k<=60;k++){const n=Review.dueCount(ds,keys,R,td+k);if(n)return[k,n]}return[0,0]})() /* the next day with cards due (FSRS gaps can be 2 days or more) */;
   const books=keys.map(k=>esc(ds[k].name)).join(', ');
   let h=`<div class="panel rvhome">`;
   if(due.length+fresh.length){
     h+=`<p class="mid hz">今天复习</p><p class="en" id="rvCount"><b>${rvPl(due.length,nn)}</b> due today · <b>${fresh.length}</b> new</p>
     <div class="row"><button class="btn primary" data-a="rv-start">Start review</button></div>`;
   }else{
-    h+=`<p class="mid hz">做得好</p><p class="en" id="rvCount">Done for today.${tom?` Next review tomorrow: ${rvPl(tom,nn)}.`:''}</p>`;
+    h+=`<p class="mid hz">做得好</p><p class="en" id="rvCount">Done for today.${tom?` Next review ${tomK===1?'tomorrow':'in '+tomK+' days'}: ${rvPl(tom,nn)}.`:''}</p>`;
   }
   h+=`<p class="rvstreak">${st?`🔥 ${rvPl(st,'day')} in a row`:'Review today to start a streak.'}</p>
   <p class="sub" style="margin:6px 0 0">From: ${books}${rvAuto()?' (books you have started)':''}.</p>
@@ -2585,9 +2591,10 @@ view.addEventListener('input',e=>{if(e.target.id==='scrubIn'){scrubShow(e.target
 view.addEventListener('change',e=>{
   if(e.target.dataset&&e.target.dataset.hub){const h=hubPrefs();h[e.target.dataset.hub]=e.target.checked;h.asked=true;HUBS.msg='';save();hubSync(true);if(e.target.dataset.hub==='cls')HUBS.clsAt=0;return}
   {const id=e.target.id,rb=e.target.dataset&&e.target.dataset.rvb;
-  if(id==='rvNew'||id==='rvHE'||id==='rvAuto'||rb){RVSET=true;
+  if(id==='rvNew'||id==='rvHE'||id==='rvRet'||id==='rvAuto'||rb){RVSET=true;
     if(id==='rvNew')S.rv.perDay=+e.target.value;
     else if(id==='rvHE')S.rv.he=e.target.checked;
+    else if(id==='rvRet')S.rv.ret=+e.target.value;
     else if(id==='rvAuto')S.rv[rvBK()]=e.target.checked?null:rvKeys();
     else{const k=new Set(rvKeys());if(e.target.checked)k.add(rb);else if(k.size>1)k.delete(rb);S.rv[rvBK()]=[...k]}
     save();render();return}}
@@ -2792,7 +2799,7 @@ function applyUpdate(){
   }).catch(()=>location.reload());
 }
 async function boot(){
-  await load();Review.seed(S.srs,S.boxes,Review.dayNum());ready=true;fixUI();if(DIRTY)save(); /* the two saved copies were joined: save the result */
+  await load();Review.seed(S.srs,S.boxes,Review.dayNum());ready=true;fixUI();if(DIRTY)save(); sm2Copy(); /* the two saved copies were joined: save the result */
   S.ui.tab='prog';PG.book=null; /* the app always opens on Progress, after signing in and on every start */
   if(crashCheck())S.ui.tab='int'; /* unless the page was restarted while the interpreter was busy */
   const t=S.ui.tab;

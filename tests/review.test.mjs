@@ -11,33 +11,77 @@ import { serve } from './serve.mjs';
 const require = createRequire(import.meta.url);
 const R = require('../app/review.js');
 
-test('Got it pushes the next review further out; Again brings it back today', () => {
+test('Got it pushes the next review further out (FSRS); Again brings it back today', () => {
   const srs = {}, t = 1000;
   let s = R.grade(srs, 'a', 'good', t);
-  assert.deepEqual([s.d, s.i, s.r], [t + 1, 1, 1], 'first Got it: tomorrow');
-  s = R.grade(srs, 'a', 'good', t + 1);
-  assert.deepEqual([s.d, s.i, s.r], [t + 4, 3, 2], 'second: 3 days');
-  s = R.grade(srs, 'a', 'good', t + 4);
-  assert.equal(s.i, 8, 'third: 3 × 2.5 ≈ 8 days');
-  s = R.grade(srs, 'a', 'good', t + 12);
-  assert.equal(s.i, 20);
-  s = R.grade(srs, 'a', 'again', t + 32);
-  assert.deepEqual([s.d, s.i, s.r, s.l, s.e], [t + 32, 0, 0, 1, 230], 'Again: due today, starts over, a bit harder from now on');
-  s = R.grade(srs, 'a', 'good', t + 32);
-  assert.equal(s.d, t + 33);
+  assert.deepEqual([s.d, s.i, s.r], [t + 2, 2, 1], 'first Got it: 2 days');
+  const gaps = [2];
+  for (let k = 0; k < 3; k++) { s = R.grade(srs, 'a', 'good', s.d); gaps.push(s.i); }
+  assert.deepEqual(gaps, [2, 11, 46, 163], 'each Got it on time waits much longer');
+  const before = s.s;
+  s = R.grade(srs, 'a', 'again', s.d);
+  assert.deepEqual([s.d, s.i, s.r, s.l], [t + 222, 0, 0, 1], 'Again: due today, counted as a lapse');
+  assert.ok(s.s < before / 10 && s.f > 5, 'forgotten: memory much weaker, card now harder');
+  s = R.grade(srs, 'a', 'good', s.d);
+  assert.ok(s.i >= 1 && s.i < 14, `relearnt: a short gap (${s.i})`);
   // Gaps never pass a year
   const big = { b: { d: t, i: 300, e: 300, r: 9, l: 0 } };
   assert.equal(R.grade(big, 'b', 'good', t).i, 365);
 });
 
-test('Hard and Easy give shorter and longer gaps than Got it', () => {
+test('Hard and Easy give shorter and longer gaps than Got it; a higher memory target means shorter gaps', () => {
   const s = { d: 0, i: 10, e: 250, r: 3, l: 0 };
-  const p = R.preview(s);
+  const p = R.preview(s, 0);
   assert.ok(p.hard < p.good && p.good < p.easy, JSON.stringify(p));
   assert.equal(p.again, 0);
-  const fresh = R.preview(undefined);
-  assert.deepEqual([fresh.again, fresh.hard, fresh.good, fresh.easy], [0, 1, 1, 4]);
+  const fresh = R.preview(undefined, 0);
+  assert.deepEqual([fresh.again, fresh.hard, fresh.good, fresh.easy], [0, 1, 2, 8]);
+  const lo = R.preview(s, 0, 0.85), hi = R.preview(s, 0, 0.95);
+  assert.ok(hi.good < p.good && p.good < lo.good, `95%: ${hi.good}, 90%: ${p.good}, 85%: ${lo.good}`);
   assert.deepEqual(['today', 'tomorrow', '3 days', '2 weeks', '1 month', '4 months', '1 year'], [0, 1, 3, 14, 30, 120, 365].map(R.gapText));
+});
+
+test('Progress from before FSRS carries over: dates stay, the first answer starts from the old gap and ease', () => {
+  const t = 500;
+  // An SM-2 card: last gap 20 days, due today, ease 250.
+  const srs = { a: { d: t, i: 20, e: 250, r: 4, l: 0, w: 1 }, b: { d: t + 30, i: 40, e: 180, r: 5, l: 2 } };
+  const keep = JSON.stringify(srs.b);
+  assert.deepEqual(R.memory(srs.a, t), { s: 20, f: 5, t: 20 }, 'gap = memory strength, ease 250 = middle difficulty');
+  assert.ok(R.memory(srs.b, t).f > 7, 'a low ease reads as a hard card');
+  assert.equal(R.recall(20, 20), 0.9, 'on its day an old card is at 90%, as FSRS aims for');
+  const a = R.grade(srs, 'a', 'good', t);
+  assert.ok(a.i > 20 && a.i < 80, `next gap grows from the old one (${a.i})`);
+  assert.equal(a.r, 5, 'review count carries on');
+  assert.equal(JSON.stringify(srs.b), keep, 'cards not answered are not touched');
+  assert.deepEqual(Object.keys(a).sort(), ['d', 'e', 'f', 'i', 'l', 'lr', 'r', 's', 'w'], 'old fields kept for backups and older copies of the app');
+  // A card that was answered Again under SM-2 (r 0, gap 0) and never got right starts as new.
+  assert.equal(R.memory({ d: t, i: 0, e: 230, r: 0, l: 1 }, t), null);
+  // Seeded from boxes: box 0 = new, box 4 = a 14-day memory.
+  assert.equal(R.memory({ d: t, i: 0, e: 250, r: 0, l: 0 }, t), null);
+  assert.equal(R.memory({ d: t + 3, i: 14, e: 250, r: 4, l: 0 }, t).s, 14);
+});
+
+test('The FSRS maths matches ts-fsrs 6 (the reference) over thousands of random answers', async () => {
+  const { fsrs, generatorParameters, createEmptyCard, Rating, default_w } = await import('ts-fsrs');
+  assert.deepEqual([...default_w], R.W, 'same default parameters');
+  const f = fsrs(generatorParameters({ enable_fuzz: false, enable_short_term: true, learning_steps: [], relearning_steps: [], maximum_interval: 365, request_retention: 0.9 }));
+  const day = n => new Date(Date.UTC(2026, 0, 1) + n * 864e5 + 12 * 36e5);
+  const RG = { again: Rating.Again, hard: Rating.Hard, good: Rating.Good, easy: Rating.Easy };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let n = 0;
+  for (let k = 0; k < 300; k++) {
+    let card = createEmptyCard(day(0)); const srs = {}; let t = 0;
+    for (let j = 0; j < 12; j++) {
+      const ans = ['again', 'hard', 'good', 'good', 'easy'][Math.floor(rnd() * 5)];
+      const today = Math.max(t, (srs.a ? srs.a.d : 0) + (rnd() < 0.3 ? Math.floor(rnd() * 10) : 0));
+      card = f.next(card, day(today), RG[ans]).card;
+      const mine = R.grade(srs, 'a', ans, today, 0);
+      assert.ok(Math.abs(mine.s - card.stability) <= 1e-3 * Math.max(1, card.stability) && Math.abs(mine.f - card.difficulty) <= 1e-2, `${k}/${j} ${ans}: ${mine.s}/${mine.f} vs ${card.stability}/${card.difficulty}`);
+      if (ans !== 'again') assert.equal(mine.i, Math.round((card.due - day(today)) / 864e5), `${k}/${j} ${ans} gap`);
+      t = today; n++;
+    }
+  }
+  assert.equal(n, 3600);
 });
 
 test('Existing progress (boxes) becomes a schedule without flooding the first day, and is never overwritten', () => {
@@ -122,7 +166,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     // Answering in All cards schedules the cards, as before boxes still move
     await answer(page, 'good'); await answer(page, 'good'); await answer(page, 'again');
     let st = await page.evaluate(() => ({ srs: S.srs, boxes: S.boxes }));
-    assert.deepEqual([st.srs['0'].d, st.srs['1'].d, st.srs['2'].d], [td + 1, td + 1, td]);
+    assert.deepEqual([st.srs['0'].d, st.srs['1'].d, st.srs['2'].d], [td + 2, td + 2, td], 'new cards: Got it = 2 days, Again = today');
     assert.deepEqual(st.boxes, { 0: 1, 1: 1, 2: 0 });
     assert.equal(await page.textContent('[data-f="review"]'), 'Review1', 'badge shows 1 due');
 
@@ -136,17 +180,17 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     assert.match(await page.textContent('#rvLeft'), /11 cards left/);
     assert.equal(await page.textContent('.big.hz'), await page.evaluate(() => BUILTIN.starter.cards[2][0]), 'the due card comes first');
     await page.click('[data-a="flip"] >> nth=0');
-    assert.deepEqual(await page.$$eval('.rvans button', bs => bs.map(b => b.textContent)), ['Againtoday', 'Got ittomorrow']);
+    assert.deepEqual(await page.$$eval('.rvans button', bs => bs.map(b => b.textContent)), ['Againtoday', 'Got it2 days']);
     await page.click('[data-a="rv-again"]');
     assert.match(await page.textContent('#rvLeft'), /11 cards left/, 'Again: the card comes back later in this session');
     // The rest with the keyboard
     for (let i = 0; i < 11; i++) { await page.keyboard.press(' '); await page.keyboard.press('2'); }
-    assert.match(await page.textContent('#rvCount'), /Done for today\. Next review tomorrow: 13 cards\./);
+    assert.match(await page.textContent('#rvCount'), /Done for today\. Next review in 2 days: 13 cards\./);
     assert.match(await page.textContent('.rvstreak'), /1 day in a row/);
     st = await page.evaluate(() => ({ srs: S.srs, rv: S.rv, boxes: S.boxes }));
     assert.equal(st.rv.newN, 10); assert.equal(st.rv.last, td);
     assert.equal(Object.keys(st.srs).length, 13);
-    assert.ok(Object.values(st.srs).every(s => s.d === td + 1));
+    assert.ok(Object.values(st.srs).every(s => s.d === td + 2), 'FSRS: every card here comes back in 2 days');
     assert.equal(st.boxes['2'], 1, 'boxes follow the review answers');
     assert.equal(await page.textContent('[data-f="review"]'), 'Review');
 
@@ -155,8 +199,8 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await page.waitForSelector('#rvCount');
     assert.match(await page.textContent('#rvCount'), /Done for today/);
 
-    // Next day (move every date one day back): 13 due, and the last 5 new Starter cards, streak grows after one answer
-    await page.evaluate(() => { for (const k in S.srs) S.srs[k].d--; S.rv.last--; S.rv.newDay--; save(); render(); });
+    // Next day (move the streak one day back and every card's date two, so all 13 are due): the last 5 new Starter cards, streak grows after one answer
+    await page.evaluate(() => { for (const k in S.srs) { S.srs[k].d -= 2; S.srs[k].lr -= 2; } S.rv.last--; S.rv.newDay--; save(); render(); });
     assert.match(await page.textContent('#rvCount'), /13 cards due today · 5 new/);
     await page.click('[data-a="rv-start"]');
     await answer(page, 'rv-good');
@@ -177,6 +221,14 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     assert.deepEqual(await page.evaluate(() => S.rv.books), ['starter', 'npcr']);
     assert.match(await page.textContent('.rvhome'), /From: Starter, NPCR vocabulary/);
     assert.match(await page.textContent('#rvCount'), /12 cards due today · 5 new/, 'no new cards used yet today');
+    // How much to remember (FSRS target): 90% by default, 95% gives shorter gaps
+    await page.selectOption('#rvRet', '0.95');
+    assert.equal(await page.evaluate(() => S.rv.ret), 0.95);
+    assert.equal(await page.evaluate(() => document.getElementById('rvRet').value), '0.95');
+    // A copy of the schedule as it was before FSRS is kept once on the device
+    const copy = await page.evaluate(async () => { const db = await idb(); return new Promise(r => { const q = db.transaction('kv').objectStore('kv').get('sm2' + SUF()); q.onsuccess = () => r(q.result); }); });
+    assert.ok(copy && copy.t && copy.srs, 'SM-2 copy kept');
+    assert.equal(typeof (await page.evaluate(() => S.rv.fsrs)), 'number');
     await page.click('[data-a="rv-start"]');
     await page.click('[data-a="flip"] >> nth=0');
     assert.deepEqual(await page.$$eval('.rvans button', bs => bs.map(b => b.textContent.replace(/\d+ days?|today|tomorrow|\d+ weeks?/, ''))), ['Again', 'Hard', 'Got it', 'Easy']);
