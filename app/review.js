@@ -1,17 +1,60 @@
 /* Fānyì 73: Daily review (spaced repetition).
-   Every card you have studied gets a next review date. "Got it" pushes the date further out each time
-   (1 day, 3 days, about a week, two weeks, a month…); "Again" brings the card back today. This is a simple form
-   of the SM-2 method that Anki uses.
+   Every card you have studied gets a next review date, chosen with FSRS (the Free Spaced Repetition Scheduler, the
+   method Anki uses): for each card it keeps how strongly you remember it (stability, in days) and how hard it is for
+   you (difficulty, 1–10), and brings it back on the day you would still have a 90% chance (or the chosen target) to
+   remember it. "Again" brings the card back today.
+   Cards scheduled before FSRS (SM-2: gap i and ease e) keep their date; at their next answer the gap becomes the
+   stability and the ease becomes the difficulty, so nobody's progress resets. The old fields (d, i, e, r, l, w) stay
+   on every card, so backups, Restore, the two-window join and older copies of the app still read them.
    The schedule lives next to your other progress (S.srs and S.rv), so it is saved, backed up and restored with it.
    The old 0–4 boxes keep working exactly as before: this file only adds dates on top of them.
-   Pure functions only: no screen code, so the maths can be tested on its own. */
+   Pure functions only: no screen code, so the maths can be tested on its own (tests check it against ts-fsrs). */
 (function (root) {
   'use strict';
 
-  const START_EASE = 250;   // the gap grows 2.5 times after each "Got it"
-  const MIN_EASE = 130;
+  const START_EASE = 250;   // SM-2 ease of cards made from boxes (read as difficulty 5)
   const MAX_GAP = 365;      // never wait more than a year
   const BOX_GAP = [0, 1, 3, 7, 14]; // what each old box is worth when the schedule is first made
+  const RETENTION = 0.9;    // default chance to remember a card on its review day
+
+  // FSRS-6 default parameters (open-spaced-repetition, as in ts-fsrs 6.0.1) and its formulas.
+  const W = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614,
+    0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
+  const S_MIN = 0.001, S_MAX = 36500, DECAY = -W[20];
+  const r8 = x => Math.round(x * 1e8) / 1e8, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const FACTOR = r8(Math.exp(Math.log(0.9) / DECAY) - 1);
+  const G = { again: 1, hard: 2, good: 3, easy: 4 };
+  const recall = (t, s) => r8(Math.pow(1 + FACTOR * t / s, DECAY));
+  const initD = g => r8(W[4] - Math.exp((g - 1) * W[5]) + 1);
+  const nextD = (d, g) => clamp(r8(W[7] * initD(4) + (1 - W[7]) * (d + r8(-W[6] * (g - 3) * (10 - d) / 9))), 1, 10);
+  function step(m, t, g) {
+    if (!m) return { s: clamp(W[g - 1], S_MIN, S_MAX), f: clamp(initD(g), 1, 10) };
+    const { s, f: d } = m, r = recall(t, s);
+    let ns;
+    if (t === 0) { const inc = Math.pow(s, -W[19]) * Math.exp(W[17] * (g - 3 + W[18])); ns = r8(clamp(s * (g >= 2 ? Math.max(inc, 1) : inc), S_MIN, S_MAX)); }
+    else if (g === 1) ns = clamp(r8(s / Math.exp(W[17] * W[18])), S_MIN, r8(clamp(W[11] * Math.pow(d, -W[12]) * (Math.pow(s + 1, W[13]) - 1) * Math.exp((1 - r) * W[14]), S_MIN, S_MAX)));
+    else ns = r8(clamp(s * (1 + Math.exp(W[8]) * (11 - d) * Math.pow(s, -W[9]) * (Math.exp((1 - r) * W[10]) - 1) * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1)), S_MIN, S_MAX));
+    return { s: ns, f: nextD(d, g) };
+  }
+  const gapFor = (s, ret) => Math.min(MAX_GAP, Math.max(1, Math.round(s / FACTOR * (Math.pow(ret || RETENTION, 1 / DECAY) - 1))));
+
+  /** A card's memory today, or null for a card that has never been answered.
+      Cards from before FSRS: the gap becomes the stability, the ease the difficulty, counted from the day it was set. */
+  function memory(c, today) {
+    if (!c) return null;
+    if (typeof c.s === 'number' && typeof c.f === 'number') return { s: c.s, f: c.f, t: Math.max(0, today - (c.lr == null ? today : c.lr)) };
+    if (!(c.r > 0) && !(c.i > 0)) return null;
+    const i = Math.max(1, c.i | 0), e = typeof c.e === 'number' ? c.e : START_EASE;
+    return { s: i, f: clamp(5 + (START_EASE - e) * 4.5 / 120, 1, 10), t: Math.max(0, today - (c.d - i)) };
+  }
+
+  /** The gaps in days that each answer would give, from memory state m (FSRS keeps Hard ≤ Got it < Easy). */
+  function gaps(m, ret) {
+    const hard = gapFor(step(m, m ? m.t : 0, 2).s, ret);
+    let good = gapFor(step(m, m ? m.t : 0, 3).s, ret), easy = gapFor(step(m, m ? m.t : 0, 4).s, ret);
+    const h = Math.min(hard, good); good = Math.min(MAX_GAP, Math.max(good, h + 1)); easy = Math.min(MAX_GAP, Math.max(easy, good + 1));
+    return { again: 0, hard: h, good, easy };
+  }
 
   /** Today's date as a whole day number in the phone's own time zone (midnight to midnight). */
   function dayNum(now) {
@@ -42,32 +85,27 @@
     return n;
   }
 
-  /** The next gap in days for each answer, without changing anything (used for the hints under the buttons). */
-  function preview(s) {
-    const r = s ? s.r : 0, i = s ? s.i : 0, e = s ? s.e : START_EASE;
-    const good = r <= 0 ? 1 : r === 1 ? 3 : Math.max(i + 1, Math.round(i * e / 100));
-    return {
-      again: 0,
-      hard: r <= 0 ? 1 : Math.max(i + 1, Math.round(i * 1.2)),
-      good: Math.min(MAX_GAP, good),
-      easy: Math.min(MAX_GAP, r <= 0 ? 4 : Math.max(good + 1, Math.round(good * 1.3)))
-    };
+  /** The next gap in days for each answer, without changing anything (used for the hints under the buttons).
+      today defaults to now; ret = the chance to remember to aim for (0.85, 0.9 or 0.95). */
+  function preview(s, today, ret) {
+    return gaps(memory(s, today == null ? dayNum() : today), ret);
   }
 
   /** Records an answer ('again' | 'hard' | 'good' | 'easy') for one card and returns its new schedule.
       w = when it was answered (seconds), so two copies of the progress (two windows) can be joined card by card. */
-  function grade(srs, id, ans, today, now) {
-    const s = srs[id] || { d: today, i: 0, e: START_EASE, r: 0, l: 0 };
-    const p = preview(srs[id]);
-    if (ans === 'again') {
+  function grade(srs, id, ans, today, now, ret) {
+    const old = srs[id], s = Object.assign({ d: today, i: 0, e: START_EASE, r: 0, l: 0 }, old);
+    const g = G[ans] || 3, m = memory(old, today), next = step(m, m ? m.t : 0, g);
+    if (g === 1) {
       s.l = (s.l || 0) + (s.r > 0 ? 1 : 0);
-      s.r = 0; s.i = 0; s.e = Math.max(MIN_EASE, s.e - 20); s.d = today;
+      s.r = 0; s.i = 0; s.d = today;
     } else {
-      const gap = Math.max(1, p[ans] || p.good);
-      if (ans === 'hard') s.e = Math.max(MIN_EASE, s.e - 15);
-      if (ans === 'easy') s.e = s.e + 15;
+      const gap = Math.max(1, gaps(m, ret)[ans] || 1);
       s.r = (s.r || 0) + 1; s.i = gap; s.d = today + gap;
     }
+    // SM-2's ease follows the difficulty, so an older copy of the app keeps sensible gaps.
+    s.e = Math.round(clamp(START_EASE - (next.f - 5) * 120 / 4.5, 130, 370));
+    s.s = Math.round(next.s * 1e4) / 1e4; s.f = Math.round(next.f * 1e4) / 1e4; s.lr = today;
     s.w = Math.floor((now == null ? Date.now() : now) / 1000);
     srs[id] = s;
     return s;
@@ -141,7 +179,7 @@
     return '1 year';
   }
 
-  const api = { dayNum, seed, preview, grade, isDue, merge, startedBooks, buildQueue, dueCount, markDay, streakNow, gapText, START_EASE };
+  const api = { dayNum, seed, preview, grade, isDue, merge, startedBooks, buildQueue, dueCount, markDay, streakNow, gapText, START_EASE, RETENTION, memory, step, recall, gapFor, W };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.Review = api;
 })(typeof window !== 'undefined' ? window : globalThis);
