@@ -205,7 +205,8 @@
           ]
         }
       ],
-      "legacy": true
+      "legacy": true,
+      "unpublished": true
     },
     {
       "id": "mt-en-zh",
@@ -251,7 +252,8 @@
           ]
         }
       ],
-      "legacy": true
+      "legacy": true,
+      "unpublished": true
     },
     {
       "id": "ocr-v5",

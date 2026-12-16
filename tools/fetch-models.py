@@ -21,14 +21,22 @@ def sha(path):
 
 ONLY = [x for x in os.environ.get('FETCH_ONLY', '').split(',') if x]
 old = {}
-if ONLY:
+try:
     old = {p['id']: p for p in json.load(open(os.path.join(OUT, 'manifest.json'), encoding='utf-8'))['packs']}
+except FileNotFoundError:
+    pass
+if ONLY:
     for i in ONLY: shutil.rmtree(os.path.join(OUT, i), ignore_errors=True)
 else:
     shutil.rmtree(OUT, ignore_errors=True)
 manifest = {'packs': []}
 tmp = os.path.join(ROOT, '.models-tmp'); os.makedirs(tmp, exist_ok=True)
 for p in cfg['packs']:
+    # Old packs (legacy): their files are no longer published, only their manifest entry is kept, so phones that
+    # still have them keep using them until the new packs work (the app removes packs that leave the manifest).
+    if p.get('legacy'):
+        if p['id'] in old: manifest['packs'].append({**old[p['id']], 'name': p['name'], 'legacy': True, 'unpublished': True})
+        continue
     if ONLY and p['id'] not in ONLY:
         if p['id'] in old: manifest['packs'].append({**old[p['id']], 'name': p['name'], **({'legacy': True} if p.get('legacy') else {})})
         continue
