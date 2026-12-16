@@ -294,6 +294,17 @@ test('download all packs, run the speed test, then run it again offline', { time
   const para = await page.evaluate(async () => { await ask1(ASRW, { type: 'mode', mode: 'zh-en' }, 'moded');
     return ask1(ASRW, { type: 'test', url: new URL('voice/test-zh-en.wav', location.href).href, whole: true }, 'test'); });
   assert.equal(para.accurate, false, 'Say it and the plain mode use Paraformer');
+  // Noise: SenseVoice left to guess the language writes Korean ("그."). In 中文 → EN it is told to expect Chinese, and
+  // Korean or Japanese letters are never passed on (Paraformer's words are used instead).
+  const noisy = await page.evaluate(async () => {
+    let x = 12345; const rnd = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const a = new Float32Array(32000); for (let i = 0; i < a.length; i++) a[i] = (rnd() * 2 - 1) * 0.034;
+    const out = {};
+    for (const mode of ['zh-en', 'auto']) { await ask1(ASRW, { type: 'mode', mode, accurate: true }, 'moded'); out[mode] = (await ask1(ASRW, { type: 'recognise', id: 'n' + mode, samples: a, whole: true }, 'recognised')).text; }
+    await ask1(ASRW, { type: 'mode', mode: 'zh-en' }, 'moded');
+    return out;
+  });
+  for (const t of Object.values(noisy)) assert.doesNotMatch(t, /[\u3040-\u30ff\uac00-\ud7af]/, JSON.stringify(noisy));
   // If the microphone is taken away while listening, the screen says so and the Start button comes back
   await page.click('[data-a="live-go"]');
   await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });

@@ -93,13 +93,31 @@ async function loadSense() {
       if (!b) return false;
       M.FS.writeFile('/sv/' + f, new Uint8Array(await b.arrayBuffer()));
     }
-    recSv = new OfflineRecognizer({ featConfig: { sampleRate: RATE, featureDim: 80 }, modelConfig: { senseVoice: { model: '/sv/model.int8.onnx',
-      language: 'auto', useInverseTextNormalization: 1 }, tokens: '/sv/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
+    svLang = svLangFor(mode);
+    recSv = new OfflineRecognizer(svConfig(svLang), M);
   } finally {
     for (const f of SV) { try { M.FS.unlink('/sv/' + f); } catch (e) {} }
     try { M.FS.rmdir('/sv'); } catch (e) {}
   }
   return true;
+}
+// SenseVoice is told which language to expect: in 中文 → EN it is Chinese, so noise or unclear speech isn't written
+// as Korean, Japanese or English words. Auto lets it decide.
+let svLang = 'auto';
+const svLangFor = (m) => m === 'zh-en' ? 'zh' : m === 'en-zh' ? 'en' : 'auto';
+const svConfig = (language) => ({ featConfig: { sampleRate: RATE, featureDim: 80 }, modelConfig: { senseVoice: { model: '/sv/model.int8.onnx',
+  language, useInverseTextNormalization: 1 }, tokens: '/sv/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } });
+function svSetLang() { const l = svLangFor(mode); if (recSv && l !== svLang) { try { recSv.setConfig(svConfig(l)); svLang = l; } catch (e) {} } }
+const OTHER = /[\u3040-\u30ff\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;   // Japanese kana, Korean hangul
+/** SenseVoice's sentence, unless it looks wrong next to Paraformer's: Korean/Japanese letters (noise), or English
+    words in 中文 → EN where Paraformer heard only Chinese. Then Paraformer's words are used (punctuated later). */
+function senseChecked(samples) {
+  const t = sense(samples);
+  const bad = !/[\u3400-\u9fffA-Za-z0-9]/.test(t) || OTHER.test(t);
+  if (!bad && !(mode === 'zh-en' && /[A-Za-z]{2}/.test(t))) return t;
+  const p = read(rec, samples);
+  if (bad || !/[A-Za-z]/.test(p)) return null;
+  return t;
 }
 function dropSense() { if (recSv) { try { recSv.free(); } catch (e) {} recSv = null; } }
 /** A finished sentence read by SenseVoice, timed: if the phone is too slow for it, go back to Paraformer. */
@@ -139,8 +157,10 @@ function read(r, samples) {
 /** Reads speech. whole = a finished sentence (not the words so far), which the accurate model may read. */
 function recognise(samples, whole) {
   if (recEn && mode === 'en-zh') return read(recEn, samples);
-  usedSv = !!(whole && recSv && accurate);
-  const t = usedSv ? sense(samples) : read(rec, samples);
+  let t = null;
+  if (whole && recSv && accurate) t = senseChecked(samples);
+  usedSv = t !== null;
+  if (t === null) t = read(rec, samples);
   // Auto: Paraformer heard English, so read the same words again with the English model.
   if (recEn && mode === 'auto' && t && english(t)) { usedSv = false; return read(recEn, samples) || t; }
   return t;
@@ -204,7 +224,7 @@ onmessage = async (e) => {
     else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, ptext: flushSv ? undefined : punctuate(text), segs: flushed }); flushed = []; }
     else if (m.type === 'punct') postMessage({ type: 'punct', ok: await loadPunct() });
     else if (m.type === 'mode') {
-      mode = m.mode || 'zh-en'; accurate = !!m.accurate;
+      mode = m.mode || 'zh-en'; accurate = !!m.accurate; svSetLang();
       if (mode !== 'zh-en' && rec) await loadEnglish().catch(() => {});
       if (accurate && rec) await loadSense().catch(() => {});
       postMessage({ type: 'moded', mode, english: !!recEn, accurate: !!(recSv && accurate) });
