@@ -1,7 +1,9 @@
 // Copies the offline voice engines into the site at build time, from pinned npm packages:
 // - sherpa-onnx (Apache-2.0): streaming speech recognition compiled to WebAssembly. Its JavaScript glue was built
 //   for Node, so two Node-only parts are switched off for the browser (see patchSherpa).
-// - @huggingface/transformers (Apache-2.0) with onnxruntime-web (MIT): runs the OPUS-MT translation models.
+// - @huggingface/transformers (Apache-2.0) with onnxruntime-web (MIT): runs the old OPUS-MT translation models.
+// - @browsermt/bergamot-translator (MPL-2.0): Firefox's offline translation engine, for the Firefox translation models.
+//   Its WebAssembly file is the "tr-engine" pack; its loader goes into voice/bergamot-glue.js.
 // Large .wasm files go into models/engine/ and are listed in models/manifest.json as the "engine" pack, so the app
 // downloads them with the voice packs and keeps them on the device.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync, existsSync } from 'node:fs';
@@ -30,6 +32,10 @@ export function buildVoice(out) {
   copyFileSync(new URL('onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs', nm), `${out}/voice/ort-wasm-simd-threaded.asyncify.mjs`);
   // Camera reading uses the same runtime (and the same ort.wasm) directly, through its WebGPU + WebAssembly loader.
   copyFileSync(new URL('onnxruntime-web/dist/ort.webgpu.min.mjs', nm), `${out}/voice/ort.webgpu.min.mjs`);
+  copyFileSync(new URL('@browsermt/bergamot-translator/worker/bergamot-translator-worker.js', nm), `${out}/voice/bergamot-glue.js`);
+  mkdirSync(`${out}/models/tr-engine`, { recursive: true });
+  const bwasm = read('@browsermt/bergamot-translator/worker/bergamot-translator-worker.wasm');
+  writeFileSync(`${out}/models/tr-engine/bergamot.wasm`, bwasm);
   const engine = [
     ['sherpa-onnx.wasm', 'sherpa-onnx/sherpa-onnx-wasm-nodejs.wasm'],
     ['ort.wasm', 'onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm'],
@@ -42,7 +48,12 @@ export function buildVoice(out) {
   const mf = `${out}/models/manifest.json`;
   const manifest = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { packs: [] };
   const ver = (p) => JSON.parse(read(p + '/package.json')).version;
-  manifest.packs = manifest.packs.filter(p => p.id !== 'engine');
+  manifest.packs = manifest.packs.filter(p => p.id !== 'engine' && p.id !== 'tr-engine');
+  const bsha = createHash('sha256').update(bwasm).digest('hex');
+  const at = manifest.packs.findIndex(p => p.id === 'tr-zh-en');
+  manifest.packs.splice(at < 0 ? manifest.packs.length : at, 0, { id: 'tr-engine',
+    name: 'Translation engine (Firefox)', license: 'MPL-2.0', credit: `Bergamot translator ${ver('@browsermt/bergamot-translator')} (Mozilla, Firefox Translations)`,
+    source: 'npm', revision: bsha.slice(0, 16), bytes: bwasm.length, files: [{ name: 'bergamot.wasm', bytes: bwasm.length, sha256: bsha }] });
   manifest.packs.unshift({ id: 'engine', name: 'Voice engine (needed by all packs)', license: 'Apache-2.0 / MIT',
     credit: `sherpa-onnx ${ver('sherpa-onnx')}, onnxruntime-web ${ver('onnxruntime-web')}`, source: 'npm', revision: '',
     bytes: engine.reduce((a, f) => a + f.bytes, 0), files: engine });

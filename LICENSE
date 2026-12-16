@@ -19,7 +19,9 @@ Third-party parts keep their own licences, which this notice does not change:
 pdf.js (Apache-2.0), mammoth (BSD-2-Clause), Hanzi Writer and hanzi-writer-data
 (MIT; character data from the Arphic Public License fonts), Noto Serif SC (SIL
 Open Font License 1.1), CC-CEDICT (CC BY-SA 4.0), onnxruntime-web (MIT),
-transformers.js (Apache-2.0), sherpa-onnx (Apache-2.0), the Anthropic SDK (MIT)
+transformers.js (Apache-2.0), sherpa-onnx (Apache-2.0), the Anthropic SDK (MIT),
+the Bergamot translator from Firefox Translations (MPL-2.0; voice/bergamot-glue.js
+is published unchanged, source at https://github.com/browsermt/bergamot-translator)
 and the speech, translation and text-reading models listed in tools/models.json,
 each under its own licence.
 
