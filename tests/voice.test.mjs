@@ -21,7 +21,7 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 
 test('every voice pack file in the manifest is in the built site with the right size', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'asr-en', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'asr-en', 'asr-sv', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
   // The old translator is kept online only for phones that have it, and is never offered for download.
   assert.deepEqual(m.packs.filter(p => p.legacy).map(p => p.id), ['mt-zh-en', 'mt-en-zh']);
   for (const p of m.packs) {
@@ -85,7 +85,7 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
   await page.click('[data-a="vp-all"]');
-  await page.waitForFunction(() => VP.list.filter(x => !x.legacy).length === 9 && VP.list.every(x => x.current === !x.legacy) && !VP.busy, null, { timeout: 600000 });
+  await page.waitForFunction(() => VP.list.filter(x => !x.legacy).length === 10 && VP.list.every(x => x.current === !x.legacy) && !VP.busy, null, { timeout: 600000 });
   assert.equal(await page.$$eval('[data-a="vp-get"]', l => l.length), 0, 'old packs are not offered');
   assert.equal(await page.evaluate(() => VP.err), '');
 
@@ -98,6 +98,10 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.match(log, /Done/, log);
   assert.match(log, /international relations/i, log);
   assert.match(log, /国际关系/, log);
+  assert.match(log, /Accurate Chinese: [\d.]+ s recognised[^\n]*\n  heard: 昨天是/, log);
+  // The two speech models show as one speech pack.
+  assert.equal(await page.$$eval('#voiceBox .dname', l => l.filter(d => /Speech recognition \(Chinese \+ English, with accurate Chinese\)/.test(d.textContent)).length), 1);
+  assert.doesNotMatch(await page.textContent('#voiceBox'), /SenseVoice, part of/);
 
   // Airplane mode: everything must come from the device.
   await ctx.setOffline(true);
@@ -279,6 +283,17 @@ test('download all packs, run the speed test, then run it again offline', { time
   // With the punctuation pack, Chinese speech gets ，。？ (the words heard stay as they were, for Say it).
   assert.ok(heard.some(l => l[0] === 'zh' && /[，。？]/.test(l[1])), JSON.stringify(heard));
   assert.equal(await page.evaluate(() => ask1(ASRW, { type: 'punctuate', id: 'p1', text: '这件衣服多少钱太贵了能便宜点吗' }, 'punctuated').then(d => d.text)), '这件衣服多少钱？太贵了，能便宜点吗？');
+  // The speech pack includes SenseVoice: on a phone with enough memory the interpreter reads each finished sentence
+  // with it (its own punctuation); Paraformer still gives the words while speaking, and Say it never uses SenseVoice.
+  assert.deepEqual(await page.evaluate(() => IP.modeMsg()), { type: 'mode', mode: 'auto', accurate: true });
+  const sv = await page.evaluate(async () => { const m = await ask1(ASRW, { type: 'mode', mode: 'zh-en', accurate: true }, 'moded');
+    const t = await ask1(ASRW, { type: 'test', url: new URL('voice/test-zh-en.wav', location.href).href, whole: true }, 'test'); return { m, t }; });
+  assert.equal(sv.m.accurate, true); assert.equal(sv.t.accurate, true);
+  assert.match(sv.t.text, /^昨天是.*。/, sv.t.text);
+  console.log('SenseVoice heard:', sv.t.text, Math.round(sv.t.ms), 'ms for', sv.t.seconds, 's');
+  const para = await page.evaluate(async () => { await ask1(ASRW, { type: 'mode', mode: 'zh-en' }, 'moded');
+    return ask1(ASRW, { type: 'test', url: new URL('voice/test-zh-en.wav', location.href).href, whole: true }, 'test'); });
+  assert.equal(para.accurate, false, 'Say it and the plain mode use Paraformer');
   // If the microphone is taken away while listening, the screen says so and the Start button comes back
   await page.click('[data-a="live-go"]');
   await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });
@@ -304,7 +319,7 @@ test('a phone with the old translator keeps it until the new one is downloaded a
   // As if the old translator packs had been downloaded before this update (their files are not needed for this test).
   await page.evaluate(async () => { for (const p of VP.list.filter(p => p.legacy)) await VoiceStore.putPack(p.id, { id: p.id, revision: p.revision, bytes: p.bytes, at: Date.now() }); await voiceRefresh(); });
   assert.equal(await page.evaluate(() => oldReady() && !trReady() && intReady()), true);
-  assert.deepEqual(await page.$$eval('[data-a="vp-get"]', l => l.map(b => b.dataset.p)), ['punct', 'asr-en', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'ocr-v5', 'strokes'], 'old packs are never offered');
+  assert.deepEqual(await page.$$eval('[data-a="vp-get"]', l => l.map(b => b.dataset.p)), ['asr-sv', 'punct', 'asr-en', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'ocr-v5', 'strokes'], 'old packs are never offered; the speech pack offers only its missing part');
   assert.match(await page.textContent('#voiceBox'), /In use until the new translator is downloaded/);
   // The Interpreter still works with the old translator, and offers the new one.
   await page.click('#tab-int');

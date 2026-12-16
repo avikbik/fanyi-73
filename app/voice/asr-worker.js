@@ -8,7 +8,12 @@
    (text stays exactly as heard, for Say it). {type:'punct'} loads the pack after it has been downloaded.
    With the English speech pack (Moonshine), {type:'mode', mode} sets how speech is read: 'en-zh' reads it all as
    English with Moonshine; 'auto' reads with Paraformer first and reads again with Moonshine when it heard English;
-   anything else (the default, also for Say it) uses Paraformer only. {type:'english'} loads the pack after download. */
+   anything else (the default, also for Say it) uses Paraformer only. {type:'english'} loads the pack after download.
+   With the accurate Chinese model (SenseVoice, downloaded with the speech pack), {type:'mode', mode, accurate:true} makes
+   the interpreter read each finished sentence again with SenseVoice (with its own punctuation); the words shown while
+   someone is still speaking stay with fast Paraformer. Phones short of memory never send accurate, and if SenseVoice
+   turns out too slow on a phone (two sentences in a row taking over 0.8 s per second of speech) the worker goes back
+   to Paraformer and says so with {type:'slow'}. Say it never uses it. */
 'use strict';
 // The Emscripten glue was built for Node and asks for its "path" module; this is a small browser version of it.
 const pathShim = (() => {
@@ -28,6 +33,7 @@ const PACK = 'asr-para', FILES = ['model.int8.onnx', 'tokens.txt', 'silero_vad.o
 const RATE = 16000, WIN = 512, PARTIAL_EVERY = 1.5 * RATE, MAX_PARTIAL = 10 * RATE;
 const HAN = /[\u3400-\u9fff]/g;
 let M = null, rec = null, vad = null, flushed = [], punc = null, recEn = null, mode = 'zh-en';
+let recSv = null, accurate = false, slowRuns = 0, tooSlow = false, usedSv = false;
 let rest = new Float32Array(0);       // samples waiting to fill one VAD window
 let speech = [], speechLen = 0, sinceInterim = 0, wasSpeaking = false;
 
@@ -48,6 +54,7 @@ async function init() {
   vad = newVad();
   await loadPunct().catch(() => {});
   if (mode === 'en-zh' || mode === 'auto') await loadEnglish().catch(() => {});
+  if (accurate) await loadSense().catch(() => {});
   return performance.now() - t0;
 }
 // English speech (Moonshine tiny), from its own pack if it is on the phone. Loaded only when the interpreter can hear
@@ -72,6 +79,35 @@ async function loadEnglish() {
     try { M.FS.rmdir('/en'); } catch (e) {}
   }
   return true;
+}
+// Accurate Chinese (SenseVoice small), from its pack if it is on the phone. Loaded only for the interpreter on phones
+// with enough memory.
+const SV = ['model.int8.onnx', 'tokens.txt'];
+async function loadSense() {
+  if (recSv || !M || tooSlow) return !!recSv;
+  if (!(await VoiceStore.getPack('asr-sv'))) return false;
+  try { M.FS.mkdir('/sv'); } catch (e) {}
+  try {
+    for (const f of SV) {
+      const b = await VoiceStore.getFile('asr-sv/' + f);
+      if (!b) return false;
+      M.FS.writeFile('/sv/' + f, new Uint8Array(await b.arrayBuffer()));
+    }
+    recSv = new OfflineRecognizer({ featConfig: { sampleRate: RATE, featureDim: 80 }, modelConfig: { senseVoice: { model: '/sv/model.int8.onnx',
+      language: 'auto', useInverseTextNormalization: 1 }, tokens: '/sv/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } }, M);
+  } finally {
+    for (const f of SV) { try { M.FS.unlink('/sv/' + f); } catch (e) {} }
+    try { M.FS.rmdir('/sv'); } catch (e) {}
+  }
+  return true;
+}
+function dropSense() { if (recSv) { try { recSv.free(); } catch (e) {} recSv = null; } }
+/** A finished sentence read by SenseVoice, timed: if the phone is too slow for it, go back to Paraformer. */
+function sense(samples) {
+  const t0 = performance.now(), t = read(recSv, samples), ms = performance.now() - t0;
+  if (samples.length >= RATE && ms > 0.8 * samples.length / RATE * 1000) { if (++slowRuns >= 2) { tooSlow = true; dropSense(); postMessage({ type: 'slow' }); } }
+  else slowRuns = 0;
+  return t;
 }
 const LAT = /[A-Za-z]/g;
 /** Mostly English? (Same rule as the interpreter: a Chinese character counts as about a word.) */
@@ -100,11 +136,13 @@ function read(r, samples) {
   const s = r.createStream(); s.acceptWaveform(RATE, samples); r.decode(s);
   const t = r.getResult(s).text; s.free(); return t.trim();
 }
-function recognise(samples) {
+/** Reads speech. whole = a finished sentence (not the words so far), which the accurate model may read. */
+function recognise(samples, whole) {
   if (recEn && mode === 'en-zh') return read(recEn, samples);
-  const t = read(rec, samples);
+  usedSv = !!(whole && recSv && accurate);
+  const t = usedSv ? sense(samples) : read(rec, samples);
   // Auto: Paraformer heard English, so read the same words again with the English model.
-  if (recEn && mode === 'auto' && t && english(t)) return read(recEn, samples) || t;
+  if (recEn && mode === 'auto' && t && english(t)) { usedSv = false; return read(recEn, samples) || t; }
   return t;
 }
 function resample(x, from) {
@@ -117,8 +155,8 @@ function joined() { const a = new Float32Array(speechLen); let o = 0; for (const
 function finals() {
   while (!vad.isEmpty()) {
     const seg = vad.front(); vad.pop();
-    const text = recognise(seg.samples);
-    if (text) postMessage({ type: 'final', text, ptext: punctuate(text), samples: Float32Array.from(seg.samples) });
+    const text = recognise(seg.samples, true);
+    if (text) postMessage({ type: 'final', text, ptext: usedSv ? undefined : punctuate(text), samples: Float32Array.from(seg.samples) });
     speech = []; speechLen = 0; sinceInterim = 0;
   }
 }
@@ -138,21 +176,22 @@ function feed(samples) {
     sinceInterim = 0; const t = recognise(joined()); if (t) postMessage({ type: 'partial', text: t });
   }
 }
+let flushSv = false;
 function flush() {
-  vad.flush(); let text = ''; const segs = [];
-  while (!vad.isEmpty()) { const seg = vad.front(); vad.pop(); const t = recognise(seg.samples); if (t) { text += (text ? ' ' : '') + t; segs.push({ text: t, samples: Float32Array.from(seg.samples) }); } }
+  vad.flush(); let text = ''; const segs = []; flushSv = false;
+  while (!vad.isEmpty()) { const seg = vad.front(); vad.pop(); const t = recognise(seg.samples, true); if (t) { flushSv = flushSv || usedSv; text += (text ? ' ' : '') + t; segs.push({ text: t, samples: Float32Array.from(seg.samples) }); } }
   vad.free(); vad = newVad(); rest = new Float32Array(0); speech = []; speechLen = 0; sinceInterim = 0; wasSpeaking = false;
   flushed = segs;
   return text;
 }
 
-async function test(url) {
+async function test(url, whole) {
   const buf = await (await fetch(url)).arrayBuffer();
   const pcm = new Int16Array(buf, 44), f32 = Float32Array.from(pcm, x => x / 32768);
   const t0 = performance.now(), out = [];
   const v = newVad();
-  for (let i = 0; i + WIN <= f32.length; i += WIN) { v.acceptWaveform(f32.subarray(i, i + WIN)); while (!v.isEmpty()) { const g = v.front(); v.pop(); out.push(recognise(g.samples)); } }
-  v.flush(); while (!v.isEmpty()) { const g = v.front(); v.pop(); out.push(recognise(g.samples)); }
+  for (let i = 0; i + WIN <= f32.length; i += WIN) { v.acceptWaveform(f32.subarray(i, i + WIN)); while (!v.isEmpty()) { const g = v.front(); v.pop(); out.push(recognise(g.samples, whole)); } }
+  v.flush(); while (!v.isEmpty()) { const g = v.front(); v.pop(); out.push(recognise(g.samples, whole)); }
   v.free();
   return { seconds: f32.length / RATE, ms: performance.now() - t0, text: out.filter(Boolean).join(' / ') };
 }
@@ -162,12 +201,17 @@ onmessage = async (e) => {
   try {
     if (m.type === 'init') postMessage({ type: 'ready', ms: await init() });
     else if (m.type === 'audio') feed(resample(m.samples, m.rate || RATE));
-    else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, ptext: punctuate(text), segs: flushed }); flushed = []; }
+    else if (m.type === 'flush') { const text = flush(); postMessage({ type: 'flushed', text, ptext: flushSv ? undefined : punctuate(text), segs: flushed }); flushed = []; }
     else if (m.type === 'punct') postMessage({ type: 'punct', ok: await loadPunct() });
-    else if (m.type === 'mode') { mode = m.mode || 'zh-en'; if (mode !== 'zh-en' && rec) await loadEnglish().catch(() => {}); postMessage({ type: 'moded', mode, english: !!recEn }); }
+    else if (m.type === 'mode') {
+      mode = m.mode || 'zh-en'; accurate = !!m.accurate;
+      if (mode !== 'zh-en' && rec) await loadEnglish().catch(() => {});
+      if (accurate && rec) await loadSense().catch(() => {});
+      postMessage({ type: 'moded', mode, english: !!recEn, accurate: !!(recSv && accurate) });
+    }
     else if (m.type === 'english') postMessage({ type: 'english', ok: await loadEnglish() });
-    else if (m.type === 'recognise') postMessage({ type: 'recognised', id: m.id, text: recognise(m.samples), ptext: undefined });
+    else if (m.type === 'recognise') postMessage({ type: 'recognised', id: m.id, text: recognise(m.samples, m.whole), ptext: undefined });
     else if (m.type === 'punctuate') postMessage({ type: 'punctuated', id: m.id, text: punctuate(m.text) || m.text });
-    else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url)) });
+    else if (m.type === 'test') postMessage({ type: 'test', ...(await test(m.url, m.whole)), accurate: !!(m.whole && recSv && accurate) });
   } catch (err) { postMessage({ type: 'error', message: String(err && err.message || err) }); }
 };

@@ -96,15 +96,15 @@
   const lowMemory = () => typeof navigator !== 'undefined' && (isIOS() || (navigator.deviceMemory || 8) <= 4);
 
   class Interpreter {
-    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory() }) {
-      Object.assign(this, { asr, mt, mode, on, lazy, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
+    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = !lowMemory() }) {
+      Object.assign(this, { asr, mt, mode, on, lazy, accurate, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
       this._msg = (e) => this._asrEvent(e.data);
     }
     async prepare(dirs) {
       const t0 = Date.now();
       if (!this.ready.asr) { this.on({ type: 'status', text: 'Loading speech recognition…' }); await request(this.asr, { type: 'init' }, 'ready'); this.ready.asr = true; }
       // Tell the speech worker which languages to listen for (it uses the English speech pack when English is expected).
-      this.asr.postMessage({ type: 'mode', mode: this.asrMode() });
+      this.asr.postMessage(this.modeMsg());
       for (const d of dirs || (this.mode === 'auto' ? (this.lazy ? ['zh-en'] : ['zh-en', 'en-zh']) : [this.mode])) {
         if (this.ready[d]) continue;
         this.on({ type: 'status', text: `Loading translation ${d === 'zh-en' ? 'Chinese → English' : 'English → Chinese'}…` });
@@ -112,7 +112,10 @@
       }
       return Date.now() - t0;
     }
-    setMode(mode) { const ch = mode !== this.mode; this.mode = mode; if (ch && this.ready.asr) this.asr.postMessage({ type: 'mode', mode: this.asrMode() }); }
+    setMode(mode) { const ch = mode !== this.mode; this.mode = mode; if (ch && this.ready.asr) this.asr.postMessage(this.modeMsg()); }
+    /** What the speech worker is told: which languages to expect, and whether to use the accurate Chinese model
+        (SenseVoice; not on phones short of memory, where it could make the page restart). */
+    modeMsg() { return { type: 'mode', mode: this.asrMode(), accurate: this.accurate }; }
     /** On phones short of memory (iPhones, 4 GB Android), Auto doesn't load the English speech model as well; EN → 中文 does. */
     asrMode() { return this.mode === 'auto' && this.lazy ? 'zh-en' : this.mode; }
     /** Feed one sentence of text as if it had been heard (for typing and tests). */
@@ -138,6 +141,7 @@
       if (d.type === 'partial') this.on({ type: 'partial', text: d.text });
       else if (d.type === 'final') { this.on({ type: 'partial', text: '' }); this._final(d.ptext || d.text); }
       else if (d.type === 'error') this.on({ type: 'error', message: d.message });
+      else if (d.type === 'slow') this.on({ type: 'slow' });
     }
     /** A very short piece ("四十多年来") is held briefly and joined to the next one, so whole sentences are translated. */
     _final(text) {
