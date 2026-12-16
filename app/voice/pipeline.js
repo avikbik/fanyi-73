@@ -70,17 +70,21 @@
       const h = (e) => { const d = e.data;
         if (d.type === 'error' && (!msg.id || d.id === msg.id)) { done(); rej(new Error(d.message)); }
         else if (d.type === want && (!msg.id || d.id === msg.id)) { done(); res(d); } };
-      const crash = (e) => { if (e && e.data !== undefined) return; done(); if (e && e.preventDefault) e.preventDefault(); rej(new Error('The translator stopped working. Try again.')); };
-      if (ms) timer = setTimeout(() => { done(); rej(new Error('The translation took too long. Try again.')); }, ms);
+      const crash = (e) => { if (e && e.data !== undefined) return; done(); if (e && e.preventDefault) e.preventDefault(); const er = new Error('The translator stopped working. Try again.'); er.code = 'crash'; rej(er); };
+      if (ms) timer = setTimeout(() => { done(); const er = new Error('The translation took too long. Try again.'); er.code = 'timeout'; rej(er); }, ms);
       w.addEventListener('message', h); w.addEventListener('error', crash); w.postMessage(msg);
     });
   }
   // Longest waits: loading a model (slow phones need 10–30 s) and translating one sentence.
   const LOAD_MS = 120000, TRANSLATE_MS = 30000;
 
+  // A translator that crashes or hangs is replaced by a fresh one at most this many times in a row (no success between).
+  const MAX_RESTARTS = 3;
+
   /**
-   * new Interpreter({asr, mt, mode, on}) — asr and mt are the two workers; on(event) receives:
+   * new Interpreter({asr, mt, mode, on, makeMt}) — makeMt() gives a fresh translation worker after a crash — asr and mt are the two workers; on(event) receives:
    *  {type:'status', text} · {type:'partial', text} · {type:'line', line} (new or updated line) · {type:'error', message}
+   *  · {type:'mt-restart', mt} (the old translation worker was stopped and this new one replaces it)
    * A line is {n, heard, lang, dir, src, out, state:'translating'|'done'|'failed', ms, waited}.
    */
   /** Longest translation allowed for a piece of text: about twice the Chinese characters or three times the English
@@ -101,8 +105,8 @@
     try { return !localStorage.getItem('fanyi-sv-off'); } catch (e) { return true; } };
 
   class Interpreter {
-    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = accurateOK() }) {
-      Object.assign(this, { asr, mt, mode, on, lazy, accurate, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
+    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = accurateOK(), makeMt = null, translateMs = TRANSLATE_MS, loadMs = LOAD_MS }) {
+      Object.assign(this, { asr, mt, mode, on, lazy, accurate, makeMt, translateMs, loadMs, restarts: 0, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
       this._msg = (e) => this._asrEvent(e.data);
     }
     async prepare(dirs) {
@@ -133,13 +137,43 @@
       this.queue = this.queue.then(async () => {
         line.waited = Date.now() - line.at;
         try {
-          if (!this.ready[dir]) { await request(this.mt, { type: 'init', dir }, 'ready', LOAD_MS); this.ready[dir] = true; }
-          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n, dir, text: src, max: maxTokens(src, dir) }, 'result', TRANSLATE_MS);
+          const r = await this._translate(line, dir, src);
           Object.assign(line, { out: r.text, ms: r.ms, state: 'done' });
         } catch (e) { Object.assign(line, { out: '', state: 'failed', error: String(e && e.message || e) }); }
         this.on({ type: 'line', line });
       });
       return line;
+    }
+    /** Translates one line. If the translation worker crashed or hung, it is stopped, a fresh one is started
+        (the model is loaded again) and the line is tried once more, so later lines are not stuck behind a dead worker. */
+    async _translate(line, dir, src) {
+      for (let tryNo = 0; ; tryNo++) {
+        try {
+          if (!this.ready[dir]) { await request(this.mt, { type: 'init', dir }, 'ready', this.loadMs); this.ready[dir] = true; }
+          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n + (tryNo ? 'r' + tryNo : ''), dir, text: src, max: maxTokens(src, dir) }, 'result', this.translateMs);
+          if (tryNo && this.live) this.on({ type: 'status', text: 'Listening' });
+          this.restarts = 0;
+          return r;
+        } catch (e) {
+          if (tryNo > 0 || !(e && (e.code === 'crash' || e.code === 'timeout')) || !this.restartMt()) throw e;
+          line.retried = true;
+        }
+      }
+    }
+    /** Stops the translation worker and starts a new one. False when that isn't possible (or it keeps failing). */
+    restartMt() {
+      if (!this.makeMt || this.restarts >= MAX_RESTARTS) return false;
+      this.restarts++;
+      try { this.mt.terminate(); } catch (e) {}
+      let w;
+      try { w = this.makeMt(); } catch (e) { return false; }
+      if (!w) return false;
+      this.mt = w;
+      // Models must be loaded again in the new worker.
+      for (const k of Object.keys(this.ready)) if (k !== 'asr') delete this.ready[k];
+      this.on({ type: 'status', text: 'The translator stopped. Restarting it…' });
+      this.on({ type: 'mt-restart', mt: w });
+      return true;
     }
     _asrEvent(d) {
       if (!this.live) return;
