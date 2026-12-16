@@ -31,7 +31,10 @@ test('Published files: licence, copyright notice, compressed code and a content 
   const js = [...readdirSync(SITE).filter(f => f.endsWith('.js')).map(f => join(SITE, f)),
     ...readdirSync(join(SITE, 'voice')).filter(f => /\.m?js$/.test(f)).map(f => join(SITE, 'voice', f))];
   assert.ok(js.length > 15);
-  for (const f of js) assert.ok(readFileSync(f, 'utf8').startsWith('/*! Fanyi 73 (c) Bikash Thapa. All rights reserved.'), f);
+  // Firefox's translation engine loader (MPL-2.0) is published unchanged under its own licence.
+  const glue = join(SITE, 'voice', 'bergamot-glue.js');
+  assert.equal(readFileSync(glue, 'utf8'), readFileSync('node_modules/@browsermt/bergamot-translator/worker/bergamot-translator-worker.js', 'utf8'));
+  for (const f of js.filter(f => f !== glue)) assert.ok(readFileSync(f, 'utf8').startsWith('/*! Fanyi 73 (c) Bikash Thapa. All rights reserved.'), f);
   assert.ok(readFileSync(join(SITE, 'hub.js'), 'utf8').split('\n').length < 5, 'hub.js is compressed');
 });
 

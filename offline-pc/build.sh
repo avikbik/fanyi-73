@@ -6,6 +6,8 @@ OUT=${1:-dist/offline}
 PKG="$OUT/Fanyi73-Offline"
 rm -rf "$OUT"; mkdir -p "$PKG/site"
 cp -R _site "$PKG/site/fanyi-73"
+# Old translator packs (replaced by the Firefox translator) are only kept online for phones that still have them.
+node -e "const fs=require('fs'),f=process.argv[1]+'/models/manifest.json',m=JSON.parse(fs.readFileSync(f));for(const p of m.packs.filter(p=>p.legacy))fs.rmSync(process.argv[1]+'/models/'+p.id,{recursive:true,force:true});m.packs=m.packs.filter(p=>!p.legacy);fs.writeFileSync(f,JSON.stringify(m,null,2))" "$PKG/site/fanyi-73"
 # The PC/CD copy asks for a product code (app/licence.js). Its key comes from the owner key (a GitHub secret);
 # the owner key itself is never put in the package.
 if [ -n "$HUB_OWNER_KEY" ]; then

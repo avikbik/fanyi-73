@@ -1,5 +1,5 @@
 {
-  "note": "Voice, translation and camera-reading packs for Fānyì 73. The fetch-models workflow downloads these files into app/models/ and writes app/models/manifest.json with sizes and SHA-256 checksums. Edit this file to change a pack; the workflow runs when it changes.",
+  "note": "Voice, translation and camera-reading packs for Fānyì 73. The fetch-models workflow downloads these files into app/models/ and writes app/models/manifest.json with sizes and SHA-256 checksums. Edit this file to change a pack; the workflow runs when it changes. Packs marked legacy are kept only for phones that already have them, until the new packs that replace them are working; they are never offered for download.",
   "packs": [
     {
       "id": "asr-para",
@@ -16,8 +16,31 @@
       }
     },
     {
-      "id": "mt-zh-en",
+      "id": "tr-zh-en",
       "name": "Translation Chinese → English",
+      "license": "MPL-2.0",
+      "credit": "Mozilla Firefox Translations zh-en model (Bergamot)",
+      "gz": {
+        "model.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh-en/cjk_retrain_base-memory_cNY_yaJCStGwnTeXgW8A5w/exported/model.zhen.intgemm.alphas.bin.gz",
+        "lex.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh-en/cjk_retrain_base-memory_cNY_yaJCStGwnTeXgW8A5w/exported/lex.50.50.zhen.s2t.bin.gz",
+        "vocab.spm": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh-en/cjk_retrain_base-memory_cNY_yaJCStGwnTeXgW8A5w/exported/vocab.zhen.spm.gz"
+      }
+    },
+    {
+      "id": "tr-en-zh",
+      "name": "Translation English → Chinese",
+      "license": "MPL-2.0",
+      "credit": "Mozilla Firefox Translations en-zh model (Bergamot)",
+      "gz": {
+        "model.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_slow_Kd_0Vl53TKO90ZONz2diGA/exported/model.enzh.intgemm.alphas.bin.gz",
+        "lex.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_slow_Kd_0Vl53TKO90ZONz2diGA/exported/lex.50.50.enzh.s2t.bin.gz",
+        "srcvocab.spm": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_slow_Kd_0Vl53TKO90ZONz2diGA/exported/srcvocab.enzh.spm.gz",
+        "trgvocab.spm": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh/llmaat_finetune10M_qe8_f2_slow_Kd_0Vl53TKO90ZONz2diGA/exported/trgvocab.enzh.spm.gz"
+      }
+    },
+    {
+      "id": "mt-zh-en",
+      "name": "Old translator Chinese → English (replaced)",
       "license": "CC-BY-4.0",
       "credit": "Helsinki-NLP OPUS-MT zh-en, ONNX by onnx-community",
       "hf": "onnx-community/opus-mt-zh-en",
@@ -28,11 +51,12 @@
         "tokenizer_config.json",
         "onnx/encoder_model_quantized.onnx",
         "onnx/decoder_model_merged_quantized.onnx"
-      ]
+      ],
+      "legacy": true
     },
     {
       "id": "mt-en-zh",
-      "name": "Translation English → Chinese",
+      "name": "Old translator English → Chinese (replaced)",
       "license": "CC-BY-4.0",
       "credit": "Helsinki-NLP OPUS-MT en-zh, ONNX by onnx-community",
       "hf": "onnx-community/opus-mt-en-zh",
@@ -43,7 +67,8 @@
         "tokenizer_config.json",
         "onnx/encoder_model_quantized.onnx",
         "onnx/decoder_model_merged_quantized.onnx"
-      ]
+      ],
+      "legacy": true
     },
     {
       "id": "ocr-v5",

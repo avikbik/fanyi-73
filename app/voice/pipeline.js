@@ -48,14 +48,22 @@
     return language(text) === 'zh' ? 'zh-en' : 'en-zh';
   }
 
-  function request(w, msg, want) {
+  /** Sends a message to a worker and waits for its answer. If the worker crashes, or gives no answer within ms,
+      the wait ends with an error instead of showing "Translating…" for ever. */
+  function request(w, msg, want, ms) {
     return new Promise((res, rej) => {
+      let timer = 0;
+      const done = () => { clearTimeout(timer); w.removeEventListener('message', h); w.removeEventListener('error', crash); };
       const h = (e) => { const d = e.data;
-        if (d.type === 'error' && (!msg.id || d.id === msg.id)) { w.removeEventListener('message', h); rej(new Error(d.message)); }
-        else if (d.type === want && (!msg.id || d.id === msg.id)) { w.removeEventListener('message', h); res(d); } };
-      w.addEventListener('message', h); w.postMessage(msg);
+        if (d.type === 'error' && (!msg.id || d.id === msg.id)) { done(); rej(new Error(d.message)); }
+        else if (d.type === want && (!msg.id || d.id === msg.id)) { done(); res(d); } };
+      const crash = (e) => { if (e && e.data !== undefined) return; done(); if (e && e.preventDefault) e.preventDefault(); rej(new Error('The translator stopped working. Try again.')); };
+      if (ms) timer = setTimeout(() => { done(); rej(new Error('The translation took too long. Try again.')); }, ms);
+      w.addEventListener('message', h); w.addEventListener('error', crash); w.postMessage(msg);
     });
   }
+  // Longest waits: loading a model (slow phones need 10–30 s) and translating one sentence.
+  const LOAD_MS = 120000, TRANSLATE_MS = 30000;
 
   /**
    * new Interpreter({asr, mt, mode, on}) — asr and mt are the two workers; on(event) receives:
@@ -99,8 +107,8 @@
       this.queue = this.queue.then(async () => {
         line.waited = Date.now() - line.at;
         try {
-          if (!this.ready[dir]) { await request(this.mt, { type: 'init', dir }, 'ready'); this.ready[dir] = true; }
-          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n, dir, text: src, max: maxTokens(src, dir) }, 'result');
+          if (!this.ready[dir]) { await request(this.mt, { type: 'init', dir }, 'ready', LOAD_MS); this.ready[dir] = true; }
+          const r = await request(this.mt, { type: 'translate', id: this.tag + '-' + line.n, dir, text: src, max: maxTokens(src, dir) }, 'result', TRANSLATE_MS);
           Object.assign(line, { out: r.text, ms: r.ms, state: 'done' });
         } catch (e) { Object.assign(line, { out: '', state: 'failed', error: String(e && e.message || e) }); }
         this.on({ type: 'line', line });
@@ -158,6 +166,6 @@
     }
   }
 
-  const api = { language, tidy, direction, short, join, maxTokens, isIOS, lowMemory, Interpreter };
+  const api = { language, tidy, direction, short, join, maxTokens, isIOS, lowMemory, request, Interpreter };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.VoicePipeline = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -117,3 +117,14 @@ test('on phones with little memory, auto mode loads the second direction only wh
   await big.prepare();
   assert.deepEqual(inits, ['zh-en', 'en-zh']);
 });
+
+test('a translator that crashes or goes quiet ends the wait with a clear message', async () => {
+  const { request } = createRequire(import.meta.url)('../app/voice/pipeline.js');
+  const quiet = fakeWorker(() => {});
+  await assert.rejects(request(quiet, { type: 'translate', id: 'q' }, 'result', 30), /took too long/);
+  const ls = new Map(), crashing = { addEventListener: (t, f) => ls.set(t, f), removeEventListener: (t) => ls.delete(t), postMessage: () => setTimeout(() => ls.get('error')({ preventDefault() {} }), 5) };
+  await assert.rejects(request(crashing, { type: 'translate', id: 'c' }, 'result', 1000), /stopped working/);
+  assert.equal(ls.size, 0, 'listeners removed');
+  const ok = fakeWorker((m, emit) => emit({ type: 'result', id: m.id, text: 'hi' }));
+  assert.equal((await request(ok, { type: 'translate', id: 'o' }, 'result', 1000)).text, 'hi');
+});

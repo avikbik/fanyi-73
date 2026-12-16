@@ -63,7 +63,8 @@ async function protect(dir) {
   const NOTICE = '/*! Fanyi 73 (c) Bikash Thapa. All rights reserved. https://avikbik.github.io/fanyi-73/ */\n';
   const mini = async (code, opts = {}) => (await transform(code, { minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8', ...opts })).code;
   const files = [...readdirSync(dir).filter(f => f.endsWith('.js')).map(f => `${dir}/${f}`),
-    ...readdirSync(`${dir}/voice`).filter(f => /\.m?js$/.test(f)).map(f => `${dir}/voice/${f}`)];
+    // Firefox's translation engine loader (MPL-2.0) is published as it comes, with its own licence.
+    ...readdirSync(`${dir}/voice`).filter(f => /\.m?js$/.test(f) && f !== 'bergamot-glue.js').map(f => `${dir}/voice/${f}`)];
   for (const f of files) writeFileSync(f, NOTICE + await mini(readFileSync(f, 'utf8'), f.endsWith('.mjs') ? { format: 'esm', target: 'es2022' } : {}));
   let html = readFileSync(`${dir}/index.html`, 'utf8');
   const hashes = [];

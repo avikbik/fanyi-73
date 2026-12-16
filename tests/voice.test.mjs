@@ -21,7 +21,9 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 
 test('every voice pack file in the manifest is in the built site with the right size', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
+  // The old translator is kept online only for phones that have it, and is never offered for download.
+  assert.deepEqual(m.packs.filter(p => p.legacy).map(p => p.id), ['mt-zh-en', 'mt-en-zh']);
   for (const p of m.packs) {
     let total = 0;
     for (const f of p.files) {
@@ -83,7 +85,8 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.click('[data-a="go-lib"]');
   await page.waitForSelector('[data-a="vp-all"]', { timeout: 30000 });
   await page.click('[data-a="vp-all"]');
-  await page.waitForFunction(() => VP.list.length === 6 && VP.list.every(x => x.current) && !VP.busy, null, { timeout: 600000 });
+  await page.waitForFunction(() => VP.list.filter(x => !x.legacy).length === 7 && VP.list.every(x => x.current === !x.legacy) && !VP.busy, null, { timeout: 600000 });
+  assert.equal(await page.$$eval('[data-a="vp-get"]', l => l.length), 0, 'old packs are not offered');
   assert.equal(await page.evaluate(() => VP.err), '');
 
   const runTest = async () => {
@@ -256,6 +259,7 @@ test('download all packs, run the speed test, then run it again offline', { time
   const typed = await page.evaluate(() => LIV.lines.map(l => [l.dir, l.out]));
   assert.equal(typed[0][0], 'zh-en'); assert.match(typed[0][1], /international relations/i);
   assert.equal(typed[1][0], 'en-zh'); assert.match(typed[1][1], /火车站|车站/);
+  assert.equal(await page.evaluate(() => MTW.kind), 'tr', 'the Firefox translator is used');
   await page.click('[data-a="live-go"]');
   await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });
   await page.waitForFunction(() => LIV.lines.length >= 3 && LIV.lines.every(l => l.state !== 'translating'), null, { timeout: 120000 });
@@ -272,5 +276,42 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.waitForFunction(() => !LIV.on && /microphone was turned off/.test(document.getElementById('livStatus').textContent), null, { timeout: 30000 });
   if (process.env.SHOT) await page.locator('#livePanel').screenshot({ path: process.env.SHOT });
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a phone with the old translator keeps it until the new one is downloaded and checked, then frees the space', { timeout: 600000 }, async () => {
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  await page.goto(srv.url + '/fanyi-73/');
+  if (!(await page.$('#auPw2'))) await page.click('[data-a="auth-up"]');
+  await page.fill('#auName', 'Old'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => ready);
+  await page.click('#tab-lib');
+  await page.waitForFunction(() => VP.ready, null, { timeout: 30000 });
+  await page.evaluate(() => voiceGet(['engine', 'asr-para']));
+  await page.waitForFunction(() => vpCur('engine') && vpCur('asr-para') && !VP.busy, null, { timeout: 300000 });
+  // As if the old translator packs had been downloaded before this update (their files are not needed for this test).
+  await page.evaluate(async () => { for (const p of VP.list.filter(p => p.legacy)) await VoiceStore.putPack(p.id, { id: p.id, revision: p.revision, bytes: p.bytes, at: Date.now() }); await voiceRefresh(); });
+  assert.equal(await page.evaluate(() => oldReady() && !trReady() && intReady()), true);
+  assert.deepEqual(await page.$$eval('[data-a="vp-get"]', l => l.map(b => b.dataset.p)), ['tr-engine', 'tr-zh-en', 'tr-en-zh', 'ocr-v5', 'strokes'], 'old packs are never offered');
+  assert.match(await page.textContent('#voiceBox'), /In use until the new translator is downloaded/);
+  // The Interpreter still works with the old translator, and offers the new one.
+  await page.click('#tab-int');
+  await page.waitForSelector('#trOffer [data-a="vp-tr"]');
+  assert.equal(await page.evaluate(() => worker('mt').kind), 'old');
+  assert.ok(await page.$('[data-a="live-go"]'));
+  await page.click('[data-a="vp-tr"]');
+  await page.waitForFunction(() => trReady() && !VP.busy && !VP.list.some(p => p.legacy && p.installed), null, { timeout: 300000 });
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('fanyi-tr-bad'), VP.err, MTW]), [null, '', null], 'old worker dropped, no error');
+  await page.waitForSelector('[data-a="live-go"]');
+  assert.equal(await page.$('#trOffer'), null);
+  await page.fill('#livType', '你好，很高兴认识你。');
+  await page.click('[data-a="live-type"]');
+  await page.waitForFunction(() => LIV.lines.length === 1 && LIV.lines[0].state === 'done', null, { timeout: 120000 });
+  assert.match(await page.evaluate(() => LIV.lines[0].out), /nice|pleas|glad/i);
+  assert.equal(await page.evaluate(() => MTW.kind), 'tr');
+  await page.click('#tab-lib');
+  assert.doesNotMatch(await page.textContent('#voiceBox'), /Old translator/);
   await ctx.close();
 });

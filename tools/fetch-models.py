@@ -1,7 +1,8 @@
 """Downloads the packs listed in tools/models.json into app/models/ and writes app/models/manifest.json.
 Files over 95 MB are split into numbered parts, because GitHub refuses files over 100 MB; the app joins them.
-Runs in GitHub Actions (.github/workflows/models.yml), which can reach Hugging Face, GitHub releases and npm."""
-import hashlib, json, os, shutil, subprocess, tarfile, urllib.request
+Runs in GitHub Actions (.github/workflows/models.yml), which can reach Hugging Face, GitHub releases, npm and Mozilla's
+model storage. FETCH_ONLY=id1,id2 refreshes only those packs and keeps the rest of the current manifest (for local use)."""
+import gzip, hashlib, json, os, shutil, subprocess, tarfile, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'app', 'models')
@@ -18,10 +19,19 @@ def sha(path):
         for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
     return h.hexdigest()
 
-shutil.rmtree(OUT, ignore_errors=True)
+ONLY = [x for x in os.environ.get('FETCH_ONLY', '').split(',') if x]
+old = {}
+if ONLY:
+    old = {p['id']: p for p in json.load(open(os.path.join(OUT, 'manifest.json'), encoding='utf-8'))['packs']}
+    for i in ONLY: shutil.rmtree(os.path.join(OUT, i), ignore_errors=True)
+else:
+    shutil.rmtree(OUT, ignore_errors=True)
 manifest = {'packs': []}
 tmp = os.path.join(ROOT, '.models-tmp'); os.makedirs(tmp, exist_ok=True)
 for p in cfg['packs']:
+    if ONLY and p['id'] not in ONLY:
+        if p['id'] in old: manifest['packs'].append({**old[p['id']], 'name': p['name'], **({'legacy': True} if p.get('legacy') else {})})
+        continue
     pdir = os.path.join(OUT, p['id']); os.makedirs(pdir, exist_ok=True)
     src = {}
     if 'npm' in p:
@@ -32,6 +42,14 @@ for p in cfg['packs']:
                 m = t.getmember(inner); m.name = p['id'] + '-' + name
                 t.extract(m, tmp, filter='data'); src[name] = os.path.join(tmp, m.name)
         p['files'] = list(p['files']); p['revision'] = p['npm']
+    elif 'gz' in p:
+        # Single gzip-compressed files (Mozilla's Firefox translation models), unpacked here.
+        for name, url in p['gz'].items():
+            arc = os.path.join(tmp, p['id'] + '-' + name + '.gz'); get(url, arc)
+            d = os.path.join(tmp, p['id'] + '-' + name)
+            with gzip.open(arc, 'rb') as fin, open(d, 'wb') as fout: shutil.copyfileobj(fin, fout)
+            src[name] = d
+        p['files'] = list(p['gz']); p['revision'] = hashlib.sha256(json.dumps(p['gz'], sort_keys=True).encode()).hexdigest()[:16]
     elif 'archive' in p:
         arc = os.path.join(tmp, p['id'] + '.tar.bz2'); get(p['archive'], arc)
         with tarfile.open(arc) as t:
@@ -64,8 +82,8 @@ for p in cfg['packs']:
             shutil.copy(s, dest)
         files.append({'name': f, 'bytes': size, 'sha256': digest, **({'parts': parts} if parts else {})})
     manifest['packs'].append({'id': p['id'], 'name': p['name'], 'license': p['license'], 'credit': p['credit'],
-                              'source': p.get('hf') or p.get('npm') or p['archive'], 'revision': p['revision'],
-                              'bytes': sum(x['bytes'] for x in files), 'files': files})
+                              'source': p.get('hf') or p.get('npm') or p.get('archive') or 'storage.googleapis.com (Mozilla)', 'revision': p['revision'],
+                              'bytes': sum(x['bytes'] for x in files), 'files': files, **({'legacy': True} if p.get('legacy') else {})})
 shutil.rmtree(tmp)
 json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 print(json.dumps([(p['id'], p['bytes']) for p in manifest['packs']]))
