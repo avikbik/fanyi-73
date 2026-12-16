@@ -33,11 +33,12 @@ test('every voice pack file in the manifest is in the built site, sent compresse
     // Packs already on a phone stay valid: same revision, sizes and checksums as the plain files.
     const s0 = src.packs.find(x => x.id === p.id);
     if (s0) { assert.equal(p.revision, s0.revision, p.id); assert.deepEqual(p.files.map(f => [f.name, f.bytes, f.sha256]), s0.files.map(f => [f.name, f.bytes, f.sha256]), p.id); }
+    // Old translator packs: only listed (for phones that still have them); their 500 MB of files are not published.
+    if (p.legacy) { assert.ok(p.unpublished && !existsSync(join(SITE, 'models', p.id)), `${p.id} files not published`); continue; }
     for (const f of p.files) {
       const parts = f.gz ? (f.gz.parts || [f.name + '.gz']) : f.parts ? f.parts.map(x => x.name || x) : [f.name];
       const buf = Buffer.concat(parts.map(n => readFileSync(join(SITE, 'models', p.id, n))));
       for (const n of parts) assert.ok(statSync(join(SITE, 'models', p.id, n)).size < 100e6, `${n} is under GitHub's 100 MB limit`);
-      if (p.legacy) { assert.equal(buf.length, f.bytes, `${p.id}/${f.name}`); total += f.bytes; continue; }
       if (f.gz) assert.equal(buf.length, f.gz.bytes, `${p.id}/${f.name}.gz`);
       const raw = f.gz ? gunzipSync(buf) : buf;
       assert.equal(raw.length, f.bytes, `${p.id}/${f.name}`);
