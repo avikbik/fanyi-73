@@ -28,6 +28,16 @@ test('iPhones and iPads count as low memory: the second translation direction wa
     assert.equal(P.lowMemory(), true, 'Android with 4 GB');
     nav({ userAgent: 'Mozilla/5.0 (Linux; Android 14)', platform: 'Linux armv8l', maxTouchPoints: 5, deviceMemory: 8 });
     assert.equal(P.lowMemory(), false);
+    // The accurate Chinese model: Android and computers reporting 4 GB or more, never iPhones.
+    assert.equal(P.accurateOK(), true);
+    assert.equal(new P.Interpreter({ asr: {}, mt: {} }).accurate, true);
+    nav({ userAgent: 'Mozilla/5.0 (Linux; Android 10; K)', platform: 'Linux armv8l', maxTouchPoints: 5, deviceMemory: 4 });
+    assert.equal(P.accurateOK(), true, 'Android reporting 4 GB (Bikash\'s phone) uses it');
+    assert.equal(new P.Interpreter({ asr: {}, mt: {} }).lazy, true, 'but still loads one translation direction at a time');
+    nav({ userAgent: 'Mozilla/5.0 (Linux; Android 10; K)', platform: 'Linux armv8l', maxTouchPoints: 5, deviceMemory: 2 });
+    assert.equal(P.accurateOK(), false);
+    nav({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X)', platform: 'iPhone', maxTouchPoints: 5 });
+    assert.equal(P.accurateOK(), false);
   } finally { if (old) Object.defineProperty(globalThis, 'navigator', old); }
 });
 
@@ -69,5 +79,22 @@ test('After a restart while the interpreter was busy, the app reopens on the Int
   assert.equal(await page.$('#crashNote'), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('fanyi-crash-at')), null);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('An Android phone that restarts while listening stops using the accurate Chinese model', async () => {
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  await page.goto(srv.url + '/fanyi-73/'); await page.waitForSelector('#view');
+  await page.click('[data-a="auth-up"]').catch(() => {});
+  await page.fill('#auName', 'Andr'); await page.fill('#auPw', 'pass1234'); await page.fill('#auPw2', 'pass1234');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForFunction(() => !document.body.classList.contains('authing'));
+  assert.equal(await page.evaluate(() => lowMem()), false);
+  await page.evaluate(() => sessionStorage.setItem('crashOnce', '1'));
+  await ctx.addInitScript(() => { if (sessionStorage.getItem('crashOnce')) { sessionStorage.removeItem('crashOnce'); localStorage.setItem('fanyi-crash-at', JSON.stringify({ t: 'Listening', at: Date.now() - 5000 })); } });
+  await page.reload(); await page.waitForSelector('#crashNote');
+  assert.match(await page.textContent('#crashNote'), /accurate Chinese model is now switched off on this phone/);
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('fanyi-sv-off'), lowMem()]), ['1', true]);
   await ctx.close();
 });

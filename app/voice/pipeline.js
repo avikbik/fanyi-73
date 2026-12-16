@@ -94,9 +94,14 @@
   // Phones with 4 GB or less, and all iPhones/iPads (Safari doesn't say how much memory there is and restarts a page
   // that uses too much), load the second translation direction only when it is first needed, to save memory.
   const lowMemory = () => typeof navigator !== 'undefined' && (isIOS() || (navigator.deviceMemory || 8) <= 4);
+  // The accurate Chinese model (SenseVoice) is used on Android phones and computers that report 4 GB or more (Chrome
+  // often reports less than a phone has: Bikash's phone says 4 GB and runs it at 1.9x real time), never on iPhones.
+  // If the page restarts while the interpreter is on, the app turns it off on that phone ('fanyi-sv-off').
+  const accurateOK = () => { if (typeof navigator === 'undefined' || isIOS() || (navigator.deviceMemory || 8) < 4) return false;
+    try { return !localStorage.getItem('fanyi-sv-off'); } catch (e) { return true; } };
 
   class Interpreter {
-    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = !lowMemory() }) {
+    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = accurateOK() }) {
       Object.assign(this, { asr, mt, mode, on, lazy, accurate, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
       this._msg = (e) => this._asrEvent(e.data);
     }
@@ -191,6 +196,6 @@
     }
   }
 
-  const api = { language, tidy, direction, short, join, sentences, maxTokens, isIOS, lowMemory, request, Interpreter };
+  const api = { language, tidy, direction, short, join, sentences, maxTokens, isIOS, lowMemory, accurateOK, request, Interpreter };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.VoicePipeline = api;
 })(typeof self !== 'undefined' ? self : this);
