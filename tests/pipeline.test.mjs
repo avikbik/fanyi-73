@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { language, tidy, direction, short, join, maxTokens, Interpreter } = createRequire(import.meta.url)('../app/voice/pipeline.js');
+const { language, tidy, direction, short, join, sentences, maxTokens, Interpreter } = createRequire(import.meta.url)('../app/voice/pipeline.js');
 
 test('tells Chinese from English, including mixed sentences', () => {
   assert.equal(language('我想学习国际关系'), 'zh');
@@ -127,4 +127,30 @@ test('a translator that crashes or goes quiet ends the wait with a clear message
   assert.equal(ls.size, 0, 'listeners removed');
   const ok = fakeWorker((m, emit) => emit({ type: 'result', id: m.id, text: 'hi' }));
   assert.equal((await request(ok, { type: 'translate', id: 'o' }, 'result', 1000)).text, 'hi');
+});
+
+test('punctuated Chinese speech is cut into sentences; very short ones stay with their neighbour', async () => {
+  assert.deepEqual(sentences('这件衣服多少钱？太贵了，能便宜点吗？'), ['这件衣服多少钱？', '太贵了，能便宜点吗？']);
+  assert.deepEqual(sentences('你好。我叫王明。'), ['你好。我叫王明。']);
+  assert.deepEqual(sentences('我们下个周末去长城玩。好吗？'), ['我们下个周末去长城玩。好吗？']);
+  assert.deepEqual(sentences('昨天是 Monday，明天是星期三。'), ['昨天是 Monday，明天是星期三。']);
+  // The interpreter uses the punctuated words (ptext) and translates each sentence as its own line.
+  const asr = fakeWorker(() => {}), sent = [];
+  const mt = fakeWorker((m, emit) => setTimeout(() => { if (m.type === 'init') emit({ type: 'ready', dir: m.dir }); else { sent.push(m.text); emit({ type: 'result', id: m.id, text: 'T', ms: 1 }); } }, 2));
+  const ip = new Interpreter({ asr, mt });
+  ip.live = true;
+  ip._asrEvent({ type: 'final', text: '这件衣服多少钱太贵了能便宜点吗', ptext: '这件衣服多少钱？太贵了，能便宜点吗？' });
+  await ip.queue;
+  assert.deepEqual(sent, ['这件衣服多少钱？', '太贵了，能便宜点吗？']);
+  assert.equal(ip.lines.length, 2);
+});
+
+test('a short punctuated piece is joined to the next one without its full stop', async () => {
+  const sent = [], mt = fakeWorker((m, emit) => setTimeout(() => { if (m.type === 'init') emit({ type: 'ready', dir: m.dir }); else { sent.push(m.text); emit({ type: 'result', id: m.id, text: 'T', ms: 1 }); } }, 2));
+  const ip = new Interpreter({ asr: fakeWorker(() => {}), mt });
+  ip.live = true;
+  ip._asrEvent({ type: 'final', text: '近年来', ptext: '近年来。' });
+  ip._asrEvent({ type: 'final', text: '中国发生了很大的变化', ptext: '中国发生了很大的变化。' });
+  await ip.queue;
+  assert.deepEqual(sent, ['近年来中国发生了很大的变化。']);
 });

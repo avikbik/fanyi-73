@@ -42,6 +42,18 @@
     return HAN1.test(a.slice(-1)) && HAN1.test(b[0]) ? a + b : a + ' ' + b;
   }
 
+  /** Long Chinese speech with punctuation (from the punctuation pack) is cut into sentences, so each is translated
+      and shown on its own. Very short sentences stay with the next one (你好。我叫王明。 is one line). */
+  function sentences(text) {
+    const parts = String(text).match(/[^。？！]+[。？！]*|[。？！]+/g) || [];
+    const out = [];
+    for (const p of parts) {
+      if (out.length && (short(out[out.length - 1]) || !/[\u3400-\u9fff]/.test(p))) out[out.length - 1] += p; else out.push(p);
+    }
+    if (out.length > 1 && short(out[out.length - 1])) out[out.length - 2] += out.pop();
+    return out.map(x => x.trim()).filter(Boolean);
+  }
+
   /** Which translation a sentence needs: mode is 'auto', 'zh-en' or 'en-zh'. */
   function direction(mode, text) {
     if (mode === 'zh-en' || mode === 'en-zh') return mode;
@@ -99,9 +111,10 @@
     }
     setMode(mode) { this.mode = mode; }
     /** Feed one sentence of text as if it had been heard (for typing and tests). */
-    heard(text) {
+    heard(text, whole) {
       const lang = language(text), dir = direction(this.mode, text), src = tidy(text, dir.slice(0, 2));
       if (!src) return null;
+      if (!whole && dir === 'zh-en') { const ss = sentences(src); if (ss.length > 1) { let l = null; for (const x of ss) l = this.heard(x, true) || l; return l; } }
       const line = { n: ++this.n, heard: text, lang, dir, src, out: '', state: 'translating', ms: 0, waited: 0, at: Date.now() };
       this.lines.push(line); this.on({ type: 'line', line });
       this.queue = this.queue.then(async () => {
@@ -118,13 +131,14 @@
     _asrEvent(d) {
       if (!this.live) return;
       if (d.type === 'partial') this.on({ type: 'partial', text: d.text });
-      else if (d.type === 'final') { this.on({ type: 'partial', text: '' }); this._final(d.text); }
+      else if (d.type === 'final') { this.on({ type: 'partial', text: '' }); this._final(d.ptext || d.text); }
       else if (d.type === 'error') this.on({ type: 'error', message: d.message });
     }
     /** A very short piece ("四十多年来") is held briefly and joined to the next one, so whole sentences are translated. */
     _final(text) {
       clearTimeout(this._hold);
-      text = join(this._pending || '', text); this._pending = '';
+      // A held piece was a fragment, so a full stop the punctuation model gave it is dropped before joining.
+      text = join((this._pending || '').replace(/[。.]$/, ''), text); this._pending = '';
       if (short(text)) { this._pending = text; this.on({ type: 'partial', text }); this._hold = setTimeout(() => this._release(), HOLD_MS); }
       else this.heard(text);
     }
@@ -159,13 +173,13 @@
       const last = await request(this.asr, { type: 'flush' }, 'flushed').catch(() => null);
       this.live = false; this.asr.removeEventListener('message', this._msg);
       this.on({ type: 'partial', text: '' });
-      if (last && last.text && last.text.trim()) this._final(last.text);
+      if (last && last.text && last.text.trim()) this._final(last.ptext || last.text);
       this._release();
       this.on({ type: 'status', text: 'Stopped' });
       await this.queue;
     }
   }
 
-  const api = { language, tidy, direction, short, join, maxTokens, isIOS, lowMemory, request, Interpreter };
+  const api = { language, tidy, direction, short, join, sentences, maxTokens, isIOS, lowMemory, request, Interpreter };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.VoicePipeline = api;
 })(typeof self !== 'undefined' ? self : this);

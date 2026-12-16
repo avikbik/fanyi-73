@@ -27,6 +27,22 @@
       ]
     },
     {
+      "id": "punct",
+      "name": "Punctuation for Chinese speech (，。？)",
+      "license": "FunASR Model License 1.1 (free use with credit)",
+      "credit": "CT-Transformer punctuation zh-en (FunASR, Alibaba DAMO Academy) via k2-fsa sherpa-onnx",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8.tar.bz2",
+      "revision": "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8.tar.bz2",
+      "bytes": 75519198,
+      "files": [
+        {
+          "name": "model.int8.onnx",
+          "bytes": 75519198,
+          "sha256": "65a3fb9f5ad7bfb96bf69e0dc4481df97f6ee60513c1d94ce981ba6effd524b1"
+        }
+      ]
+    },
+    {
       "id": "tr-zh-en",
       "name": "Translation Chinese → English",
       "license": "MPL-2.0",
