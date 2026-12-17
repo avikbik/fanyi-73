@@ -233,6 +233,14 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await page.click('[data-a="flip"] >> nth=0');
     assert.deepEqual(await page.$$eval('.rvans button', bs => bs.map(b => b.textContent.replace(/\d+ days?|today|tomorrow|\d+ weeks?/, ''))), ['Again', 'Hard', 'Got it', 'Easy']);
 
+    // Practice Writing pad is under the review card too, blank again for the next card
+    assert.ok(await page.$('#wpSlot .wpad'), 'writing pad under the review card');
+    assert.equal(await page.textContent('.wphead'), 'Practice Writing (汉字练习)');
+    const k1 = await page.evaluate(() => document.querySelector('#wpSlot').dataset.k);
+    await page.click('[data-a="rv-good"]');
+    await page.waitForFunction(k => document.querySelector('#wpSlot')?.dataset.k !== k, k1);
+    assert.ok(await page.$('#wpSlot .wpad'), 'pad still there on the next card');
+
     // Other Cards views are unchanged
     await page.click('[data-f="all"]');
     assert.ok(await page.$('#deckSel'));
