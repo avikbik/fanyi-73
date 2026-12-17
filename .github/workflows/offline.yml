@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ['app/**', 'offline-pc/**', 'build.mjs', 'tools/**', 'package.json', '.github/workflows/offline.yml']
   pull_request:
-    paths: ['offline-pc/**', '.github/workflows/offline.yml']
+    paths: ['offline-pc/**', '.github/workflows/offline.yml', 'app/builtin-voice.js', 'app/voice/tts-worker.js']
   workflow_dispatch:
 
 permissions:
@@ -60,15 +60,10 @@ jobs:
           HUB_OWNER_KEY: ${{ secrets.HUB_OWNER_KEY }}
           FANYI_ALLOW_NO_CODE: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: |
-          sudo apt-get install -y genisoimage >/dev/null
           npm ci
           npm run build
           sh offline-pc/build.sh dist/offline
-          SIZE=$(stat -c %s dist/offline/Fanyi73-Offline.iso)
-          echo "CD image: $SIZE bytes"
-          test "$SIZE" -lt 737000000 || { echo "Too big for a 700 MB CD"; exit 1; }
-          # Fingerprints so anyone can check a download is the real, unchanged one.
-          (cd dist/offline && sha256sum Fanyi73-Offline.iso Fanyi73-Offline.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          cp _site/version.txt dist/offline/version.txt
       - name: Check the Linux/Mac starter serves the app
         env:
           HAS_KEY: ${{ secrets.HUB_OWNER_KEY != '' && '1' || '' }}
@@ -78,12 +73,124 @@ jobs:
           curl -fsS http://localhost:7373/__pcid | grep -Eq '"id": ?"[0-9A-Za-z-]{8,}"'
           if [ -n "$HAS_KEY" ]; then E=dist/offline/Fanyi73-Offline/site/fanyi-73/edition.js; grep -Eq 'pc:true,pub:"[0-9a-f]{64}"' $E; ! grep -q 'k:' $E; fi
           curl -fsSI http://localhost:7373/fanyi-73/voice/mt-worker.mjs | grep -qi 'content-type: text/javascript'
+          test -f dist/offline/Fanyi73-Offline/site/fanyi-73/models/tts-zh/model-steps-3.onnx.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-zip
+          path: |
+            dist/offline/Fanyi73-Offline.zip
+            dist/offline/version.txt
+          compression-level: 0
+          retention-days: 3
+
+  installer:
+    # Makes Fanyi73-Setup.exe on Windows and tries it the way a person would: install, open from the shortcut,
+    # close the window (the helper must stop by itself), then uninstall.
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: offline-pc
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-zip
+          path: dl
+      - name: Build the program and the installer
+        shell: pwsh
+        run: |
+          Expand-Archive dl/Fanyi73-Offline.zip -DestinationPath pkg
+          $ver = ((Get-Content dl/version.txt -Raw) -replace 'Fanyi 73 version ','').Trim()
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /win32icon:offline-pc/installer/fanyi73.ico `
+            /reference:System.Windows.Forms.dll /out:offline-pc/installer/Fanyi73.exe offline-pc/installer/Fanyi73.cs
+          if ($LASTEXITCODE) { throw 'C# build failed' }
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { choco install innosetup -y --no-progress | Out-Null; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc /Q "/DPkg=$PWD\pkg\Fanyi73-Offline" "/DOut=$PWD\out" "/DVer=$ver" offline-pc/installer/fanyi73.iss
+          if ($LASTEXITCODE) { throw 'installer build failed' }
+          Get-Item out/Fanyi73-Setup.exe | Format-List Name, Length
+      - name: Install, open, close and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = Start-Process out/Fanyi73-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER','/TASKS=desktopicon' -PassThru -Wait
+          if ($p.ExitCode) { throw "install failed: $($p.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\Fanyi73"
+          if (-not (Test-Path "$app\Fanyi73.exe")) { throw 'not installed' }
+          if (-not (Test-Path "$app\site\fanyi-73\models\tts-zh")) { throw 'voice packs missing' }
+          $lnk = @("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Fānyì 73.lnk", "$([Environment]::GetFolderPath('Desktop'))\Fānyì 73.lnk")
+          foreach ($l in $lnk) { if (-not (Test-Path -LiteralPath $l)) { throw "shortcut missing: $l" } }
+          Write-Host 'Installed with Start menu and Desktop shortcuts'
+          # Open it from the shortcut, as a person would
+          $sh = New-Object -ComObject WScript.Shell
+          $target = $sh.CreateShortcut($lnk[0]).TargetPath
+          Start-Process $target
+          $ok = $false
+          for ($i = 0; $i -lt 60 -and -not $ok; $i++) { Start-Sleep 1; try { $r = Invoke-WebRequest http://localhost:7373/fanyi-73/ -UseBasicParsing; $ok = $r.Content -match 'Bikash Thapa CH73' } catch {} }
+          if (-not $ok) { Get-Content "$env:LOCALAPPDATA\Fanyi73\launcher.log" -ErrorAction SilentlyContinue; throw 'the app did not start' }
+          $r = Invoke-WebRequest http://localhost:7373/fanyi-73/voice/tts-worker.js -UseBasicParsing; if ($r.Headers['Content-Type'] -ne 'text/javascript') { throw 'js type' }
+          $r = Invoke-WebRequest http://localhost:7373/__pcid -UseBasicParsing; if (($r.Content | ConvertFrom-Json).id.Length -lt 8) { throw 'computer id missing' }
+          try { Invoke-WebRequest 'http://localhost:7373/fanyi-73/..%2F..%2FFanyi73.exe' -UseBasicParsing | Out-Null; throw 'served a file outside the site' } catch { if ($_.Exception.Message -eq 'served a file outside the site') { throw } }
+          Start-Sleep 5
+          $win = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*Fanyi73\Browser*' }
+          if (-not $win) { throw 'the app window did not open' }
+          if (-not (Get-Process Fanyi73 -ErrorAction SilentlyContinue)) { throw 'helper not running' }
+          Get-Process Fanyi73 | ForEach-Object { if ($_.MainWindowHandle -ne 0) { throw 'the helper shows a window' } }
+          Write-Host "App window open ($(@($win).Count) browser processes), no helper window"
+          # Close the window: the helper must stop by itself
+          $win | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          $gone = $false
+          for ($i = 0; $i -lt 30 -and -not $gone; $i++) { Start-Sleep 1; $gone = -not (Get-Process Fanyi73 -ErrorAction SilentlyContinue) }
+          if (-not $gone) { Get-Content "$env:LOCALAPPDATA\Fanyi73\launcher.log"; throw 'the helper kept running after the window closed' }
+          Write-Host 'Helper stopped by itself after the window closed'
+          Get-Content "$env:LOCALAPPDATA\Fanyi73\launcher.log"
+          # Uninstall (silent: keeps progress unless /DELETEDATA)
+          $p = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/DELETEDATA' -PassThru -Wait
+          Start-Sleep 3
+          if (Test-Path "$app\Fanyi73.exe") { throw 'uninstall left the program' }
+          foreach ($l in $lnk) { if (Test-Path -LiteralPath $l) { throw "uninstall left a shortcut: $l" } }
+          if (Test-Path "$env:LOCALAPPDATA\Fanyi73\Browser") { Write-Host 'note: browser data still there (in use)' }
+          Write-Host 'Uninstalled cleanly'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: out/Fanyi73-Setup.exe
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: offline-pc
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-zip
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup
+          path: dist
+      - name: Make the CD image
+        run: |
+          sudo apt-get install -y genisoimage >/dev/null
+          mkdir -p cd && cp dist/Fanyi73-Setup.exe cd/ && cp offline-pc/README.txt cd/README.txt
+          { echo; cat dist/version.txt; } >> cd/README.txt
+          genisoimage -quiet -V FANYI73 -J -joliet-long -R -iso-level 3 -udf -o dist/Fanyi73-Offline.iso cd
+          SIZE=$(stat -c %s dist/Fanyi73-Offline.iso)
+          echo "CD image: $SIZE bytes"
+          test "$SIZE" -lt 737000000 || { echo "Too big for a 700 MB CD"; exit 1; }
+          # Fingerprints so anyone can check a download is the real, unchanged one.
+          (cd dist && sha256sum Fanyi73-Offline.iso Fanyi73-Setup.exe Fanyi73-Offline.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Publish on the "offline-pc" release
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Offline Fanyi 73 for a PC, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Burn Fanyi73-Offline.iso to a CD (or unzip Fanyi73-Offline.zip to a USB stick or folder), then double-click 'Start Fanyi 73.bat'. See README.txt inside. Download only from this page; check a download against SHA256SUMS.txt (Windows: certutil -hashfile Fanyi73-Offline.zip SHA256). (c) Bikash Thapa. All rights reserved."
+          NOTES="Offline Fanyi 73 for a PC, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Windows: burn Fanyi73-Offline.iso to a CD (or copy Fanyi73-Setup.exe to a USB stick) and double-click Fanyi73-Setup.exe to install; it adds a Fanyi 73 icon to the Desktop and Start menu. Without installing (or on Linux/Mac): unzip Fanyi73-Offline.zip and start it from there. See README.txt. Download only from this page; check a download against SHA256SUMS.txt (Windows: certutil -hashfile Fanyi73-Setup.exe SHA256). (c) Bikash Thapa. All rights reserved."
           gh release view offline-pc >/dev/null 2>&1 || gh release create offline-pc --title "Fanyi 73 offline PC version" --notes "$NOTES" --target "$GITHUB_SHA"
           gh release edit offline-pc --notes "$NOTES"
-          gh release upload offline-pc dist/offline/Fanyi73-Offline.iso dist/offline/Fanyi73-Offline.zip dist/offline/SHA256SUMS.txt --clobber
+          gh release upload offline-pc dist/Fanyi73-Offline.iso dist/Fanyi73-Setup.exe dist/Fanyi73-Offline.zip dist/SHA256SUMS.txt --clobber

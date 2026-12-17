@@ -29,8 +29,9 @@
   function zhDefault(all) {
     all = all || (synth ? synth.getVoices() : []);
     const zh = all.filter(v => /^zh/i.test(v.lang));
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    return (offline && zh.find(v => v.localService)) || zh[0] || null;
+    // The PC/CD copy also prefers its own voices: a standalone PC may be on a network with no internet.
+    const local = (typeof navigator !== 'undefined' && navigator.onLine === false) || !!(root.FANYI_EDITION && root.FANYI_EDITION.pc);
+    return (local && zh.find(v => v.localService)) || zh[0] || null;
   }
   /** Where to install an offline Chinese voice on this device, as one sentence. */
   function voiceSteps() {

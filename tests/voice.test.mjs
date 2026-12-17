@@ -24,7 +24,7 @@ test('sherpa glue is patched to skip Node-only file system code in the browser',
 test('every voice pack file in the manifest is in the built site, sent compressed, and unpacks to the same checked file', () => {
   const m = JSON.parse(readFileSync(join(SITE, 'models/manifest.json'), 'utf8'));
   const src = JSON.parse(readFileSync('app/models/manifest.json', 'utf8'));
-  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'asr-en', 'asr-sv', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'ocr-v5', 'strokes']);
+  assert.deepEqual(m.packs.map(p => p.id), ['engine', 'asr-para', 'punct', 'asr-en', 'asr-sv', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'mt-zh-en', 'mt-en-zh', 'tts-zh', 'ocr-v5', 'strokes']);
   // The old translator is kept online only for phones that have it, and is never offered for download.
   assert.deepEqual(m.packs.filter(p => p.legacy).map(p => p.id), ['mt-zh-en', 'mt-en-zh']);
   let dl = 0, all = 0;
@@ -47,7 +47,8 @@ test('every voice pack file in the manifest is in the built site, sent compresse
       total += f.bytes;
     }
     assert.equal(total, p.bytes, p.id);
-    if (!p.legacy) { dl += p.dl; all += p.bytes; }
+    // The built-in Chinese voice (tts-zh) is only for the PC/CD copy, so phones never download it.
+    if (!p.legacy && p.id !== 'tts-zh') { dl += p.dl; all += p.bytes; }
   }
   // The punctuation pack keeps only the words it needs; everything together downloads in well under 500 MB.
   assert.ok(m.packs.find(p => p.id === 'punct').bytes < 25e6, 'punctuation pack is small');

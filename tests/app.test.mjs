@@ -491,7 +491,7 @@ test('Settings → Account and Get the app: install on this device, the PC/CD ve
     if (process.env.SHOTS && opts.isMobile) await page.screenshot({ path: process.env.SHOTS + '/get-the-app.png', fullPage: true });
     assert.match(text, /App icon on your home screen/);
     assert.match(text, /On a computer, with no internet/);
-    assert.equal(await page.getAttribute('#getPC a.btn.primary', 'href'), 'https://github.com/avikbik/fanyi-73/releases/download/offline-pc/Fanyi73-Offline.zip');
+    assert.equal(await page.getAttribute('#getPC a.btn.primary', 'href'), 'https://github.com/avikbik/fanyi-73/releases/download/offline-pc/Fanyi73-Setup.exe');
     assert.match(text, /avikbik\.github\.io\/fanyi-73/);
     // The choice is remembered, and works offline
     await page.waitForFunction(() => navigator.serviceWorker.controller);

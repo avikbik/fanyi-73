@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -558,11 +558,11 @@ function getAppView(){
   let h=installHTML();
   if(VIVO&&PWA&&!STANDALONE)h+=`<div class="banner warn"><span>You’re in Vivo Browser. For the most reliable offline app, open <b>${esc(APP_URL)}</b> in <b>Chrome</b> and install it from there: Chrome keeps the app’s saved data safer. Your data in this browser stays here, so move it with Save → Download backup, then Restore from backup in Chrome.</span></div>`;
   h+=`<div class="panel" id="getPC"><h2>On a computer, with no internet</h2>
-  <p class="sub">The offline PC version holds the whole app with its voice packs (about 650 MB). It runs on Windows, Mac or Linux without internet and installs nothing. On first start it asks for a <b>product code</b>: it shows a Request ID, and you ask Bikash for a code by email. Each code works on one computer. ${on?'':'<b>Downloading it needs an internet connection.</b>'}</p>
-  <div class="row left" style="margin-top:0"><a class="btn primary" href="${PC_REL}Fanyi73-Offline.zip" rel="noopener" download>Download for PC (.zip)</a><a class="btn" href="${PC_REL}Fanyi73-Offline.iso" rel="noopener" download>CD image (.iso)</a></div>
-  <ol class="sub" style="margin:10px 0 0;padding-left:20px"><li>Unzip the file (or burn the .iso to a CD).</li><li>Windows: double-click <b>Start Fanyi 73.bat</b>. Mac or Linux: run <b>sh start-linux-mac.sh</b>.</li><li>First time only: Settings → Voice packs → <b>Download all</b> (copies the packs from the folder, no internet used).</li></ol>
+  <p class="sub">The offline PC version holds the whole app with its voice packs and a built-in Chinese voice. It needs no internet. On Windows 10 or 11 it installs like any other program, with a Fānyì 73 icon on the Desktop and in the Start menu. On first start it asks for a <b>product code</b>: it shows a Request ID, and you ask Bikash for a code by email. Each code works on one computer. ${on?'':'<b>Downloading it needs an internet connection.</b>'}</p>
+  <div class="row left" style="margin-top:0"><a class="btn primary" href="${PC_REL}Fanyi73-Setup.exe" rel="noopener" download>Windows installer (.exe)</a><a class="btn" href="${PC_REL}Fanyi73-Offline.iso" rel="noopener" download>CD image (.iso)</a><a class="btn" href="${PC_REL}Fanyi73-Offline.zip" rel="noopener" download>Without installing (.zip)</a></div>
+  <ol class="sub" style="margin:10px 0 0;padding-left:20px"><li>Windows: double-click <b>Fanyi73-Setup.exe</b> (on the CD, or copied to a USB stick) and follow the steps. Then open Fānyì 73 from its icon.</li><li>Without installing, or on Mac or Linux: unzip the .zip, then double-click <b>Start Fanyi 73.bat</b> (Windows) or run <b>sh start-linux-mac.sh</b>.</li><li>On first start the voice packs set themselves up (about a minute, no internet used).</li></ol>
   <p class="sub" style="margin:10px 0 0">Your decks and progress on the PC are separate from this device. Move them with Save → Download backup, then Restore from backup on the PC. This copy is version ${esc(APPVER)}; the PC download is always the newest.</p>
-  <p class="sub" id="getSafe" style="margin:10px 0 0"><b>Download only from this page</b> (github.com/avikbik/fanyi-73). A copy from anywhere else may have been changed. To check a download, compare its SHA-256 fingerprint with <a href="${PC_REL}SHA256SUMS.txt" rel="noopener" target="_blank">SHA256SUMS.txt</a> (Windows: <b>certutil -hashfile Fanyi73-Offline.zip SHA256</b>).</p></div>`;
+  <p class="sub" id="getSafe" style="margin:10px 0 0"><b>Download only from this page</b> (github.com/avikbik/fanyi-73). A copy from anywhere else may have been changed. To check a download, compare its SHA-256 fingerprint with <a href="${PC_REL}SHA256SUMS.txt" rel="noopener" target="_blank">SHA256SUMS.txt</a> (Windows: <b>certutil -hashfile Fanyi73-Setup.exe SHA256</b>).</p></div>`;
   h+=`<div class="panel"><h2>Share the app</h2><p class="sub">Send this link to install Fānyì 73 on another phone or computer. Share the link, not a copy of the app:</p>
   <p style="margin:0"><b>${esc(APP_URL)}</b></p>
   <div class="row left"><button class="btn" data-a="share-app">${navigator.share?'Share link':'Copy link'}</button></div>
@@ -1109,7 +1109,7 @@ async function loadDict(retry){
 // Saves the dictionary on the device soon after the app opens online, so the Words tab has meanings even if it is
 // first opened offline. Only downloads and stores it; reading it into memory waits until Words is opened.
 async function dictPrefetch(){
-  if(!PWA||!navigator.onLine||CED.state!=='none'||!('DecompressionStream' in window))return;
+  if(!PWA||!(navigator.onLine||isPCEd())||CED.state!=='none'||!('DecompressionStream' in window))return;
   try{
     const have=await dictGet(),r=await fetch('dict/index.json',{cache:'no-cache'});if(!r.ok)return;
     const want=await r.json();if(have&&have.name===want.file)return;
@@ -1145,7 +1145,11 @@ function anaAdd(list){
 let VP={ready:false,staged:{},list:[],busy:null,done:0,total:0,err:'',ctl:null,store:null,log:[],testing:false,mic:null};
 const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB',dlb=p=>p.dl||p.bytes; /* dlb = bytes to download (packs are sent compressed) */
 // Packs only the camera needs, and the Stroke pack (writing practice in Cards); the interpreter needs all the others. Camera and interpreter need the engine.
-const CAMPACKS=['ocr-v5'],OTHERPACKS=['strokes'],voicePacks=()=>VP.list.filter(p=>!p.legacy&&!CAMPACKS.includes(p.id)&&!OTHERPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
+/* The built-in Chinese voice (tts-zh) is for the PC/CD copy only (builtin-voice.js); the website never offers it. */
+/* The PC/CD copy serves its packs and dictionary from the PC itself, so it sets them up with no internet too. */
+const isPCEd=()=>!!(window.FANYI_EDITION&&FANYI_EDITION.pc);
+const PCPACKS=['tts-zh'],pcPackOk=p=>!PCPACKS.includes(p.id)||isPCEd();
+const CAMPACKS=['ocr-v5'],OTHERPACKS=['strokes'],voicePacks=()=>VP.list.filter(p=>!p.legacy&&pcPackOk(p)&&!CAMPACKS.includes(p.id)&&!OTHERPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
 // Translation: the Firefox translator (three packs). Phones that already had the old translator (legacy packs) keep
 // using it until the new packs are downloaded and have translated once; then the old packs are removed.
 const TRPACKS=['tr-engine','tr-zh-en','tr-en-zh'],vpCur=id=>{const p=VP.list.find(x=>x.id===id);return!!(p&&p.current)};
@@ -1166,7 +1170,8 @@ async function voiceInit(){
   VP.loading=false;voiceRender();
 }
 async function voiceRefresh(){
-  await VoicePacks.cleanup().catch(()=>{});VP.list=await VoicePacks.status();VP.store=await VoicePacks.storage();
+  if(window.BuiltinVoice&&BuiltinVoice.refresh&&!BuiltinVoice.have)BuiltinVoice.refresh();
+  await VoicePacks.cleanup().catch(()=>{});VP.list=(await VoicePacks.status()).filter(pcPackOk);VP.store=await VoicePacks.storage();
   VP.staged={};for(const p of VP.list)if(!p.current)VP.staged[p.id]=await VoicePacks.staged(p.id).catch(()=>0);
   voiceRender();trSwitch();
 }
@@ -1216,11 +1221,11 @@ async function voiceGet(ids){
    Automated browsers (the tests) don't start it unless localStorage 'fanyi-auto-test' is set. */
 let AUTO={on:false,ask:false,stopped:false,base:0,total:0,err:''};
 const AUTO_ORDER=['engine','asr-para','tr-engine','tr-zh-en','tr-en-zh','ocr-v5','strokes','punct','asr-en','asr-sv'];
-const autoIds=()=>VP.list.filter(p=>!p.legacy&&!p.current&&!(p.id==='asr-sv'&&lowMem())).map(p=>p.id).sort((a,b)=>((AUTO_ORDER.indexOf(a)+1)||99)-((AUTO_ORDER.indexOf(b)+1)||99));
+const autoIds=()=>VP.list.filter(p=>!p.legacy&&!p.current&&pcPackOk(p)&&!(p.id==='asr-sv'&&lowMem())).map(p=>p.id).sort((a,b)=>((AUTO_ORDER.indexOf(a)+1)||99)-((AUTO_ORDER.indexOf(b)+1)||99));
 const onCellular=()=>{const c=navigator.connection;return!!(c&&(c.type==='cellular'||c.saveData))};
 const autoNeed=ids=>ids.reduce((a,id)=>{const p=VP.list.find(x=>x.id===id);return a+(p?dlb(p):0)},0);
 async function autoStart(how){
-  if(!PWA||AUTO.on||AUTO.stopped||VP.busy||(navigator.webdriver&&!localStorage.getItem('fanyi-auto-test'))||!navigator.onLine)return;
+  if(!PWA||AUTO.on||AUTO.stopped||VP.busy||(navigator.webdriver&&!localStorage.getItem('fanyi-auto-test'))||!(navigator.onLine||isPCEd()))return;
   if(!VP.ready){if(VP.loading){setTimeout(()=>autoStart(how),3000);return}await voiceInit();if(!VP.ready)return}
   const ids=autoIds();
   if(!ids.length){if(AUTO.ask||AUTO.err){AUTO.ask=false;AUTO.err='';render()}return}
@@ -1245,7 +1250,7 @@ function voiceHTML(){
   if(!VP.ready){voiceInit();return`<div class="panel"><h2>Voice packs</h2><p class="sub">${esc(VP.err||'Loading…')}</p></div>`}
   if(!VP.list.length)return`<div class="panel"><h2>Voice packs</h2><p class="sub">Connect to the internet once to see the voice packs and download them. After that they work with no internet.</p></div>`;
   // Old translator packs are shown only while they are still on the phone, and are never downloaded again.
-  const shown=VP.list.filter(p=>!p.legacy||p.installed),all=shown.filter(p=>!p.legacy).reduce((a,p)=>a+dlb(p),0),left=shown.filter(p=>!p.current&&!p.legacy),need=left.reduce((a,p)=>a+dlb(p)-(VP.staged[p.id]||0),0);
+  const shown=VP.list.filter(p=>(!p.legacy||p.installed)&&pcPackOk(p)),all=shown.filter(p=>!p.legacy).reduce((a,p)=>a+dlb(p),0),left=shown.filter(p=>!p.current&&!p.legacy),need=left.reduce((a,p)=>a+dlb(p)-(VP.staged[p.id]||0),0);
   let h=`<div class="panel"><h2>Voice packs</h2><p class="sub">The offline interpreter, camera reading and stroke order (writing practice in Cards) need these on your phone: ${mb(all)} to download in total, once. They download by themselves when the app is opened (on mobile data it asks first); the buttons below are for doing it by hand. After that, speech recognition, camera reading, translation and stroke order work with no internet.${VP.store?` This app now uses ${mb(VP.store.used)} of storage${VP.store.quota?` (about ${mb(VP.store.quota)} allowed)`:''}.`:''}</p>`;
   for(let p of shown){
     // The two speech models show as one pack (see SPEECH).
@@ -2676,7 +2681,7 @@ view.addEventListener('click',e=>{
   if(a==='ana-addall'){anaAdd(ANA.res.tokens.map((t,i)=>t.han&&t.status==='new'?i:-1).filter(i=>i>=0));return}
   if(a==='ana-dict'){loadDict(true);return}
   if(a==='vp-get'){voiceGet(b.dataset.p.split(','));return}
-  if(a==='vp-all'){AUTO.stopped=false;voiceGet(VP.list.filter(p=>!p.current&&!p.legacy).map(p=>p.id));return}
+  if(a==='vp-all'){AUTO.stopped=false;voiceGet(VP.list.filter(p=>!p.current&&!p.legacy&&pcPackOk(p)).map(p=>p.id));return}
   if(a==='vp-tr'){voiceGet(VP.list.filter(p=>TRPACKS.includes(p.id)&&!p.current).map(p=>p.id));return}
   if(a==='vp-del'){voiceDel(b.dataset.p.split(','));return}
   if(a==='vp-stop'){VP.ctl&&VP.ctl.abort();return}

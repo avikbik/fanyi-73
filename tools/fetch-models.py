@@ -62,8 +62,9 @@ for p in cfg['packs']:
         arc = os.path.join(tmp, p['id'] + '.tar.bz2'); get(p['archive'], arc)
         with tarfile.open(arc) as t:
             for m in t.getmembers():
-                name = os.path.basename(m.name)
-                if m.isfile() and name in p['files'] and m.name.count('/') == 1:
+                # Path inside the archive's top folder; files in sub-folders (like dict/jieba.dict.utf8) keep it.
+                name = m.name.split('/', 1)[1] if '/' in m.name else m.name
+                if m.isfile() and name in p['files']:
                     t.extract(m, tmp, filter='data'); src[name] = os.path.join(tmp, m.name)
         p['revision'] = p['archive']
         # Single files from other addresses (for example the voice detector), added to the same pack.

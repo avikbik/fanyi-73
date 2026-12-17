@@ -36,6 +36,7 @@ export function buildVoice(out) {
   writeFileSync(`${out}/voice/sherpa-asr-wasm.js`, patchSherpa(read('sherpa-onnx/sherpa-onnx-wasm-nodejs.js').toString('utf8')));
   copyFileSync(new URL('sherpa-onnx/sherpa-onnx-asr.js', nm), `${out}/voice/sherpa-onnx-asr.js`);
   copyFileSync(new URL('sherpa-onnx/sherpa-onnx-vad.js', nm), `${out}/voice/sherpa-onnx-vad.js`);
+  copyFileSync(new URL('sherpa-onnx/sherpa-onnx-tts.js', nm), `${out}/voice/sherpa-onnx-tts.js`);
   writeFileSync(`${out}/voice/sherpa-onnx-punctuation.js`, patchPunct(read('sherpa-onnx/sherpa-onnx-punctuation.js').toString('utf8')));
   copyFileSync(new URL('@huggingface/transformers/dist/transformers.min.js', nm), `${out}/voice/transformers.min.js`);
   copyFileSync(new URL('onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs', nm), `${out}/voice/ort-wasm-simd-threaded.asyncify.mjs`);

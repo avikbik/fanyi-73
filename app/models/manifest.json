@@ -256,6 +256,97 @@
       "unpublished": true
     },
     {
+      "id": "tts-zh",
+      "name": "Built-in Chinese voice (PC/CD version, used only when the PC has no Chinese voice)",
+      "license": "Apache-2.0",
+      "credit": "Matcha-TTS zh-baker (icefall, k2-fsa) with Vocos 22 kHz vocoder, via k2-fsa sherpa-onnx",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-baker.tar.bz2",
+      "revision": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-baker.tar.bz2",
+      "bytes": 145675357,
+      "files": [
+        {
+          "name": "model-steps-3.onnx",
+          "bytes": 75624612,
+          "sha256": "7f5461d0b14fe60f81d0b2d8ab54f01c84d3413083a578b397e28c64418ea00a"
+        },
+        {
+          "name": "lexicon.txt",
+          "bytes": 1363705,
+          "sha256": "38b886d46aefa50da6322a64d72fd595d5f4fae1051adb160d647541b1e0a4a2"
+        },
+        {
+          "name": "tokens.txt",
+          "bytes": 19591,
+          "sha256": "56209b2bf609d5ac1d66ede6dae7bf5254bd3f8aa24c4a6823713d5b884d87ba"
+        },
+        {
+          "name": "date.fst",
+          "bytes": 59154,
+          "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718"
+        },
+        {
+          "name": "number.fst",
+          "bytes": 64482,
+          "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd"
+        },
+        {
+          "name": "phone.fst",
+          "bytes": 88630,
+          "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7"
+        },
+        {
+          "name": "dict/hmm_model.utf8",
+          "bytes": 519739,
+          "sha256": "f17790586ac86dd048c8adffed052c4bd2b28ed0682972c1275e59040c0589a7"
+        },
+        {
+          "name": "dict/idf.utf8",
+          "bytes": 5998717,
+          "sha256": "dbd1e03d72b2263cc8d84a4304ed77677eed9e7deaf43a1a5133bbba9733b535"
+        },
+        {
+          "name": "dict/jieba.dict.utf8",
+          "bytes": 5071204,
+          "sha256": "3043b77068e09c9904f27cad82f12b6ebe9dbdb5aeff3b25e45ab7f9c1122b55"
+        },
+        {
+          "name": "dict/stop_words.utf8",
+          "bytes": 8974,
+          "sha256": "b788b8a939d2e2fe079abd579ea98f12f9fb84370bfd0dddd81bb9381f7ab42c"
+        },
+        {
+          "name": "dict/user.dict.utf8",
+          "bytes": 829194,
+          "sha256": "5faabcd0c52adf512de77fd7eee3d556da8c98b50f493b47c66a981b3a24959c"
+        },
+        {
+          "name": "dict/pos_dict/char_state_tab.utf8",
+          "bytes": 327139,
+          "sha256": "28b7be1dd7369766a51445af4d42e9a2ba4bf374c13be5bc1ca7721e27271dbb"
+        },
+        {
+          "name": "dict/pos_dict/prob_emit.utf8",
+          "bytes": 1687686,
+          "sha256": "c33c4cb7edf3b3a5947df7209b6e9f267eae1f21335d9e2bd2521ea07105457a"
+        },
+        {
+          "name": "dict/pos_dict/prob_start.utf8",
+          "bytes": 4347,
+          "sha256": "13623ea0e9300bdb597cb2da28770b7b385d6c0098d66e516083fb01b6bd5d96"
+        },
+        {
+          "name": "dict/pos_dict/prob_trans.utf8",
+          "bytes": 124159,
+          "sha256": "f22363e2307408293d180c6f9f6b5cb75879d52f722f7764fa2d3d0ae2400236"
+        },
+        {
+          "name": "vocos-22khz-univ.onnx",
+          "bytes": 53884024,
+          "sha256": "0574a135aa1db2de6e181050db2ec528496cacd4a4701fc5d7faf9f9804c0081"
+        }
+      ]
+    },
+    {
       "id": "ocr-v5",
       "name": "Camera reading (Chinese + English text in photos)",
       "license": "Apache-2.0",
