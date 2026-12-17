@@ -1,16 +1,16 @@
 ﻿; Fānyì 73 installer for Windows (Inno Setup 6). Built by .github/workflows/offline.yml on GitHub's Windows machine:
-;   iscc /DPkg=<unzipped Fanyi73-Offline folder> /DOut=<output folder> /DVer=<version> fanyi73.iss
+;   iscc /DPkg=<unzipped Fanyi73-Offline folder> /DOut=<output folder> /DFanyiVer=<version> fanyi73.iss
 ; Installs for the current user only (no admin password), adds Start menu and Desktop shortcuts, and an uninstaller
 ; in Windows Settings → Apps. Everything the app needs is inside: no internet is used.
-#ifndef Ver
-  #define Ver "1.0"
+#ifndef FanyiVer
+  #define FanyiVer "1.0"
 #endif
 
 [Setup]
 AppId={{6E0B7C2A-73F1-4C3E-9B1D-F4A7317300FA}
 AppName=Fānyì 73
-AppVersion={#Ver}
-AppVerName=Fānyì 73 ({#Ver})
+AppVersion={#FanyiVer}
+AppVerName=Fānyì 73 ({#FanyiVer})
 AppPublisher=Bikash Thapa
 AppCopyright=(c) Bikash Thapa. All rights reserved.
 AppPublisherURL=https://avikbik.github.io/fanyi-73/
