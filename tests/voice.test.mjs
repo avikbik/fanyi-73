@@ -80,8 +80,25 @@ before(async () => {
 });
 after(async () => { await browser?.close(); srv?.close(); });
 
+// Stand-in for the phone's speech voices (the test browser has none): records what Voice reply would say and
+// finishes each sentence after a short time, like a phone voice does.
+const VOICES = () => {
+  window.__played = [];
+  const voices = [{ name: 'Google 普通话（中国大陆）', lang: 'zh-CN', localService: true, default: false, voiceURI: 'zh1' },
+    { name: 'English United States', lang: 'en-US', localService: true, default: true, voiceURI: 'en1' }];
+  let cur = null, timer = 0;
+  const finish = (u, type) => { if (cur !== u) return; cur = null; clearTimeout(timer); const f = type === 'end' ? u.onend : u.onerror; f && f({ error: 'interrupted' }); };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+    getVoices: () => voices, speaking: false, pending: false, paused: false, addEventListener() {}, removeEventListener() {}, pause() {}, resume() {},
+    speak(u) { if (cur) finish(cur, 'error'); if (!u.text.trim()) return; cur = u; window.__played.push({ text: u.text, lang: u.lang, voice: u.voice && u.voice.name, rate: u.rate });
+      timer = setTimeout(() => finish(u, 'end'), 300 + 80 * u.text.length / u.rate); },
+    cancel() { if (cur) finish(cur, 'error'); } } });
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ''; this.rate = 1; this.voice = null; this.volume = 1; } };
+};
+
 test('download all packs, run the speed test, then run it again offline', { timeout: 900000 }, async () => {
   const ctx = await browser.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1 });
+  await ctx.addInitScript(VOICES);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -287,6 +304,39 @@ test('download all packs, run the speed test, then run it again offline', { time
   assert.equal(typed[0][0], 'zh-en'); assert.match(typed[0][1], /international relations/i);
   assert.equal(typed[1][0], 'en-zh'); assert.match(typed[1][1], /火车站|车站/);
   assert.equal(await page.evaluate(() => MTW.kind), 'tr', 'the Firefox translator is used');
+  // Voice reply: the Chinese reply gets Voice reply and Slower, the English translation an English button, and the big
+  // button reads the newest Chinese reply. Same phone voice and speed as the card Word button.
+  assert.equal(await page.locator('#ll2 [data-a="vr-say"]').textContent(), '🔊 Voice reply');
+  assert.ok(await page.$('#ll2 [data-a="vr-slow"]'));
+  assert.equal(await page.locator('#ll1 [data-a="vr-say"]').textContent(), '🔊 English');
+  assert.equal(await page.$('#ll1 [data-a="vr-slow"]'), null);
+  assert.match(await page.textContent('#vrBar'), /Voice reply \(last sentence\)/);
+  assert.equal(await page.$('#vrVoiceWarn'), null, 'an offline Chinese voice is installed');
+  await page.click('#ll2 [data-a="vr-say"]');
+  await page.waitForSelector('#ll2 .vrb.on');
+  assert.match(await page.textContent('#ll2 .vr'), /Speaking…/);
+  await page.waitForSelector('#ll2 [data-a="vr-say"]', { timeout: 15000 });
+  await page.click('#ll2 [data-a="vr-slow"]');
+  await page.waitForSelector('#ll2 [data-a="vr-say"]', { timeout: 15000 });
+  await page.click('#ll1 [data-a="vr-say"]');
+  await page.waitForSelector('#ll1 [data-a="vr-say"]', { timeout: 15000 });
+  await page.click('#vrBar [data-a="vr-say"]');
+  await page.click('#vrBar [data-a="vr-stop"]');
+  await page.waitForSelector('#vrBar [data-a="vr-say"]');
+  const played = await page.evaluate(() => __played);
+  const zh = typed[1][1];
+  assert.deepEqual(played.slice(0, 2).map(p => [p.lang, p.voice, p.rate]), [['zh-CN', 'Google 普通话（中国大陆）', 0.85], ['zh-CN', 'Google 普通话（中国大陆）', 0.6]]);
+  assert.equal(played[0].text, zh); assert.equal(played[1].text, zh);
+  assert.deepEqual([played[2].lang, played[2].voice, played[2].text], ['en-US', 'English United States', typed[0][1]]);
+  assert.equal(played[3].text, zh);
+  // Speak each reply automatically: a new Chinese reply is read out as soon as it is translated (and the choice is kept).
+  await page.check('#vrAuto');
+  await page.fill('#livType', 'Thank you, I will take a taxi.');
+  await page.press('#livType', 'Enter');
+  await page.waitForFunction(() => __played.length >= 5, null, { timeout: 120000 });
+  assert.equal(await page.evaluate(() => [__played[4].text === LIV.lines[2].out, LIV.lines[2].dir, S.ui.vrAuto].join()), 'true,en-zh,true');
+  await page.uncheck('#vrAuto');
+  await page.evaluate(() => { LIV.lines.splice(2); IP.lines.splice(2); render(); });
   await page.click('[data-a="live-go"]');
   await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });
   await page.waitForFunction(() => LIV.lines.length >= 3 && LIV.lines.every(l => l.state !== 'translating'), null, { timeout: 120000 });
@@ -331,6 +381,13 @@ test('download all packs, run the speed test, then run it again offline', { time
   // If the microphone is taken away while listening, the screen says so and the Start button comes back
   await page.click('[data-a="live-go"]');
   await page.waitForFunction(() => LIV.on, null, { timeout: 60000 });
+  // While a reply is spoken the microphone is muted (silence goes to speech recognition), then listening carries on.
+  await page.evaluate(() => { window.__mute = []; const m = IP.mute.bind(IP); IP.mute = on => { __mute.push(on); m(on); }; });
+  await page.click('#ll2 [data-a="vr-say"]');
+  assert.equal(await page.evaluate(() => IP.muted), true);
+  assert.match(await page.textContent('#livStatus'), /paused while the reply is spoken/);
+  await page.waitForFunction(() => IP.muted === false && __mute.join() === 'true,false', null, { timeout: 15000 });
+  assert.equal(await page.textContent('#livStatus'), 'Listening');
   await page.evaluate(() => IP._track.dispatchEvent(new Event('ended')));
   await page.waitForFunction(() => !LIV.on && /microphone was turned off/.test(document.getElementById('livStatus').textContent), null, { timeout: 30000 });
   if (process.env.SHOT) await page.locator('#livePanel').screenshot({ path: process.env.SHOT });

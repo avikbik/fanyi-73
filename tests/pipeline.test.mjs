@@ -233,3 +233,33 @@ test('a translator that keeps crashing ends in "failed" lines, never stuck, and 
   ip2.heard('一'); await ip2.queue;
   assert.equal(ip2.lines[0].state, 'failed'); assert.equal(st2.made, 1);
 });
+
+test('while a voice reply plays the microphone is muted: silence goes to speech recognition, then sound again', async () => {
+  // Stand-ins for the browser's microphone and audio graph, so the real start() wiring is used.
+  const sent = [], asr = fakeWorker((m, emit) => { if (m.type === 'init') setTimeout(() => emit({ type: 'ready' }), 1); else if (m.type === 'audio') sent.push(m.samples); });
+  const mt = fakeWorker((m, emit) => setTimeout(() => emit({ type: 'ready', dir: m.dir }), 1));
+  let node = null;
+  const track = { stop() {} };
+  const g = globalThis, saved = { navigator: g.navigator, AudioContext: g.AudioContext, document: g.document };
+  Object.defineProperty(g, 'navigator', { value: { mediaDevices: { getUserMedia: async () => ({ getAudioTracks: () => [track], getTracks: () => [track] }) } }, configurable: true });
+  g.AudioContext = class { constructor() { this.sampleRate = 16000; this.destination = {}; }
+    createMediaStreamSource() { return { connect() {}, disconnect() {} }; }
+    createScriptProcessor() { return node = { connect() {}, disconnect() {} }; } close() {} };
+  g.document = { addEventListener() {}, removeEventListener() {}, visibilityState: 'hidden' };
+  try {
+    const events = [], ip = new Interpreter({ asr, mt, mode: 'en-zh', on: e => events.push(e) });
+    await ip.start();
+    const buf = (v) => ({ inputBuffer: { getChannelData: () => Float32Array.from({ length: 4 }, () => v) } });
+    node.onaudioprocess(buf(0.5));
+    ip.mute(true);
+    node.onaudioprocess(buf(0.5));
+    ip.mute(false);
+    node.onaudioprocess(buf(0.5));
+    assert.deepEqual(sent.map(a => Array.from(a)), [[0.5, 0.5, 0.5, 0.5], [0, 0, 0, 0], [0.5, 0.5, 0.5, 0.5]]);
+    assert.deepEqual(events.filter(e => e.type === 'muted').map(e => e.on), [true, false]);
+    ip._stop(); ip.live = false;
+  } finally {
+    Object.defineProperty(g, 'navigator', { value: saved.navigator, configurable: true });
+    g.AudioContext = saved.AudioContext; g.document = saved.document;
+  }
+});

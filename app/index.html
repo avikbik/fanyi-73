@@ -218,7 +218,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 .tok.sel{outline:2px solid var(--blue)}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--mute);margin:8px 0 0}
 .legend span{padding:1px 8px;border-radius:6px;color:var(--ink)}
-.llines{margin-top:8px}.lline{padding:8px 0;border-top:1px solid var(--line)}.lline .hz{font-size:1.15rem}.lout{font-weight:600;margin-top:2px}.lpart{min-height:1.4em;color:var(--mute,#888);margin:6px 0 0;font-size:1.15rem}
+.vr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.vr .btn{padding:6px 12px;font-size:.9rem}.vr .vrb,.vrbig{background:var(--jade);border-color:var(--jade);color:#fff}.vr .vrb.on{opacity:.85}.vrbig{display:block;width:100%;margin:10px 0 0;padding:12px;font-size:1.05rem;font-weight:700}.vrauto{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.95rem}.vrauto input{width:20px;height:20px}.llines{margin-top:8px}.lline{padding:8px 0;border-top:1px solid var(--line)}.lline .hz{font-size:1.15rem}.lout{font-weight:600;margin-top:2px}.lpart{min-height:1.4em;color:var(--mute,#888);margin:6px 0 0;font-size:1.15rem}
 .vtest{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0 0;max-height:320px;overflow:auto}
 .defs{margin:6px 0 0;padding-left:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}.defs li{margin:3px 0}
 </style>
@@ -1274,7 +1274,45 @@ function voiceHTML(){
 // Live interpreter (phase 4): continuous listening, each sentence translated when you pause.
 let LIV={on:false,busy:false,mode:'auto',status:'',partial:'',lines:[],err:''},IP=null;
 const LMODES=[['auto','Auto'],['zh-en','中文 → EN'],['en-zh','EN → 中文']];
-function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
+// Voice reply: reads a translation aloud with the phone's own voice, the same voice and speed as the card Word button
+// (Chinese 0.85, "Slower" 0.6). While it speaks, the interpreter's microphone hears silence, so the app never
+// translates its own voice; listening carries on by itself afterwards.
+let VR=null;const VRT=new Map();
+const VR_NONE='This browser can’t play speech. Try Chrome, Edge or Safari.';
+function vr(){
+  if(!VR&&window.CardAudio&&CardAudio.hasSynth)VR=CardAudio.createReply({
+    voice:l=>CardAudio.pickVoice(l,audSet()[l==='zh'?'zhVoice':'enVoice']),
+    mute:on=>{if(IP&&IP.live)IP.mute(on)},
+    onChange:vrPaint,
+    onError:e=>flash(e==='none'?VR_NONE:'The phone couldn’t read this aloud. Check your volume and that a Chinese voice is installed in your phone’s speech settings.')});
+  return VR;
+}
+function vrInner(k){
+  const it=VRT.get(k);if(!it)return'';
+  if(VR&&VR.key===k)return`<button class="btn vrb on" data-a="vr-stop" aria-label="Speaking. Tap to stop">🔊 Speaking…</button><button class="btn" data-a="vr-stop">■ Stop</button>`;
+  return it.l==='zh'?`<button class="btn vrb" data-a="vr-say" data-k="${k}">🔊 Voice reply</button><button class="btn" data-a="vr-slow" data-k="${k}" aria-label="Voice reply, slower">🐢 Slower</button>`
+    :`<button class="btn" data-a="vr-say" data-k="${k}" aria-label="Read the English aloud">🔊 English</button>`;
+}
+// The buttons under one translation: Chinese replies (EN → 中文) get Voice reply and Slower; English translations get an English button.
+function vrFor(k,dir,out){VRT.set(k,{t:out,l:dir==='en-zh'?'zh':'en'});return`<div class="vr" data-vrk="${k}">${vrInner(k)}</div>`}
+function vrLast(){for(let i=LIV.lines.length-1;i>=0;i--){const l=LIV.lines[i];if(l.state==='done'&&l.out&&l.dir==='en-zh')return l}return null}
+function vrBar(){const l=vrLast();if(!l)return'';const k='L'+l.n;VRT.set(k,{t:l.out,l:'zh'});
+  return VR&&VR.key===k?`<button class="btn vrbig" data-a="vr-stop">■ Stop voice reply</button>`:`<button class="btn vrbig" data-a="vr-say" data-k="${k}">🔊 Voice reply (last sentence)</button>`}
+function vrPaint(){
+  document.querySelectorAll('[data-vrk]').forEach(d=>{d.innerHTML=vrInner(d.dataset.vrk)});
+  const b=$('vrBar');if(b)b.innerHTML=vrBar();
+}
+function vrSay(k,slow){const it=VRT.get(k);if(!it)return;const r=vr();if(!r){flash(VR_NONE);return}r.speak(k,it.t,it.l,slow)}
+function vrStop(){if(VR)VR.stop()}
+// Without internet a reply is only spoken if the phone has an offline Chinese voice (same check as the Audio tab).
+function vrVoiceNote(){
+  if(!window.CardAudio||!window.speechSynthesis)return'';
+  let all=[];try{all=speechSynthesis.getVoices()}catch(e){}
+  if(!all.length)return'';
+  const zv=CardAudio.voicesFor('zh');if(zv.some(v=>v.localService))return'';
+  return`<p class="sub" id="vrVoiceWarn" role="status" style="margin:8px 0 0">${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} For Voice reply offline, install one: Android Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Chinese (Mandarin). Then close and reopen the browser.</p>`;
+}
+function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'&&l.out?vrFor('L'+l.n,l.dir,l.out):''}${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
 // Interpreter has two screens: Translate (the live interpreter) and Camera (camera translator, camera.js).
 function intSubs(){const c=S.ui.isub==='cam';return`<div class="seg" role="tablist" aria-label="Interpreter" style="margin-bottom:10px"><button role="tab" data-a="int-sub" data-s="live" aria-pressed="${!c}" aria-selected="${!c}">Translate</button><button role="tab" data-a="int-sub" data-s="cam" aria-pressed="${c}" aria-selected="${c}">Camera</button></div>`}
 function camReady(){
@@ -1283,7 +1321,7 @@ function camReady(){
 }
 let CAMP=null;
 function camView(){
-  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,dropWorker,flash,ready:camReady,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
+  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,dropWorker,flash,vr:vrFor,ready:camReady,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
   return Camera.html();
 }
 function intView(){
@@ -1320,6 +1358,8 @@ function liveHTML(){
   <p class="sub" id="livStatus" role="status" style="margin:8px 0 0">${esc(LIV.err||LIV.status)}</p>
   <div class="llines" id="livLines" aria-live="polite" aria-relevant="additions" aria-label="Translations">${LIV.lines.map(liveLine).join('')}</div>
   <p class="hz lpart" id="livPart">${esc(LIV.partial)}</p>
+  <div id="vrBar">${vrBar()}</div>
+  <label class="vrauto"><input type="checkbox" id="vrAuto"${S.ui.vrAuto?' checked':''}> Speak each Chinese reply automatically</label>${vrVoiceNote()}
   <div class="row left"><input type="text" id="livType" enterkeyhint="go" placeholder="Or type a sentence to translate" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-a="live-type">Translate</button></div></div>`;
 }
 // Breadcrumb: what the interpreter was doing, kept until it finishes. If the phone restarts the page (an iPhone does
@@ -1348,6 +1388,7 @@ function liveEvent(ev){
   else if(ev.type==='partial'){LIV.partial=ev.text;const e=$('livPart');if(e)e.textContent=ev.text}
   else if(ev.type==='error'){LIV.err=ev.message;const e=$('livStatus');if(e)e.textContent=ev.message}
   else if(ev.type==='mt-restart')MTW=ev.mt; /* the translator crashed or hung: a fresh one replaced it */
+  else if(ev.type==='muted'){const e=$('livStatus');if(e)e.textContent=ev.on&&LIV.on?'Listening paused while the reply is spoken…':LIV.err||LIV.status}
   else if(ev.type==='slow')flash('This phone is too slow for the accurate Chinese model while listening, so the fast one is used.');
   else if(ev.type==='stopped'){LIV.on=false;LIV.err=ev.message;crumb(null);render()}
   else if(ev.type==='line'){
@@ -1356,6 +1397,8 @@ function liveEvent(ev){
     const old=$('ll'+ev.line.n),div=document.createElement('div');div.innerHTML=liveLine(ev.line);
     if(old)old.replaceWith(div.firstChild);else box.appendChild(div.firstChild);
     box.lastChild&&box.lastChild.scrollIntoView({block:'nearest'});
+    const l=ev.line,bar=$('vrBar');if(bar)bar.innerHTML=vrBar();
+    if(l.state==='done'&&l.out&&l.dir==='en-zh'&&S.ui.vrAuto&&S.ui.tab==='int'&&S.ui.isub!=='cam')vrSay('L'+l.n);
   }
 }
 let IPP=null;
@@ -1369,7 +1412,8 @@ async function liveGo(){
   LIV.busy=true;LIV.err='';render();crumb('Loading the interpreter');
   // Free the camera reader first (it holds its own models) unless the Camera is in use.
   if(OCRW&&!(window.Camera&&S.ui.isub==='cam'))dropWorker('ocr');
-  try{const ip=await liveSetup();ip.setMode(LIV.mode);await ip.start();LIV.on=true;crumb('Listening')}
+  if(S.ui.vrAuto){const r=vr();if(r)r.unlock()}
+  try{const ip=await liveSetup();ip.setMode(LIV.mode);await ip.start();ip.mute(!!(VR&&VR.muted));LIV.on=true;crumb('Listening')}
   catch(e){crumb(null);LIV.err=e&&e.name==='NotAllowedError'?'Allow the microphone to use the interpreter.':(e&&e.message||'The interpreter couldn’t start.')}
   LIV.busy=false;render();
 }
@@ -2566,7 +2610,7 @@ const view=$('view');
 view.addEventListener('toggle',e=>{if(e.target.id==='rvSet')RVSET=e.target.open},true);
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
 $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))setTab('acct')});
-function setTab(t){stopRec();if(t!=='int'&&LIV.on)liveGo();if(t!=='int'&&window.Camera)Camera.stop();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
+function setTab(t){stopRec();if(t!=='int'){vrStop();if(LIV.on)liveGo()}if(t!=='int'&&window.Camera)Camera.stop();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
 $('tab-prog').onclick=()=>{PG.book=null;setTab('prog')};
 $('tab-cards').onclick=()=>setTab('cards');
 $('tab-int').onclick=()=>setTab('int');
@@ -2599,6 +2643,7 @@ view.addEventListener('change',e=>{
     else{const k=new Set(rvKeys());if(e.target.checked)k.add(rb);else if(k.size>1)k.delete(rb);S.rv[rvBK()]=[...k]}
     save();render();return}}
   if(e.target.id==='scrubIn'){if(e.target.isConnected)scrubGo(e.target);return}
+  if(e.target.id==='vrAuto'){S.ui.vrAuto=e.target.checked;save();if(e.target.checked){const r=vr();if(r)r.unlock()}return}
   if(e.target.id==='audZhV'){audSave({zhVoice:e.target.value});return}
   if(e.target.id==='audEnV'){audSave({enVoice:e.target.value});return}
   if(e.target.id==='audGap1'||e.target.id==='audGap2'){const g=+e.target.value;audSave(e.target.id==='audGap1'?{gap1:g}:{gap2:g});return}
@@ -2659,13 +2704,15 @@ view.addEventListener('click',e=>{
   if(a==='bk-copy'){bkCopy();return}
   if(a==='bk-prev'||a==='bk-next'){if(BK.reader)BK.reader.go(BK.reader.page+(a==='bk-next'?1:-1));return}
   if(a==='share-app'){shareApp();return}
-  if(a==='int-sub'){const sub=b.dataset.s;if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
+  if(a==='int-sub'){const sub=b.dataset.s;vrStop();if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
   if(a.startsWith('cam-')&&window.Camera){Camera.act(a,b);return}
   if(a==='go-lib'){setTab('lib');return}
   if(a==='live-mode'){LIV.mode=b.dataset.m;if(IP)IP.setMode(LIV.mode);render();return}
   if(a==='live-type'){liveType();return}
   if(a==='live-copy'){liveCopy();return}
-  if(a==='live-clear'){LIV.lines=[];if(IP)IP.lines=[];render();return}
+  if(a==='vr-say'||a==='vr-slow'){vrSay(b.dataset.k,a==='vr-slow');return}
+  if(a==='vr-stop'){vrStop();return}
+  if(a==='live-clear'){vrStop();LIV.lines=[];if(IP)IP.lines=[];render();return}
   if(a==='vp-copy'){try{navigator.clipboard.writeText(VP.log.join('\n'))}catch(e){}flash('Test results copied. Paste them into a message.');return}
   if(a.startsWith('aud-')){
     const s=audSession();if(!s)return;
