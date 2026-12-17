@@ -76,7 +76,7 @@ jobs:
           cd dist/offline/Fanyi73-Offline && FANYI_NO_BROWSER=1 python3 tools/server.py & sleep 2
           curl -fsS http://localhost:7373/fanyi-73/ | grep -q 'Bikash Thapa CH73'
           curl -fsS http://localhost:7373/__pcid | grep -Eq '"id": ?"[0-9A-Za-z-]{8,}"'
-          if [ -n "$HAS_KEY" ]; then grep -q 'pc:true' dist/offline/Fanyi73-Offline/site/fanyi-73/edition.js; fi
+          if [ -n "$HAS_KEY" ]; then E=dist/offline/Fanyi73-Offline/site/fanyi-73/edition.js; grep -Eq 'pc:true,pub:"[0-9a-f]{64}"' $E; ! grep -q 'k:' $E; fi
           curl -fsSI http://localhost:7373/fanyi-73/voice/mt-worker.mjs | grep -qi 'content-type: text/javascript'
       - name: Publish on the "offline-pc" release
         if: github.event_name != 'pull_request'

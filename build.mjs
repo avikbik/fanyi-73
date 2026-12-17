@@ -30,6 +30,8 @@ await build({
   target: ['es2020'],
   outfile: `${out}/vendor/claude.js`,
 });
+// Ed25519 checker for PC/CD product codes on older browsers (app/licence.js loads it only when the browser lacks Ed25519).
+await build({ entryPoints: ['src/ed25519.js'], bundle: true, minify: true, format: 'iife', globalName: 'F73Ed', target: ['es2020'], outfile: `${out}/vendor/ed25519.js` });
 // PDF and Word readers ship inside the app, so reading those files works offline too (pinned npm versions).
 for (const [src, name] of [['pdfjs-dist/build/pdf.min.js', 'pdf.min.js'], ['pdfjs-dist/build/pdf.worker.min.js', 'pdf.worker.min.js'], ['mammoth/mammoth.browser.min.js', 'mammoth.browser.min.js'], ['qrcode-generator/dist/qrcode.js', 'qrcode.js'],
   // Unpacks compressed voice packs on older browsers that lack DecompressionStream (MIT, loaded only when needed).
