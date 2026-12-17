@@ -21,9 +21,11 @@ PRODUCT CODE (first start only)
   The screen shows this computer's Request ID (like PC-7F3A-91C2).
   Ask Bikash for a code: tap "Request a code", scan the QR code with your
   phone, or email avikbik@gmail.com with your name and the Request ID.
-  Type the code you receive and the app is unlocked on this computer for
-  good. A code works only on the computer it was made for; another computer
-  needs its own code. No internet is needed on this computer.
+  The code you receive has 6 rows. Type each row in its own box (the screen
+  tells you if a row has a typo), or save the code in a .txt file, bring it on
+  a USB stick and use "Open code file". The app is then unlocked on this
+  computer for good. A code works only on the computer it was made for; another
+  computer needs its own code. No internet is needed on this computer.
 
 LINUX OR MAC
   Open a terminal in this folder and run:  sh start-linux-mac.sh

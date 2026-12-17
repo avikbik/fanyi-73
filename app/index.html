@@ -2524,19 +2524,19 @@ function codesLoad(force){
 function codesHTML(){
   codesLoad(false);
   const v=k=>esc((CODEF[k]||''));
-  let h=`<div class="panel" id="codesPanel"><h2>Product codes (PC/CD)</h2><p class="sub">The PC/CD version asks for a code on first start and shows a Request ID (PC-XXXX-XXXX). Make a code for that Request ID and email it. It works only on that computer. Only you can make codes.</p>
+  let h=`<div class="panel" id="codesPanel"><h2>Product codes (PC/CD)</h2><p class="sub">The PC/CD version asks for a code on first start and shows a Request ID (PC-XXXX-XXXX). Make a code for that Request ID and email it (or save it as a file for a USB stick). It works only on that computer. Only you can make codes: the PC/CD copy can check a code but can’t make one.</p>
   <input class="cdin" id="cdName" placeholder="Name" value="${v('name')}" maxlength="40"><input class="cdin" id="cdEmail" type="email" placeholder="Email" value="${v('email')}" maxlength="80">
   <input class="cdin" id="cdReq" placeholder="Request ID (PC-XXXX-XXXX)" value="${v('req')}" autocomplete="off" spellcheck="false">
   <details class="cdrep"${CODEF.n?' open':''}><summary>New computer for someone who already has a code?</summary><input class="cdin" id="cdN" inputmode="numeric" placeholder="Their code number, e.g. 7" value="${v('n')}"></details>
   <div class="row left"><button class="btn primary" data-a="code-make"${HUBS.codesBusy==='make'?' disabled':''}>${HUBS.codesBusy==='make'?'Making…':'Make code'}</button></div>`;
   if(HUBS.cmsg)h+=`<p class="sub" role="status" style="margin:8px 0 0">${esc(HUBS.cmsg)}</p>`;
   const m=HUBS.made;
-  if(m)h+=`<div class="banner ok cdnew"><div style="font-size:.85rem">${m.repl?'Replacement':'New'} code #${String(m.n).padStart(4,'0')}${m.name?' for '+esc(m.name):''} · ${esc(m.req)}</div><div class="cdcode" id="cdMade">${esc(m.code)}</div>
-  <div class="row left" style="margin:0"><button class="btn" data-a="code-copy">Copy</button>${m.email?`<a class="btn primary" href="${esc(Licence.replyMailto(m.email,m.name,m.req,m.code,m.n))}">✉ Email it</a>`:''}</div></div>`;
+  if(m)h+=`<div class="banner ok cdnew"><div style="font-size:.85rem">${m.repl?'Replacement':'New'} code #${String(m.n).padStart(4,'0')}${m.name?' for '+esc(m.name):''} · ${esc(m.req)}</div><div class="cdcode" id="cdMade" data-code="${esc(m.code)}">${esc(Licence.lines(m.code)).replace(/\n/g,'<br>')}</div>
+  <div class="row left" style="margin:0"><button class="btn" data-a="code-copy">Copy</button><button class="btn" data-a="code-file">Save code file</button>${m.email?`<a class="btn primary" href="${esc(Licence.replyMailto(m.email,m.name,m.req,m.code,m.n))}">✉ Email it</a>`:''}</div></div>`;
   h+='</div>';
   const l=HUBS.codes;
   h+=`<div class="panel"><h2>Codes given (${l?new Set(l.map(x=>x.n)).size:'…'})</h2><p class="sub">“In use” means that PC was online with Fānyì 73 recently and reported its code. A standalone PC never reports. <button class="link" data-a="code-refresh">Refresh</button></p>`;
-  for(const c of l||[])h+=`<div class="cdrow"><b>#${String(c.n).padStart(4,'0')}</b><span>${esc(c.name||'—')}${c.repl?' <small>(replacement)</small>':''}<br><small class="sub">${esc(c.email||'')}${c.email?' · ':''}${esc(c.req)} · ${new Date(c.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</small><br><small class="sub" style="font-family:monospace">${esc(c.code)}</small></span><span class="cdst">${c.seen?'in use · '+hubAgo(c.seen):'not seen online'}</span></div>`;
+  for(const c of l||[])h+=`<div class="cdrow"><b>#${String(c.n).padStart(4,'0')}</b><span>${esc(c.name||'—')}${c.repl?' <small>(replacement)</small>':''}<br><small class="sub">${esc(c.email||'')}${c.email?' · ':''}${esc(c.req)} · ${new Date(c.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</small><br><small class="sub" style="font-family:monospace;word-break:break-all">${esc(c.code)}</small>${Licence.parse(c.code)&&Licence.parse(c.code).n?'':'<br><small class="sub cdold">Old short code: it doesn’t work on the new PC/CD version. Make a replacement (same number) if they ask.</small>'}</span><span class="cdst">${c.seen?'in use · '+hubAgo(c.seen):'not seen online'}</span></div>`;
   if(l&&!l.length)h+=`<p class="sub" style="margin:0">No codes yet.</p>`;
   return h+'</div>';
 }
@@ -2544,7 +2544,8 @@ const CODEF={name:'',email:'',req:'',n:''};
 document.addEventListener('input',e=>{const k={cdName:'name',cdEmail:'email',cdReq:'req',cdN:'n'}[e.target&&e.target.id];if(k)CODEF[k]=e.target.value});
 function codesAct(a){
   if(a==='code-refresh'){HUBS.cmsg='';codesLoad(true);render();return}
-  if(a==='code-copy'){const c=HUBS.made&&HUBS.made.code;if(c&&navigator.clipboard)navigator.clipboard.writeText(c).then(()=>{HUBS.cmsg='Code copied.';render()},()=>{});return}
+  if(a==='code-copy'){const c=HUBS.made&&HUBS.made.code;if(c&&navigator.clipboard)navigator.clipboard.writeText(Licence.lines(c)).then(()=>{HUBS.cmsg='Code copied.';render()},()=>{});return}
+  if(a==='code-file'){const m=HUBS.made;if(!m)return;const u=URL.createObjectURL(new Blob([Licence.fileText(m.code,m.n,m.req,m.name)],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='fanyi73-code-'+String(m.n).padStart(4,'0')+'.txt';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);HUBS.cmsg='Code file saved. Attach it to your email, or copy it to a USB stick.';render();return}
   if(a==='code-make'){
     for(const k of['name','email','req','n']){const e=$('cd'+k[0].toUpperCase()+k.slice(1));if(e)CODEF[k]=e.value.trim()}
     if(!Licence.normReq(CODEF.req)){HUBS.cmsg='Type the Request ID from their email. It looks like PC-7F3A-91C2.';return render()}

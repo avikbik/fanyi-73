@@ -85,8 +85,11 @@ async function ownerOk(req, env) {
 }
 
 // ---------- PC/CD product codes (same rules as app/licence.js; tests check they agree) ----------
+// A code is an Ed25519 signature of "F73|<number>|<Request ID>", made with a signing key derived from the owner key.
+// The PC package only has the public key, so it can check codes but not make them.
 const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const CODES = '~product-codes';
+const SEED_LABEL = 'fanyi73-product-codes-ed25519';
 const enc = s => new TextEncoder().encode(String(s));
 async function hmac(keyBytes, msg) {
   const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -95,20 +98,37 @@ async function hmac(keyBytes, msg) {
 function b32(bytes, chars) {
   let bits = 0, val = 0, out = '';
   for (const x of bytes) { val = (val << 8) | x; bits += 8; while (bits >= 5 && out.length < chars) { out += ALPH[(val >>> (bits - 5)) & 31]; bits -= 5; } val &= (1 << bits) - 1; if (out.length >= chars) break; }
+  if (out.length < chars && bits > 0) out += ALPH[(val << (5 - bits)) & 31];
   return out;
+}
+function checkChar(i, row) {
+  let h = 2166136261 ^ (i + 1);
+  for (const c of row) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13;
+  return ALPH[h & 31];
 }
 const tidy = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
 export function normReq(s) {
   let t = tidy(s); if (t.startsWith('PC')) t = t.slice(2);
   return /^[0-9A-Z]{8}$/.test(t) ? 'PC-' + t.slice(0, 4) + '-' + t.slice(4) : null;
 }
-/** The product code for number n on the computer with Request ID req. */
+const PKCS8 = [0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20];
+const signers = new Map();
+async function signer(ownerKey) {
+  if (!signers.has(ownerKey)) {
+    const der = new Uint8Array(48); der.set(PKCS8); der.set(await hmac(enc(ownerKey), SEED_LABEL), 16);
+    signers.set(ownerKey, await crypto.subtle.importKey('pkcs8', der, { name: 'Ed25519' }, false, ['sign']));
+  }
+  return signers.get(ownerKey);
+}
+/** The product code for number n on the computer with Request ID req: F73 + 6 rows of 19 (18 letters + a check letter). */
 export async function productCode(ownerKey, n, req) {
   req = normReq(req); n = Math.floor(Number(n));
-  if (!req || !(n >= 1 && n <= 9999)) return null;
-  const key = await hmac(enc(ownerKey), 'fanyi73-product-codes');
-  const m = b32(await hmac(key, n + '|' + req), 12);
-  return `F73-${String(n).padStart(4, '0')}-${m.slice(0, 4)}-${m.slice(4, 8)}-${m.slice(8)}`;
+  if (!ownerKey || !req || !(n >= 1 && n <= 9999)) return null;
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, await signer(ownerKey), enc('F73|' + n + '|' + req)));
+  const data = String(n).padStart(4, '0') + b32(sig, 103) + '0', rows = [];
+  for (let i = 0; i < 6; i++) { const r = data.slice(i * 18, (i + 1) * 18); rows.push(r + checkChar(i, r)); }
+  return 'F73-' + rows.join('-');
 }
 const isDevice = r => r && !r.codes;
 
@@ -208,7 +228,7 @@ export async function handle(req, store, env = {}, now = Date.now()) {
       const text = await req.text(); if (text.length > 1000) return json({ error: 'too big' }, 413);
       let b; try { b = JSON.parse(text); } catch (e) { return json({ error: 'bad json' }, 400); }
       const reg = await store.get(CODES); const rq = normReq(b && b.req);
-      const rec = reg && rq && reg.list.find(x => x.req === rq && x.code === String(b.code || '').toUpperCase());
+      const rec = reg && rq && reg.list.find(x => x.req === rq && tidy(x.code) === tidy(b.code));
       if (!rec) return json({ error: 'unknown code' }, 404);
       if (!rec.first) rec.first = now;
       if (now - (rec.seen || 0) > 3600e3) { rec.seen = now; await store.put(CODES, reg); }
