@@ -1,0 +1,27 @@
+name: Check a copy
+
+# Bikash: Actions → Check a copy → Run workflow, paste the address of a suspected copy of Fānyì 73.
+# The result says whether the page holds the signed ownership stamps that only the official build can make.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address of the suspected copy (https://...)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Look for the ownership stamps
+        env:
+          COPY_URL: ${{ inputs.url }}
+        run: node tools/check-copy.mjs "$COPY_URL"
