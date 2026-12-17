@@ -48,6 +48,8 @@ function load() {
 }
 
 self.onmessage = async (ev) => {
+  // Only the page that started this worker can talk to it; an origin is only set for cross-origin messages.
+  if (ev.origin && ev.origin !== self.location.origin) return;
   const m = ev.data || {};
   if (m.type === 'probe') { postMessage({ type: 'probe', have: await have() }); return; }
   if (m.type !== 'say') return;
