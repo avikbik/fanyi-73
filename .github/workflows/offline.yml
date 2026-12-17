@@ -124,9 +124,7 @@ jobs:
           foreach ($l in $lnk) { if (-not (Test-Path -LiteralPath $l)) { throw "shortcut missing: $l" } }
           Write-Host 'Installed with Start menu and Desktop shortcuts'
           # Open it from the shortcut, as a person would
-          $sh = New-Object -ComObject WScript.Shell
-          $target = $sh.CreateShortcut($lnk[0]).TargetPath
-          Start-Process $target
+          Invoke-Item -LiteralPath $lnk[0]
           $ok = $false
           for ($i = 0; $i -lt 60 -and -not $ok; $i++) { Start-Sleep 1; try { $r = Invoke-WebRequest http://localhost:7373/fanyi-73/ -UseBasicParsing; $ok = $r.Content -match 'Bikash Thapa CH73' } catch {} }
           if (-not $ok) { Get-Content "$env:LOCALAPPDATA\Fanyi73\launcher.log" -ErrorAction SilentlyContinue; throw 'the app did not start' }
