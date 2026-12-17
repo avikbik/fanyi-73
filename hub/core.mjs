@@ -11,6 +11,11 @@
 //   POST /api/code    makes a numbered PC/CD product code for one computer's Request ID (owner key).
 //   GET  /api/codes   the list of codes given (owner key).
 //   POST /api/activate an unlocked PC, when online, reports its code (checked) so the list shows it in use.
+//   POST /api/seen    a copy of the app opened at another address reports that address (from app/guard.js).
+//   GET  /api/copies  the addresses where copies were opened, for Settings → Owner → Copies seen (owner key).
+//
+// Address check: a browser always says which website a request comes from (the Origin header) and a page can't
+// change it. Requests from any website other than Fānyì 73's own addresses are refused (except /api/seen).
 //
 // Nothing here is ever sent: words, decks, notes, books, recordings, photos, passwords, backups.
 
@@ -25,6 +30,16 @@ const cors = {
   'Access-Control-Allow-Headers': 'Content-Type, X-Owner-Key',
   'Access-Control-Max-Age': '86400'
 };
+/** Fānyì 73's own addresses (same list as app/guard.js): the website, the PC/CD version and test computers
+ *  (localhost / 127.0.0.1, any port) and the Claude preview. No Origin = not a web page (allowed; it can't use a copy). */
+export function originOk(origin) {
+  if (origin == null || origin === '') return true;
+  let u; try { u = new URL(origin); } catch (e) { return false; }
+  const h = u.hostname.toLowerCase();
+  if (['localhost', '127.0.0.1', '[::1]', '::1'].includes(h)) return u.protocol === 'http:' || u.protocol === 'https:';
+  if (u.protocol !== 'https:') return false;
+  return h === 'avikbik.github.io' || /(^|\.)(claudeusercontent\.com|claude\.ai|claude\.site)$/.test(h);
+}
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 const int = (v, max = 1e7) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
@@ -130,7 +145,8 @@ export async function productCode(ownerKey, n, req) {
   for (let i = 0; i < 6; i++) { const r = data.slice(i * 18, (i + 1) * 18); rows.push(r + checkChar(i, r)); }
   return 'F73-' + rows.join('-');
 }
-const isDevice = r => r && !r.codes;
+const COPIES = '~copies-seen';
+const isDevice = r => r && !r.codes && !r.copies;
 
 /** A short stable tag for a record, so the app can join the two hubs' lists without seeing device ids. */
 export function tag(id) { let h = 2166136261; for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
@@ -176,6 +192,30 @@ export async function handle(req, store, env = {}, now = Date.now()) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   try {
     if (path.endsWith('/api/ping')) return json({ ok: true, at: now });
+    if (path.endsWith('/api/seen') && req.method === 'POST') {
+      const text = await req.text(); if (text.length > 2000) return json({ error: 'too big' }, 413);
+      let b; try { b = JSON.parse(text); } catch (e) { b = {}; }
+      const o = req.headers.get('Origin') || '';
+      // The page's own address is what the browser says (Origin); the body only adds the path.
+      let host = ''; try { host = o && o !== 'null' ? new URL(o).host : ''; } catch (e) {}
+      host = clean(host || (o === 'null' ? 'file:// or hidden page' : (b && b.host) || 'unknown'), 100);
+      if (o && originOk(o)) return json({ ok: true, skipped: 'official' });
+      const where = { host, path: clean(b && b.path, 120) || '/', ref: clean(b && b.ref, 200) };
+      const reg = (await store.get(COPIES)) || { copies: true, list: [] };
+      let r = reg.list.find(x => x.host === where.host && x.path === where.path);
+      if (!r) { if (reg.list.length >= 300) reg.list.shift(); r = { host: where.host, path: where.path, first: now, n: 0 }; reg.list.push(r); }
+      const fresh = !r.last || now - r.last > 600e3;
+      r.n++; r.last = now; if (where.ref) r.ref = where.ref;
+      reg.last = now;
+      if (fresh || r.n === 1) await store.put(COPIES, reg);
+      return json({ ok: true });
+    }
+    if (!originOk(req.headers.get('Origin'))) return json({ error: 'This is not the official Fānyì 73. Use https://avikbik.github.io/fanyi-73/' }, 403);
+    if (path.endsWith('/api/copies') && req.method === 'GET') {
+      if (!(await ownerOk(req, env))) return json({ error: 'owner key needed' }, 401);
+      const reg = await store.get(COPIES);
+      return json({ list: reg ? reg.list.slice().sort((a, b) => b.last - a.last) : [] });
+    }
     if (path.endsWith('/api/sync') && req.method === 'POST') {
       const text = await req.text();
       if (text.length > MAX_BODY) return json({ error: 'too big' }, 413);

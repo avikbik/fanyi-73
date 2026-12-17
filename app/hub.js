@@ -143,7 +143,19 @@
     } finally { clearTimeout(t); }
   }
 
-  const api = { enabled, urls, deviceId, recordId, deviceType, send, learners, owner, ownerKey, setOwnerKey, forget, pcDownloads, mergeClass, mergeOwner, codes, makeCode };
+  /** Copies of the app opened at other addresses (owner only), from both hubs, newest first. null = no hub answered. */
+  async function copies(key) {
+    const parts = await askAll('/api/copies', { 'X-Owner-Key': key || get(LS.owner) || '' });
+    if (!parts.length) return null;
+    const by = new Map();
+    for (const p of parts) for (const c of p.list || []) {
+      const k = c.host + c.path, o = by.get(k);
+      by.set(k, o ? { ...o, first: Math.min(o.first, c.first), last: Math.max(o.last, c.last), n: o.n + c.n, ref: o.ref || c.ref } : c);
+    }
+    return [...by.values()].sort((a, b) => b.last - a.last);
+  }
+
+  const api = { enabled, urls, deviceId, recordId, deviceType, send, learners, owner, ownerKey, setOwnerKey, forget, pcDownloads, mergeClass, mergeOwner, codes, makeCode, copies };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Hub = api;
 })(typeof window !== 'undefined' ? window : globalThis);

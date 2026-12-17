@@ -5,6 +5,7 @@ import { buildVoice } from './tools/build-voice.mjs';
 import { buildStrokes } from './tools/build-strokes.mjs';
 import { buildDrills } from './tools/build-drills.mjs';
 import { gzipPacks } from './tools/gzip-packs.mjs';
+import { makeStamp, publicKey } from './tools/stamp.mjs';
 import { cpSync, rmSync, readFileSync, writeFileSync, mkdirSync, writeFileSync as w } from 'node:fs';
 
 const out = '_site';
@@ -57,13 +58,16 @@ writeFileSync(`${out}/index.html`, readFileSync(`${out}/index.html`, 'utf8').rep
 writeFileSync(`${out}/version.txt`, `Fanyi 73 version ${ver}\n`);
 const sw = `${out}/sw.js`;
 writeFileSync(sw, readFileSync(sw, 'utf8').replace('__BUILD__', id).replace('__FONTVER__', fontVer));
-await protect(out);
+// Ownership stamp (tools/stamp.mjs), signed when the owner key is available (the GitHub build); hidden in every app file.
+const STAMP = makeStamp({ ownerKey: process.env.HUB_OWNER_KEY, build: id, commit: process.env.BUILD_SHA || process.env.GITHUB_SHA || '', date: new Date().toISOString() });
+console.log('Ownership stamp', process.env.HUB_OWNER_KEY ? 'signed, public key ' + publicKey(process.env.HUB_OWNER_KEY).pub.toString('hex') : 'unsigned (no HUB_OWNER_KEY)');
+await protect(out, STAMP);
 console.log('Built', out, 'build', id);
 
 // Published code is compressed (minified) and stamped with the copyright line, and the page gets a content security
 // policy: the browser runs only this app's own scripts (exact fingerprints of the two built-in scripts plus files from
 // the app's own address) and talks only to the app itself, the learner hubs, GitHub (PC download count) and Anthropic.
-async function protect(dir) {
+async function protect(dir, stamp) {
   const { transform } = await import('esbuild');
   const { readdirSync } = await import('node:fs');
   const { createHash } = await import('node:crypto');
@@ -72,12 +76,14 @@ async function protect(dir) {
   const files = [...readdirSync(dir).filter(f => f.endsWith('.js')).map(f => `${dir}/${f}`),
     // Firefox's translation engine loader (MPL-2.0) is published as it comes, with its own licence.
     ...readdirSync(`${dir}/voice`).filter(f => /\.m?js$/.test(f) && f !== 'bergamot-glue.js').map(f => `${dir}/voice/${f}`)];
-  for (const f of files) writeFileSync(f, NOTICE + await mini(readFileSync(f, 'utf8'), f.endsWith('.mjs') ? { format: 'esm', target: 'es2022' } : {}));
+  // Each file ends with the ownership stamp (a harmless line that keeps it in memory, so tidying tools leave it in).
+  const mark = `globalThis.__f73s=${JSON.stringify(stamp)};\n`;
+  for (const f of files) writeFileSync(f, NOTICE + await mini(readFileSync(f, 'utf8'), f.endsWith('.mjs') ? { format: 'esm', target: 'es2022' } : {}) + mark);
   let html = readFileSync(`${dir}/index.html`, 'utf8');
   const hashes = [];
   // Inline scripts (the small start-up line and the main app); a <script> written inside a string never starts a line like these.
   html = await replaceAsync(html, /<script>([\s\S]*?)<\/script\s*>/gi, async (m, code) => {
-    const c = await mini(code);
+    const c = await mini(code) + mark;
     hashes.push(`'sha256-${createHash('sha256').update(c, 'utf8').digest('base64')}'`);
     return `<script>${c}</script>`;
   });
@@ -92,7 +98,7 @@ async function protect(dir) {
   ].join('; ');
   const head = '<meta charset="utf-8">';
   if (!html.includes(head)) throw new Error('index.html head changed; update protect() in build.mjs');
-  html = html.replace(head, `${head}<meta http-equiv="Content-Security-Policy" content="${csp}"><!-- Fanyi 73 (c) Bikash Thapa. All rights reserved. -->`);
+  html = html.replace(head, `${head}<meta http-equiv="Content-Security-Policy" content="${csp}"><!-- Fanyi 73 (c) Bikash Thapa. All rights reserved. --><meta name="f73-owner" content="${stamp}">`);
   writeFileSync(`${dir}/index.html`, html);
 }
 async function replaceAsync(s, re, fn) {

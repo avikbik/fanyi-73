@@ -7,7 +7,7 @@ name: Hub (learner count and shared progress)
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths: ['hub/**', '.github/workflows/hub.yml']
   workflow_dispatch:
 

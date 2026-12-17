@@ -33,6 +33,8 @@ jobs:
       - name: Build site
         env:
           BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Signs the ownership stamp hidden in the app (tools/stamp.mjs). Only a key derived from it is used.
+          HUB_OWNER_KEY: ${{ secrets.HUB_OWNER_KEY }}
         run: |
           npm ci
           npm run build
