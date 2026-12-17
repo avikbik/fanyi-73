@@ -47,7 +47,7 @@
       document.title = 'Not the official Fānyì 73';
       document.body.innerHTML = '<div id="f73lock" role="alert" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#7a1020;color:#fff;font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;text-align:center">' +
         '<div style="max-width:30em"><div style="font-size:2.4rem">⚠</div><h1 style="font-size:1.4rem;margin:.2em 0 .6em">This is not the official Fānyì 73</h1>' +
-        '<p style="margin:0 0 1em">This copy was published without permission and has been switched off. Your words and progress are not lost: open the official app to keep learning.</p>' +
+        '<p style="margin:0 0 1em">This copy was published without permission and has been switched off. Please use the official app instead.</p>' +
         '<p style="margin:0 0 1.2em"><a id="f73home" href="' + HOME + '" style="display:inline-block;background:#fff;color:#7a1020;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none">Open the official Fānyì 73</a></p>' +
         '<p style="margin:0;font-size:.85rem;opacity:.85">' + HOME.replace('https://', '') + '<br>© Bikash Thapa. All rights reserved.</p></div></div>';
     };
