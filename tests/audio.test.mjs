@@ -226,6 +226,28 @@ test('Audio tab says how to install an offline Chinese voice when the phone has 
   await ctx.close();
 });
 
+test('Windows PC: the Audio tab gives the Windows steps, and with no internet an installed Chinese voice is used', async () => {
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0';
+  const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 800 }, userAgent: UA });
+  await page.evaluate(() => localStorage.setItem('test-zh-online', '1'));
+  await page.reload(); await page.waitForFunction(() => typeof ready !== 'undefined' && ready);
+  await page.click('#tab-cards'); await page.click('[data-f="audio"]');
+  await page.waitForSelector('#audVoiceWarn');
+  const t = await page.textContent('#audVoiceWarn');
+  assert.match(t, /Windows Settings → Time & language → Speech → Add voices/);
+  assert.doesNotMatch(t, /Android/);
+  // An online-only voice listed first and an installed one after it: online the first is kept (same as before);
+  // offline the installed one is used by the Word button, Audio and Voice reply alike.
+  const list = [{ name: 'Microsoft Xiaoxiao Online (Natural)', lang: 'zh-CN', localService: false }, { name: 'Microsoft Huihui', lang: 'zh-CN', localService: true }, { name: 'English', lang: 'en-US', localService: true }];
+  assert.equal(await page.evaluate(l => CardAudio.zhDefault(l).name, list), 'Microsoft Xiaoxiao Online (Natural)');
+  await ctx.setOffline(true);
+  assert.equal(await page.evaluate(l => CardAudio.zhDefault(l).name, list), 'Microsoft Huihui');
+  assert.equal(await page.evaluate(l => CardAudio.zhDefault(l.slice(0, 1)).name, list), 'Microsoft Xiaoxiao Online (Natural)', 'no installed voice: still the only one');
+  await ctx.setOffline(false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('NPCR Lessons 15–26 include their supplementary words in All cards, Still learning and Audio', async () => {
   const { ctx, page, errors } = await setup({ viewport: { width: 1000, height: 900 } });
   await page.click('#tab-cards');
