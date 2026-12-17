@@ -24,11 +24,28 @@
   const synth = root.speechSynthesis || null;
   const isZh = v => /^(zh|cmn)/i.test(v.lang) && !/(HK|yue|MO)/i.test(v.lang);
   const isEn = v => /^en/i.test(v.lang);
+  /** The Chinese voice the Word button, Audio and Voice reply use: the first Chinese voice, except that with no
+      internet a voice installed on the device comes first (an online-only voice can't speak then). */
+  function zhDefault(all) {
+    all = all || (synth ? synth.getVoices() : []);
+    const zh = all.filter(v => /^zh/i.test(v.lang));
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return (offline && zh.find(v => v.localService)) || zh[0] || null;
+  }
+  /** Where to install an offline Chinese voice on this device, as one sentence. */
+  function voiceSteps() {
+    const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'Android Settings → search “Text-to-speech” → choose Speech Services by Google → settings (⚙) → Install voice data → Chinese (Mandarin). Then close and reopen Fānyì 73.';
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1)) return 'iPhone/iPad Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland) → download a voice. Then close and reopen Fānyì 73.';
+    if (/Windows/i.test(ua)) return 'Windows Settings → Time & language → Speech → Add voices (on Windows 10: Manage voices → Add voices) → Chinese (Simplified, China) → Add. Windows downloads it, so do this once while the PC is online (or ask your IT team to add it). Then close Fānyì 73, including the black window, and start it again.';
+    if (/Macintosh|Mac OS/i.test(ua)) return 'Mac System Settings → Accessibility → Spoken Content → System voice → Manage Voices → Chinese (China mainland) → download a voice such as Tingting. Then close and reopen Fānyì 73.';
+    return 'add a Chinese (Mandarin) voice in your device’s text-to-speech settings, then close and reopen Fānyì 73.';
+  }
   function voicesFor(kind) {
     const all = synth ? synth.getVoices() : [];
     if (kind === 'zh') {
       // The voice the Word and Sentence buttons use comes first, so it is the default here too.
-      const first = all.find(v => /^zh/i.test(v.lang));
+      const first = zhDefault(all);
       return (first ? [first] : []).concat(all.filter(v => v !== first && isZh(v)));
     }
     const rank = v => (/US|GB/i.test(v.lang) ? 0 : 1) + (v.localService ? 0 : 2);
@@ -240,5 +257,5 @@
     return { speak, stop: () => stop(false), unlock, get key() { return cur && cur.key; }, get slow() { return !!(cur && cur.slow); }, get muted() { return muted; } };
   }
 
-  root.CardAudio = { cleanEn, voicesFor, pickVoice, createSession, splitSpeech, createReply, hasSynth: !!synth };
+  root.CardAudio = { cleanEn, voicesFor, pickVoice, zhDefault, voiceSteps, createSession, splitSpeech, createReply, hasSynth: !!synth };
 })(typeof window !== 'undefined' ? window : globalThis);

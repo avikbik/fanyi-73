@@ -765,7 +765,7 @@ function browserSpeak(t,slow){
   if(!('speechSynthesis' in window)){flash('This browser can’t play speech. Try Chrome, Edge or Safari.');return}
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=slow?0.55:0.85;
-  const v=speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;
+  const v=window.CardAudio?CardAudio.zhDefault():speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;
   u.onerror=ev=>{if(ev.error!=='interrupted'&&ev.error!=='canceled')flash('The browser couldn’t play this. Check your volume and that a Chinese voice is installed in your device’s speech settings.')};
   speechSynthesis.speak(u);
 }
@@ -1312,7 +1312,7 @@ function vrVoiceNote(){
   let all=[];try{all=speechSynthesis.getVoices()}catch(e){}
   if(!all.length)return'';
   const zv=CardAudio.voicesFor('zh');if(zv.some(v=>v.localService))return'';
-  return`<p class="sub" id="vrVoiceWarn" role="status" style="margin:8px 0 0">${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} For Voice reply offline, install one: Android Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Chinese (Mandarin). Then close and reopen the browser.</p>`;
+  return`<p class="sub" id="vrVoiceWarn" role="status" style="margin:8px 0 0">${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} For Voice reply offline, install one: ${esc(CardAudio.voiceSteps())}</p>`;
 }
 function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'&&l.out?vrFor('L'+l.n,l.dir,l.out):''}${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
 // Interpreter has two screens: Translate (the live interpreter) and Camera (camera translator, camera.js).
@@ -1804,7 +1804,7 @@ function audView(){
   const zdef=zv[0];
   // Without internet, Chinese is only spoken if the phone has an offline Chinese voice installed.
   const anyV=window.speechSynthesis&&speechSynthesis.getVoices().length>0,zOff=zv.some(v=>v.localService);
-  let h=anyV&&!zOff?`<div class="banner warn" id="audVoiceWarn" role="status"><span>${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} To hear Chinese offline, install one: Android Settings → search “Text-to-speech” → choose Speech Services by Google → settings (⚙) → Install voice data → Chinese (Mandarin). Then reopen Fānyì 73.</span></div>`:'';
+  let h=anyV&&!zOff?`<div class="banner warn" id="audVoiceWarn" role="status"><span>${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} To hear Chinese offline, install one: ${esc(CardAudio.voiceSteps())}</span></div>`:'';
   h+=`<div class="panel">
   <div class="audhead"><h2>${title}</h2><span class="pos" id="audPos">${n?`Word ${Math.min(st.i+1,n)} of ${n}`:''}</span></div>
   <div class="bar" style="margin:8px 0 0"><div id="audBar" style="width:0%"></div></div>`;
@@ -1822,7 +1822,7 @@ function audView(){
     <p class="vstat" style="margin-top:0">Chinese: ${zp?`<span class="ok">${vname(zp)}</span>${zp===zdef?', the same voice as the Word and Sentence buttons':''}`:'<span class="no">none found</span>, so the phone’s default voice is used, as on the Word button'}.<br>English: ${ep?`<span class="ok">${vname(ep)}</span>`:'<span class="no">none found</span>, so meanings are shown but not read'}.</p>
     ${zv.length>1?`<select id="audZhV" aria-label="Chinese voice">${zv.map((v,i)=>`<option value="${esc(v.name)}"${zp&&v.name===zp.name?' selected':''}>${esc(v.name)}${i===0?' (same as Word button)':''}</option>`).join('')}</select>`:''}
     ${ev.length>1?`<select id="audEnV" aria-label="English voice">${ev.map(v=>`<option value="${esc(v.name)}"${ep&&v.name===ep.name?' selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}
-    <p class="vstat">These are your phone’s own voices. They work offline when installed on the phone (Android: Settings → Text-to-speech → Install voice data).</p>
+    <p class="vstat">These are your device’s own voices. They work offline when installed on the device. To add one: ${esc(CardAudio.voiceSteps())}</p>
   </div></div>`;
   return h;
 }
@@ -2044,7 +2044,7 @@ function lsFront(c){
   lsPrep(c);
   const f=rvFind(c[7]),cards=new Map((f?allDecks()[f.k].cards:curDeck().cards).map(x=>[x[7],x]));
   let h=`<div class="lsfront"><button class="lsplay" data-a="ls-play" aria-label="Play again">▶</button><p class="hint">${c[9]?'Listen to the sentence. Which grammar point is it?':'Listen. Which word did you hear?'} <button class="link" data-a="ls-slow">Play slowly</button></p>
-  ${lsNoVoice()?'<p class="err">This phone has no Chinese voice for reading aloud. Add one in the phone’s Settings → Text-to-speech, then come back.</p>':''}
+  ${lsNoVoice()?'<p class="err">This device has no Chinese voice for reading aloud. To add one: '+esc(window.CardAudio?CardAudio.voiceSteps():'')+'</p>':''}
   <div class="seg lsseg" role="group" aria-label="Answer by"><button data-a="ls-style" data-s="pick" aria-pressed="${lsStyle()==='pick'}">Pick</button><button data-a="ls-style" data-s="type" aria-pressed="${lsStyle()==='type'}">Type pinyin</button></div>`;
   if(lsStyle()==='type')h+=`<div class="row"><input id="lsIn" class="lsin" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. ni3 hao3" aria-label="Pinyin you heard"><button class="btn primary" data-a="ls-check">Check</button></div><p class="hint" style="margin:0">Tones as numbers (ni3 hao3) or marks. 5 or nothing for the light tone.</p>`;
   else h+=`<div class="lsopts">${LS.opts.map((id,i)=>{const x=cards.get(id);return x?`<button class="lsopt" data-a="ls-pick" data-id="${esc(id)}"><span class="hz">${esc(x[0])}</span><small>${esc(enFront(x))}</small></button>`:''}).join('')}</div>`;
