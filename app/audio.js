@@ -174,5 +174,71 @@
     };
   }
 
-  root.CardAudio = { cleanEn, voicesFor, pickVoice, createSession, hasSynth: !!synth };
+  /* ---------- Voice reply (Interpreter): read a translation aloud ---------- */
+  /** Splits text into sentences at 。！？ (and . ! ? ;), so the voice pauses naturally and long text is not cut off
+      (Chrome stops a single long utterance after about 15 seconds). Very short pieces join the one before. */
+  function splitSpeech(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    const parts = t.match(/(?:[^。！？!?；;.]|\.(?=\d))+(?:[。！？!?；;]+|\.(?!\d)|$)[”"』」）)]*/g) || [t];
+    const out = [];
+    for (let x of parts) {
+      x = x.trim(); if (!x) continue;
+      if (out.length && x.replace(/[\s。！？!?；;.,，、”"』」）)]/g, '').length < 2) out[out.length - 1] += x;
+      else out.push(x);
+    }
+    return out.filter(x => /[\p{L}\p{N}]/u.test(x));
+  }
+  // Chinese at the card speed (0.85), or 0.6 for "Slower"; English a touch slower than normal.
+  const REPLY_RATE = { zh: [0.85, 0.6], en: [0.95, 0.7] };
+  /** One reply at a time. While it speaks, mute(true) is called so the interpreter doesn't hear the phone's own voice;
+      mute(false) follows a short moment after it ends (the room echo dies away). */
+  function createReply(o = {}) {
+    const sy = o.synth || synth, U = o.Utterance || root.SpeechSynthesisUtterance;
+    const voice = o.voice || (lang => pickVoice(lang, '')), mute = o.mute || (() => {}), change = o.onChange || (() => {}), fail = o.onError || (() => {});
+    const GRACE = o.graceMs == null ? 400 : o.graceMs;
+    let cur = null, muted = false, unmuteT = 0;
+    const setMute = on => { clearTimeout(unmuteT); if (on) { if (!muted) { muted = true; mute(true); } }
+      else unmuteT = setTimeout(() => { if (!cur && muted) { muted = false; mute(false); } }, GRACE); };
+    function one(me, text) {
+      return new Promise(resolve => {
+        const u = new U(text), [r0, r1] = REPLY_RATE[me.lang];
+        u.lang = me.lang === 'zh' ? 'zh-CN' : 'en-US'; u.rate = me.slow ? r1 : r0;
+        const v = voice(me.lang); if (v) u.voice = v;
+        let t = 0;
+        const done = ok => { clearTimeout(t); if (me.u === u) me.u = null; resolve(ok); };
+        u.onend = () => done(true);
+        u.onerror = ev => { const e = ev && ev.error; done(e === 'interrupted' || e === 'canceled' ? 'stopped' : e || 'failed'); };
+        // Some phones never say when they have finished: move on after a generous time.
+        t = setTimeout(() => { if (cur === me) sy.cancel(); done(true); }, 5000 + text.length * 450 / u.rate);
+        me.u = u; sy.speak(u);
+      });
+    }
+    async function speak(key, text, lang, slow) {
+      if (!sy || !U) { fail('none'); return false; }
+      const parts = splitSpeech(text);
+      stop(true);
+      if (!parts.length) return false;
+      const me = cur = { key, lang: lang === 'en' ? 'en' : 'zh', slow: !!slow };
+      setMute(true); change();
+      let ok = true;
+      for (const p of parts) {
+        if (cur !== me) return false;
+        const r = await one(me, p);
+        if (r !== true) { ok = false; if (r !== 'stopped' && cur === me) fail(r); break; }
+      }
+      if (cur === me) { cur = null; setMute(false); change(); }
+      return ok;
+    }
+    function stop(quiet) {
+      if (!cur) return;
+      cur = null; try { sy.cancel(); } catch (e) {}
+      if (!quiet) { setMute(false); change(); }
+    }
+    /** iPhones only let a page speak after a tap: a silent word during a tap lets later replies play by themselves. */
+    function unlock() { try { if (sy && U && !cur) { const u = new U(' '); u.volume = 0; sy.speak(u); } } catch (e) {} }
+    return { speak, stop: () => stop(false), unlock, get key() { return cur && cur.key; }, get slow() { return !!(cur && cur.slow); }, get muted() { return muted; } };
+  }
+
+  root.CardAudio = { cleanEn, voicesFor, pickVoice, createSession, splitSpeech, createReply, hasSynth: !!synth };
 })(typeof window !== 'undefined' ? window : globalThis);

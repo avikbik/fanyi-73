@@ -198,7 +198,9 @@
       let ctx;
       try { ctx = new AudioContext({ sampleRate: 16000 }); } catch (e) { ctx = new AudioContext(); }
       const src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1), rate = ctx.sampleRate;
-      node.onaudioprocess = (e) => { this.asr.postMessage({ type: 'audio', rate, samples: new Float32Array(e.inputBuffer.getChannelData(0)) }); };
+      // While a voice reply is spoken (mute), silence is sent instead, so the phone's own voice is never heard and
+      // translated again, and the sentence being said before it still ends normally.
+      node.onaudioprocess = (e) => { const x = e.inputBuffer.getChannelData(0); this.asr.postMessage({ type: 'audio', rate, samples: this.muted ? new Float32Array(x.length) : new Float32Array(x) }); };
       src.connect(node); node.connect(ctx.destination);
       this.asr.addEventListener('message', this._msg);
       this.live = true;
@@ -214,6 +216,8 @@
         node.disconnect(); src.disconnect(); stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); ctx.close(); };
       this.on({ type: 'status', text: 'Listening' });
     }
+    /** Mutes or unmutes the microphone (listening carries on; silence is heard while muted). */
+    mute(on) { this.muted = !!on; this.on({ type: 'muted', on: this.muted }); }
     /** Stops the microphone; the last words heard are finished and translated. */
     async stop() {
       if (!this.live) return;
