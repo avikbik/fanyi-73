@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <style>
@@ -314,6 +314,8 @@ function markZh(root){(root.querySelectorAll?root:document).querySelectorAll('.h
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('.hz:not([lang])'))n.setAttribute('lang','zh-CN');markZh(n)}}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',()=>markZh(document));
 const APP_URL='https://avikbik.github.io/fanyi-73/';
+// The ownership stamp (build.mjs puts it in every app file) is also hidden, as invisible characters, in the copyright line.
+const F73ZW=()=>{const t=String(window.__f73s||'');if(!/^F73S1\./.test(t))return'';return'\u2060'+[...new TextEncoder().encode(t)].map(b=>b.toString(2).padStart(8,'0').replace(/0/g,'\u200b').replace(/1/g,'\u200c')).join('')+'\u2060'};
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let DEFER=null,INSTMSG='';
@@ -2304,7 +2306,7 @@ function libView(){
   }
   h+=`</div><div class="panel"><h2>Keep it offline</h2><p class="sub">Open Save & backup to store your changes and check they were written, or to download a backup file.</p><div class="row left" style="margin-top:0"><button class="btn primary" data-a="gosave">Go to Save</button></div></div>`;
   h+=hubSettingsHTML();
-  h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p><p class="sub" id="appCopyright" style="margin:8px 0 0">© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: ${esc(APP_URL)}</p>${(()=>{const l=window.Licence&&Licence.info();return l?`<p class="sub" id="pcLicence" style="margin:8px 0 0">PC/CD version, product code #${esc(String(l.n).padStart(4,'0'))}${l.name?' · licensed to '+esc(l.name):''} · Request ID ${esc(l.req)}</p>`:''})()}</div>`;
+  h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p><p class="sub" id="appCopyright" style="margin:8px 0 0">© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: ${esc(APP_URL)}${F73ZW()}</p>${(()=>{const l=window.Licence&&Licence.info();return l?`<p class="sub" id="pcLicence" style="margin:8px 0 0">PC/CD version, product code #${esc(String(l.n).padStart(4,'0'))}${l.name?' · licensed to '+esc(l.name):''} · Request ID ${esc(l.req)}</p>`:''})()}</div>`;
   return h;
 }
 
@@ -2514,7 +2516,7 @@ function ownerHubView(){
     }
     h+=`</div><p class="sub" style="margin:10px 0 0">Tap a learner to see their books and the last 4 weeks. App versions in use: ${Object.entries(o.versions).sort((a,b)=>b[1]-a[1]).map(([v,n])=>esc(v)+' ('+n+')').join(', ')||'—'}.</p>`;
   }
-  return h+'</div>'+codesHTML();
+  return h+'</div>'+codesHTML()+copiesHTML();
 }
 // Product codes for the PC/CD version (licence.js): made by the main hub, one per computer (its Request ID).
 function codesLoad(force){
@@ -2540,9 +2542,24 @@ function codesHTML(){
   if(l&&!l.length)h+=`<p class="sub" style="margin:0">No codes yet.</p>`;
   return h+'</div>';
 }
+// Copies of Fānyì 73 opened at other addresses (guard.js reports them to the hub; the copy itself is switched off).
+function copiesLoad(force){
+  if(HUBS.copBusy||(!force&&HUBS.cop))return;
+  HUBS.copBusy=true;Hub.copies().then(l=>{HUBS.copBusy=false;HUBS.cop=l||HUBS.cop||[];HUBS.copErr=!l;if(S.ui.tab==='owner')render()});
+}
+function copiesHTML(){
+  copiesLoad(false);
+  const l=HUBS.cop;
+  let h=`<div class="panel" id="copiesPanel"><h2>Copies seen (${l?l.length:'…'})</h2><p class="sub">Places where someone opened a copy of Fānyì 73 that isn’t at your address. Each copy shows only a “not the official Fānyì 73” notice, and the hubs refuse it. To prove a copy came from your app, run <a href="https://github.com/avikbik/fanyi-73/actions/workflows/check-copy.yml" target="_blank" rel="noopener">Check a copy</a> on GitHub with its address. <button class="link" data-a="copies-refresh">Refresh</button></p>`;
+  if(HUBS.copErr)h+=`<p class="sub" role="status">${navigator.onLine?'Couldn’t reach the hubs.':'Connect to the internet to see copies.'}</p>`;
+  for(const c of l||[])h+=`<div class="cdrow"><b>⚠</b><span>${esc(c.host)}${esc(c.path)}<br><small class="sub">opened ${c.n} time${c.n===1?'':'s'} · first ${hubAgo(c.first)} · last ${hubAgo(c.last)}${c.ref?' · came from '+esc(c.ref):''}</small></span></div>`;
+  if(l&&!l.length&&!HUBS.copErr)h+=`<p class="sub" style="margin:0">No copies seen. 👍</p>`;
+  return h+'</div>';
+}
 const CODEF={name:'',email:'',req:'',n:''};
 document.addEventListener('input',e=>{const k={cdName:'name',cdEmail:'email',cdReq:'req',cdN:'n'}[e.target&&e.target.id];if(k)CODEF[k]=e.target.value});
 function codesAct(a){
+  if(a==='copies-refresh'){copiesLoad(true);render();return}
   if(a==='code-refresh'){HUBS.cmsg='';codesLoad(true);render();return}
   if(a==='code-copy'){const c=HUBS.made&&HUBS.made.code;if(c&&navigator.clipboard)navigator.clipboard.writeText(Licence.lines(c)).then(()=>{HUBS.cmsg='Code copied.';render()},()=>{});return}
   if(a==='code-file'){const m=HUBS.made;if(!m)return;const u=URL.createObjectURL(new Blob([Licence.fileText(m.code,m.n,m.req,m.name)],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='fanyi73-code-'+String(m.n).padStart(4,'0')+'.txt';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);HUBS.cmsg='Code file saved. Attach it to your email, or copy it to a USB stick.';render();return}
@@ -2693,7 +2710,7 @@ view.addEventListener('click',e=>{
   if(a==='save-sub'){setTab('save');return}
   if(a==='owner-sub'){setTab('owner');return}
   if(a.startsWith('hub-')){hubAct(a,b);return}
-  if(a.startsWith('code-')){codesAct(a);return}
+  if(a.startsWith('code-')||a==='copies-refresh'){codesAct(a);return}
   if(a.startsWith('pg-')){pgAct(a,b);return}
   if(a==='bk-open'){bkOpen(b.dataset.id);return}
   if(a==='bk-close'){bkClose();return}
@@ -2871,6 +2888,8 @@ async function boot(){
   if(window.Licence&&Licence.info()&&window.Hub&&Hub.enabled())setTimeout(()=>Licence.report(Hub.urls()[0]),5000);
 }
 (async()=>{
+  /* Address check (guard.js): a copy published anywhere else shows only a notice. Without guard.js the app doesn't start either. */
+  if(!window.F73Guard||!F73Guard.official()){if(window.F73Guard)F73Guard.lock();else document.body.innerHTML='<p role="alert" style="padding:24px;font:16px sans-serif">This is not the official Fānyì 73. Open '+esc(APP_URL)+'</p>';return}
   let sid=null;try{sid=localStorage.getItem('fanyi-session')||sessionStorage.getItem('fanyi-session')}catch(e){}
   const u=getUsers().find(x=>x.id===sid);
   const go=async()=>{if(u){UID=u.id;UNAME=u.name}else if(PWA){authView();return}await boot()};
