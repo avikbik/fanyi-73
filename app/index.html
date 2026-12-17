@@ -1607,7 +1607,7 @@ function rate(good){
 const resumeBanner=(n,mode)=>resumed&&n.pos>0&&n.pos<n.order.length?`<div class="banner"><span>Picked up where you left off: card ${n.pos+1} of ${n.order.length}.</span><button class="link" data-a="restart">Start over</button></div>`:'';
 const ctrlRow=(mode,n)=>`<div class="ctrl"><button class="btn" data-a="prev"${mode==='cards'&&n.pos===0?' disabled':''}>‹ Previous</button><button class="btn" data-a="shuffle">Shuffle</button><button class="btn" data-a="next">Next ›</button></div>
   <p class="note">${n.shuf?'Shuffled order. <button class="link" data-a="unshuffle">Back to original order</button>':''}</p>`;
-/* ---------- Practice Writing pad (Cards → All cards): one pad, moved into each redraw, blank for each new card ---------- */
+/* ---------- Practice Writing pad (Cards → All cards and Review): one pad, moved into each redraw, blank for each new card ---------- */
 const WP={pad:null,key:''};
 function wpMount(){
   const slot=$('wpSlot');if(!slot||!window.WritePad)return;
@@ -1923,7 +1923,7 @@ function rvView(){
       const p=Review.preview(s,td,rvRet()),bt=(a,cls,l)=>`<button class="btn ${cls}" data-a="rv-${a}">${l}<small>${Review.gapText(p[a])}</small></button>`;
       h+=cardBack(c)+`<div class="row rvans">${bt('again','again','Again')}${S.rv.he?bt('hard','','Hard'):''}${bt('good','good','Got it')}${S.rv.he?bt('easy','','Easy'):''}</div>`;
     }
-    return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><p class="note">${DIR()==='gr'?(flipped?'':'Answer the question to see the grammar point. '):'Space flips. '}${S.rv.he?'1 Again, 2 Hard, 3 Got it, 4 Easy.':'1 is Again, 2 is Got it.'} The small text shows when the card comes back.</p>`;
+    return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><div id="wpSlot" data-k="${esc('rv|'+DIR()+'|'+q.pos+'|'+c[7])}" data-zh="${esc(c[0])}"></div><p class="note">${DIR()==='gr'?(flipped?'':'Answer the question to see the grammar point. '):'Space flips. '}${S.rv.he?'1 Again, 2 Hard, 3 Got it, 4 Easy.':'1 is Again, 2 is Got it.'} The small text shows when the card comes back.</p>`;
   }
   const ds=rvDecks(),keys=rvKeys(),R=SRS(),{due,fresh}=Review.buildQueue(ds,keys,R,td,rvNewLeft()),nn=rvNoun();
   const st=Review.streakNow(S.rv,td),[tomK,tom]=(()=>{for(let k=1;k<=60;k++){const n=Review.dueCount(ds,keys,R,td+k);if(n)return[k,n]}return[0,0]})() /* the next day with cards due (FSRS gaps can be 2 days or more) */;
