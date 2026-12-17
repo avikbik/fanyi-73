@@ -335,6 +335,8 @@ test('download all packs, run the speed test, then run it again offline', { time
   await page.press('#livType', 'Enter');
   await page.waitForFunction(() => __played.length >= 5, null, { timeout: 120000 });
   assert.equal(await page.evaluate(() => [__played[4].text === LIV.lines[2].out, LIV.lines[2].dir, S.ui.vrAuto].join()), 'true,en-zh,true');
+  // The microphone hears silence while a reply is spoken, so let that reply finish before the live test listens.
+  await page.waitForFunction(() => !VR || !VR.muted, null, { timeout: 30000 });
   await page.uncheck('#vrAuto');
   await page.evaluate(() => { LIV.lines.splice(2); IP.lines.splice(2); render(); });
   await page.click('[data-a="live-go"]');
