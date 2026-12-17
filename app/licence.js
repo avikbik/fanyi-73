@@ -157,7 +157,7 @@
     const s = saved(); if (!s || !s.code) return false;
     try { return (await check(ed().pub, s.code, await pcRequest())) > 0; } catch (e) { return false; }
   }
-  function info() { const s = isPC() && saved(); return s ? { n: s.n, name: s.name, req: s.req } : null; }
+  function info() { const s = isPC() && saved(); return s ? { n: Math.floor(Number(s.n)) || 0, name: String(s.name || ''), req: String(s.req || '') } : null; }
   function report(hubUrl) {
     const s = info() && saved(); if (!s || !hubUrl || !navigator.onLine) return;
     fetch(hubUrl.replace(/\/+$/, '') + '/api/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: s.code, req: s.req }) }).catch(() => {});

@@ -2304,7 +2304,7 @@ function libView(){
   }
   h+=`</div><div class="panel"><h2>Keep it offline</h2><p class="sub">Open Save & backup to store your changes and check they were written, or to download a backup file.</p><div class="row left" style="margin-top:0"><button class="btn primary" data-a="gosave">Go to Save</button></div></div>`;
   h+=hubSettingsHTML();
-  h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p><p class="sub" id="appCopyright" style="margin:8px 0 0">© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: ${esc(APP_URL)}</p>${(()=>{const l=window.Licence&&Licence.info();return l?`<p class="sub" id="pcLicence" style="margin:8px 0 0">PC/CD version, product code #${String(l.n).padStart(4,'0')}${l.name?' · licensed to '+esc(l.name):''} · Request ID ${esc(l.req)}</p>`:''})()}</div>`;
+  h+=`<div class="panel"><h2>About this app</h2><p class="sub" id="appVersion" style="margin:0">Fānyì 73 version ${esc(APPVER)}. If you use the PC or CD copy, compare this with the website to see whether it is older.</p><p class="sub" id="appCopyright" style="margin:8px 0 0">© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: ${esc(APP_URL)}</p>${(()=>{const l=window.Licence&&Licence.info();return l?`<p class="sub" id="pcLicence" style="margin:8px 0 0">PC/CD version, product code #${esc(String(l.n).padStart(4,'0'))}${l.name?' · licensed to '+esc(l.name):''} · Request ID ${esc(l.req)}</p>`:''})()}</div>`;
   return h;
 }
 
