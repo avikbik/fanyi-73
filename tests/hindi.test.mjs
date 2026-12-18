@@ -19,6 +19,36 @@ const TrText = require('../app/voice/tr-text.js');
 const P = require('../app/voice/pipeline.js');
 
 /* ---------- pure parts ---------- */
+const BookMemory = require('../app/voice/book-memory.js');
+
+test('book memory: book sentences and words translate as in the book, even when heard slightly wrong, but never a "not" difference', () => {
+  const m = BookMemory.build([
+    { zh: '人口工作要立足基层，服务群众。', hi: 'जनसंख्या संबंधी कार्य जमीनी स्तर पर आधारित होना चाहिए और जनता की सेवा करनी चाहिए।', kind: 's' },
+    { zh: '立足', hi: 'आधार बनाना; अपनी जड़ें जमाना; पर आधारित होना', kind: 'w' },
+    { zh: '基础', hi: 'आधार बनाना', kind: 'w' },
+  ]);
+  const hi = 'जनसंख्या संबंधी कार्य जमीनी स्तर पर आधारित होना चाहिए और जनता की सेवा करनी चाहिए।';
+  assert.equal(m.find(hi, 'hi-zh').text, '人口工作要立足基层，服务群众。');
+  assert.equal(m.find('जनसंख्या संबंधी कार्य ज़मीनी स्तर पर आधारित होना चाहिए और जनता की सेवा करना चाहिए', 'hi-zh').text, '人口工作要立足基层，服务群众。');
+  assert.equal(m.find('जनसंख्या संबंधी कार्य जमीनी स्तर पर आधारित नहीं होना चाहिए और जनता की सेवा करनी चाहिए।', 'hi-zh'), null);
+  assert.equal(m.find('人口工作要立足基层 服务群众', 'zh-hi').text, hi);
+  assert.equal(m.find('人口工作不要立足基层，服务群众。', 'zh-hi'), null);
+  assert.equal(m.find('立足', 'zh-hi').text, 'आधार बनाना; अपनी जड़ें जमाना; पर आधारित होना');
+  assert.equal(m.find('अपनी जड़ें जमाना', 'hi-zh').text, '立足');
+  assert.equal(m.find('आधार बनाना', 'hi-zh').text, '立足；基础');
+  assert.equal(m.find('मैं घर जाऊँगा', 'hi-zh'), null);
+  assert.equal(m.find(hi, 'zh-en'), null);
+});
+
+test('book memory on all the books: no two different book sentences are close enough to be mixed up', () => {
+  const tsv = readFileSync(new URL('../tools/hindi/cards-hi.tsv', import.meta.url), 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split('\t'));
+  const sents = [...new Set(tsv.map(r => r[5]).filter(Boolean))];
+  const m = BookMemory.build(sents.map((hi, i) => ({ zh: 'S' + i, hi, kind: 's' })));
+  let wrong = 0;
+  for (const [i, hi] of sents.entries()) { const r = m.find(hi, 'hi-zh'); if (!r || !r.text.split('；').includes('S' + i)) wrong++; }
+  assert.equal(wrong, 0);
+});
+
 test('Hindi translations are tidied: no space before the danda, a full stop after Hindi becomes ।', () => {
   assert.equal(TrText.fixHi('मैं कल पुस्तकालय जाऊँगा .'), 'मैं कल पुस्तकालय जाऊँगा।');
   assert.equal(TrText.fixHi('यह  3.5 किलो है ।'), 'यह 3.5 किलो है।');
@@ -185,6 +215,17 @@ test('Hindi app: cards show Hindi with an EN peek, शब्दकोश finds w
   const lines = await page.evaluate(() => LIV.lines.map(l => [l.dir, l.state, l.out]));
   assert.equal(lines[0][0], 'zh-hi'); assert.equal(lines[0][1], 'done'); assert.match(lines[0][2], /अंतरराष्ट्रीय|अंतर्राष्ट्रीय/);
   assert.equal(lines[1][0], 'hi-zh'); assert.equal(lines[1][1], 'done'); assert.match(lines[1][2], /图书馆/);
+  // Machine translations show the English they went through; book sentences use the book's own translation.
+  assert.match(await page.evaluate(() => LIV.lines[1].mid || ''), /library/i);
+  assert.match(await page.textContent('#ll2 .lmid'), /अंग्रेज़ी के रास्ते: .*library/i);
+  await page.fill('#livType', 'जनसंख्या संबंधी कार्य जमीनी स्तर पर आधारित होना चाहिए और जनता की सेवा करनी चाहिए।'); await page.click('[data-a="live-type"]');
+  await page.click('[data-a="live-mode"][data-m="zh-hi"]');
+  await page.fill('#livType', '人口工作要立足基层，服务群众。'); await page.click('[data-a="live-type"]');
+  await page.waitForFunction(() => LIV.lines.length === 4 && LIV.lines.every(l => l.state !== 'translating'), null, { timeout: 120000 });
+  const book = await page.evaluate(() => LIV.lines.slice(2).map(l => [l.out, l.book || '', l.mid || '']));
+  assert.deepEqual(book[0], ['人口工作要立足基层，服务群众。', 's', '']);
+  assert.deepEqual(book[1], ['जनसंख्या संबंधी कार्य जमीनी स्तर पर आधारित होना चाहिए और जनता की सेवा करनी चाहिए।', 's', '']);
+  assert.match(await page.textContent('#ll3 .dmeta'), /आपकी किताब से/);
   // Hindi speech: two Hindi sentences read by the Hindi speech pack.
   const wav = readFileSync(new URL('./fixtures/hi-test.wav', import.meta.url));
   const pcm = Array.from(new Int16Array(wav.buffer, wav.byteOffset + 44, (wav.length - 44) >> 1), x => x / 32768);

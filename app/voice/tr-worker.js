@@ -3,7 +3,7 @@
    Chinese ↔ Hindi model, so those go through English (中文 → English → हिन्दी and back). Everything comes from the packs on the device, never from the
    internet. Same messages as the old translator (mt-worker.mjs), so the interpreter and camera work with either:
    in:  {type:'init', dir:'zh-en'|'en-zh'|'en-hi'|'hi-en'|'zh-hi'|'hi-zh'} · {type:'translate', id, dir, text, max?} · {type:'free', dir}
-   out: {type:'ready', dir, ms} · {type:'result', id, text, ms} · {type:'error', id?, message} */
+   out: {type:'ready', dir, ms} · {type:'result', id, text, mid? (the English in the middle, 中文 ↔ हिन्दी only), ms} · {type:'error', id?, message} */
 importScripts('store.js', 'tr-text.js');
 const S = self.VoiceStore;
 const PACK = { 'zh-en': 'tr-zh-en', 'en-zh': 'tr-en-zh', 'en-hi': 'tr-en-hi', 'hi-en': 'tr-hi-en' };
@@ -101,8 +101,12 @@ onmessage = (e) => {
     try {
       if (m.type === 'init') { const r = await load(m.dir); postMessage({ type: 'ready', dir: m.dir, ms: r.ms }); }
       else if (m.type === 'translate') {
-        const t0 = performance.now(), text = await translate(m.dir, m.text);
-        postMessage({ type: 'result', id: m.id, text, ms: performance.now() - t0 });
+        const t0 = performance.now();
+        // 中文 ↔ हिन्दी goes through English: send that English too, so the learner can see where the meaning changed.
+        let text, mid;
+        if (ROUTE[m.dir]) { mid = await translate(ROUTE[m.dir][0], m.text); text = self.TrText.fix(await translate(ROUTE[m.dir][1], mid), m.dir); }
+        else text = await translate(m.dir, m.text);
+        postMessage({ type: 'result', id: m.id, text, mid, ms: performance.now() - t0 });
       } else if (m.type === 'free') {
         for (const d of ROUTE[m.dir] || [m.dir]) if (models[d]) { const r = await models[d]; delete models[d]; r.tm.delete(); }
         postMessage({ type: 'freed', dir: m.dir });

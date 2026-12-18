@@ -112,8 +112,8 @@
     try { return !localStorage.getItem('fanyi-sv-off'); } catch (e) { return true; } };
 
   class Interpreter {
-    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = accurateOK(), makeMt = null, translateMs = TRANSLATE_MS, loadMs = LOAD_MS }) {
-      Object.assign(this, { asr, mt, mode, on, lazy, accurate, makeMt, translateMs, loadMs, restarts: 0, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
+    constructor({ asr, mt, mode = 'auto', on = () => {}, lazy = lowMemory(), accurate = accurateOK(), makeMt = null, memory = null, translateMs = TRANSLATE_MS, loadMs = LOAD_MS }) {
+      Object.assign(this, { asr, mt, mode, on, lazy, accurate, makeMt, memory, translateMs, loadMs, restarts: 0, lines: [], queue: Promise.resolve(), n: 0, live: false, ready: {}, tag: Math.random().toString(36).slice(2, 8) });
       this._msg = (e) => this._asrEvent(e.data);
     }
     async prepare(dirs) {
@@ -144,8 +144,11 @@
       this.queue = this.queue.then(async () => {
         line.waited = Date.now() - line.at;
         try {
+          // Book memory (Hindi app): a sentence or word from the learner's books gets the book's own, checked translation.
+          const t0 = Date.now(); let b = null; try { b = this.memory && this.memory(src, dir); } catch (e) {}
+          if (b && b.text) { Object.assign(line, { out: b.text, ms: Date.now() - t0, book: b.kind || 's', state: 'done' }); this.on({ type: 'line', line }); return; }
           const r = await this._translate(line, dir, src);
-          Object.assign(line, { out: r.text, ms: r.ms, state: 'done' });
+          Object.assign(line, { out: r.text, mid: r.mid || '', ms: r.ms, state: 'done' });
         } catch (e) { Object.assign(line, { out: '', state: 'failed', error: String(e && e.message || e) }); }
         this.on({ type: 'line', line });
       });

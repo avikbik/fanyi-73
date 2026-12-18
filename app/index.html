@@ -204,6 +204,7 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 .drow{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:10px}
 .dname{font-weight:700}
 .dmeta{color:var(--mute);font-size:.85rem}
+.lmid{color:var(--mute);font-size:.82rem;margin:2px 0 4px}.lbook{color:var(--ok,#1a7f5a);font-weight:600}
 .dbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .dbtns .btn{padding:7px 12px;font-size:.9rem}
 .meter{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
@@ -1234,7 +1235,7 @@ async function voiceGet(ids){
       await voiceRefresh();
       // A speech worker that is already running picks up the punctuation pack straight away.
       if(id==='punct'&&ASRW)ASRW.postMessage({type:'punct'});
-      if(id==='hi-data'){Hindi.forget();hiData()}if(id==='hi-voice')Hindi.forgetVoice();
+      if(id==='hi-data'){Hindi.forget();BMEM=null;hiData()}if(id==='hi-voice')Hindi.forgetVoice();
       if((id==='asr-en'||id==='asr-sv')&&ASRW&&IP&&LIV.on)ASRW.postMessage(IP.modeMsg());
     }
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
@@ -1349,7 +1350,7 @@ function vrVoiceNote(){
   const zv=CardAudio.voicesFor('zh');if(zv.some(v=>v.localService))return'';
   return`<p class="sub" id="vrVoiceWarn" role="status" style="margin:8px 0 0">${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} For Voice reply offline, install one: ${esc(CardAudio.voiceSteps())}</p>`;
 }
-function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${LTAG[l.dir.slice(0,2)]}">${esc(l.src)}</div><div class="lout${l.dir.endsWith('-zh')?' hz':''}" lang="${LTAG[l.dir.slice(-2)]}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'&&l.out?vrFor('L'+l.n,l.dir,l.out):''}${l.state==='done'?`<div class="dmeta">${DIRTAG[l.dir]||l.dir} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
+function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${LTAG[l.dir.slice(0,2)]}">${esc(l.src)}</div><div class="lout${l.dir.endsWith('-zh')?' hz':''}" lang="${LTAG[l.dir.slice(-2)]}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'&&l.mid?`<div class="lmid" lang="en">अंग्रेज़ी के रास्ते: ${esc(l.mid)}</div>`:''}${l.state==='done'&&l.out?vrFor('L'+l.n,l.dir,l.out):''}${l.state==='done'?`<div class="dmeta">${DIRTAG[l.dir]||l.dir}${l.book?' · <b class="lbook">📖 आपकी किताब से</b>':''} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
 // Interpreter has two screens: Translate (the live interpreter) and Camera (camera translator, camera.js).
 function intSubs(){const c=S.ui.isub==='cam';return`<div class="seg" role="tablist" aria-label="Interpreter" style="margin-bottom:10px"><button role="tab" data-a="int-sub" data-s="live" aria-pressed="${!c}" aria-selected="${!c}">Translate</button><button role="tab" data-a="int-sub" data-s="cam" aria-pressed="${c}" aria-selected="${c}">Camera</button></div>`}
 function camReady(){
@@ -1450,7 +1451,7 @@ function liveEvent(ev){
 let IPP=null;
 function liveSetup(){
   // One interpreter only, even if two taps arrive while it is still loading.
-  return IPP||(IPP=loadScript(['voice/pipeline.js']).then(()=>IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent,makeMt:()=>{MTW=null;return worker('mt')}})).catch(e=>{IPP=null;throw e}));
+  return IPP||(IPP=loadScript(['voice/pipeline.js']).then(()=>loadScript(['voice/book-memory.js']).catch(()=>{})).then(()=>IP=new VoicePipeline.Interpreter({asr:worker('asr'),mt:worker('mt'),mode:LIV.mode,on:liveEvent,memory:bookFind,makeMt:()=>{MTW=null;return worker('mt')}})).catch(e=>{IPP=null;throw e}));
 }
 async function liveGo(){
   if(LIV.busy)return;
@@ -2901,6 +2902,16 @@ $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))se
 document.querySelector('.langsw').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)Hindi.set(b.dataset.lang==='hi')});
 Hindi.onChange(on=>{LIV.mode=on?'zh-hi':'auto';if(IP)IP.setMode(LIV.mode);render();if(!PWA)return;if(VP.ready)voiceRefresh().then(()=>{if(on)autoStart()});else if(on)voiceInit().then(()=>autoStart());if(on)hiData()});
 /* The Hindi card pack is read once it is on the phone; the screen is then drawn again with the Hindi. */
+/* Book memory (Hindi app): every built-in card's Chinese sentence ↔ its checked Hindi sentence, and word ↔ Hindi meaning.
+   The interpreter uses these before the machine translator (which goes through English and can drift). */
+let BMEM=null;
+function bookMem(){
+  if(BMEM)return BMEM;if(!hiOn()||!Hindi.loaded()||!window.BookMemory)return null;
+  const pairs=[];
+  for(const k in BUILTIN)for(const c of BUILTIN[k].cards||[]){const h=Hindi.card(c);if(!h)continue;if(h.m)pairs.push({zh:c[0],hi:h.m,kind:'w'});if(h.s&&c[3])pairs.push({zh:c[3],hi:h.s,kind:'s'})}
+  return BMEM=BookMemory.build(pairs);
+}
+function bookFind(src,dir){const m=bookMem();return m?m.find(src,dir):null}
 function hiData(){if(!hiOn()||Hindi.loaded()||!window.VoiceStore)return;Hindi.load().then(d=>{if(d)render()}).catch(()=>{})}
 Hindi.start();if(hiOn()){LIV.mode='zh-hi';if(PWA)setTimeout(()=>voiceInit().then(hiData),300)}
 function setTab(t){stopRec();if(t!=='int'){vrStop();if(LIV.on)liveGo()}if(t!=='int'&&window.Camera)Camera.stop();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
