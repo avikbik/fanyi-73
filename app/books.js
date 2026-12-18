@@ -77,10 +77,10 @@
   }
 
   /* ---------- Reader: pages drawn as you scroll, with zoom and go-to-page ---------- */
-  // opts: { el (scroll container), pdfjs (window.pdfjsLib), blob, page, zoom, onPage(n, total) }
+  // opts: { el (scroll container), pdfjs (the pdf.js module), pdfOpts (its settings), blob, page, zoom, onPage(n, total) }
   async function open(opts) {
     const url = URL.createObjectURL(opts.blob);
-    const doc = await opts.pdfjs.getDocument({ url, disableAutoFetch: true, isEvalSupported: false }).promise;
+    const doc = await opts.pdfjs.getDocument({ isEvalSupported: false, ...(opts.pdfOpts || {}), url, disableAutoFetch: true }).promise;
     const el = opts.el, total = doc.numPages;
     let zoom = opts.zoom || 1, cur = Math.min(Math.max(1, opts.page || 1), total), closed = false, obs = null, tick = 0, trail = 0, pos = 0, want = 0;
     const first = await doc.getPage(1);
@@ -119,7 +119,7 @@
         const c = document.createElement('canvas');
         c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
         c.style.width = '100%'; c.style.height = '100%';
-        const task = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+        const task = page.render({ canvas: c, viewport: vp });
         drawn.set(p, task);
         await task.promise;
         if (closed || !slot.isConnected) return;
@@ -130,9 +130,9 @@
           const tc = await page.getTextContent();
           if (closed || !slot.isConnected || !tc.items.some(it => it.str && it.str.trim())) return;
           const tl = document.createElement('div');
-          tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', String(scale));
+          tl.className = 'textLayer'; tl.style.setProperty('--total-scale-factor', String(scale));
           slot.appendChild(tl);
-          await opts.pdfjs.renderTextLayer({ textContentSource: tc, container: tl, viewport: page.getViewport({ scale }), textDivs: [] }).promise;
+          await new opts.pdfjs.TextLayer({ textContentSource: tc, container: tl, viewport: page.getViewport({ scale }) }).render();
         } catch (e) {}
       } catch (e) { drawn.delete(p); }
     }
@@ -170,7 +170,7 @@
       const vp = page.getViewport({ scale: Math.min(4, w / vp1.width) });
       const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
       const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-      await page.render({ canvasContext: g, viewport: vp }).promise;
+      await page.render({ canvas: c, canvasContext: g, viewport: vp }).promise;
       return g.getImageData(0, 0, c.width, c.height);
     }
     el.addEventListener('scroll', onScroll, { passive: true });
