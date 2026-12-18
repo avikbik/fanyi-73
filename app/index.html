@@ -141,6 +141,7 @@ span.gdtile{display:inline-flex;align-items:center;cursor:default}.gdtile.on{bac
 .textLayer br::selection{background:transparent}
 .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
 .textLayer.selecting .endOfContent{top:0}
+.bktr{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
 .bktxt textarea{width:100%;min-height:9em;max-height:40vh;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;line-height:1.6;resize:vertical}
 .audhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .audhead h2{margin:0;font-size:1.05rem}
@@ -1787,15 +1788,17 @@ function bkTxtHTML(){
   if(t.state==='ocr')return h+`<p class="sub" role="status" style="margin:0">${esc(t.msg||'Reading the page…')}</p><div class="row left"><button class="btn" data-a="bk-ocr-stop">Cancel</button></div></div>`;
   if(t.state==='none')return h+`<p class="sub" style="margin:0">This page is a scanned picture, so it has no text inside it. The camera reader can read the words from the picture, on this device with no internet.</p>${t.err?`<p class="err" role="alert">${esc(t.err)}</p>`:''}<div class="row left"><button class="btn primary" data-a="bk-ocr">Read text from the picture</button></div></div>`;
   h+=`${t.ocr?'<p class="sub" style="margin:0 0 8px">Read from the picture of the page. Check it for mistakes before you use it.</p>':''}<textarea id="bkTxtBox" class="hz" lang="zh-CN" readonly aria-label="Text of page ${t.p}">${esc(t.text)}</textarea>
-  <div class="row left"><button class="btn primary" data-a="bk-copy">Copy page</button>${t.ocr?'':'<button class="btn" data-a="bk-ocr">Read from the picture instead</button>'}${hiOn()?`<button class="btn${BKT.p===t.p&&BKT.book===(BK.open&&BK.open.id)?' primary':''}" data-a="bk-tr">इस पेज का अनुवाद</button>`:''}</div>
-  ${hiOn()?bkTrHTML(t):''}
+  <div class="row left"><button class="btn primary" data-a="bk-copy">Copy page</button>${t.ocr?'':'<button class="btn" data-a="bk-ocr">Read from the picture instead</button>'}<button class="btn${BKT.p===t.p&&BKT.book===(BK.open&&BK.open.id)&&BKT.lang===bkLang()?' primary':''}" data-a="bk-tr" id="bkTrBtn">${bkTrLabel(bkSel())}</button></div>
+  ${bkTrHTML(t)}
   ${t.msg?`<p class="sub" role="status" style="margin:8px 0 0">${esc(t.msg)}</p>`:''}<p class="dmeta" style="margin:8px 0 0">Tip: to copy only a few words, select them in the box, or press and hold on the page itself.</p></div>`;
   return h;
 }
-/* Hindi app: "इस पेज का अनुवाद" translates the page's Chinese into Hindi on this phone, sentence by sentence (through
-   English inside the translator). Each translated page is kept on this device, so it opens at once next time. */
-let BKT={book:null,p:0,rows:[],busy:false,err:''};
-const bkTrKey=(b,p)=>'hi-page:'+b+':'+p;
+/* "Translate page" turns the page's Chinese into English (or Hindi in the Hindi app) on this phone, sentence by
+   sentence, with the same translator as the Interpreter. Words selected in the text box first are translated on their
+   own ("Translate selection"). Each translated page is kept on this device, so it opens at once next time. */
+let BKT={book:null,p:0,lang:'en',sel:'',rows:[],busy:false,err:''};
+const bkLang=()=>hiOn()?'hi':'en';
+const bkTrKey=(b,p,lang)=>(lang==='hi'?'hi-page:':'en-page:')+b+':'+p;
 function kvGet(k){return idb().then(db=>new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})).catch(()=>null)}
 function kvSet(k,v){return idb().then(db=>new Promise(res=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})).catch(()=>false)}
 /** A page's text as sentences: lines joined (a PDF line often ends mid-sentence), then cut at 。！？ */
@@ -1803,27 +1806,44 @@ function pageSentences(text){
   const t=String(text).replace(/(?<=[\u3400-\u9fff，、])\s*\n\s*(?=[\u3400-\u9fff])/g,'').replace(/\s*\n\s*/g,'\n');
   return t.split('\n').flatMap(l=>l.match(/[^。！？]+[。！？”」]*/g)||[]).map(x=>x.trim()).filter(x=>/[\u3400-\u9fff]/.test(x));
 }
+/** The Chinese words selected in the page's text box, or '' when nothing (or no Chinese) is selected. */
+function bkSel(){const b=$('bkTxtBox');if(!b||b.selectionEnd<=b.selectionStart)return'';const x=b.value.slice(b.selectionStart,b.selectionEnd).trim();return/[\u3400-\u9fff]/.test(x)?x:''}
+function bkTrLabel(sel){return bkLang()==='hi'?(sel?'चुने हुए का अनुवाद':'इस पेज का अनुवाद'):(sel?'Translate selection':'Translate page')}
+function bkSelSync(){const b=$('bkTrBtn');if(b){const l=bkTrLabel(bkSel());if(b.textContent!==l)b.textContent=l}}
+document.addEventListener('selectionchange',bkSelSync);document.addEventListener('select',bkSelSync,true);
 function bkTrHTML(t){
-  if(!BK.open||BKT.book!==BK.open.id||BKT.p!==t.p)return'';
-  return`<div class="bktr" lang="hi">${BKT.err?`<p class="err" role="alert">${esc(BKT.err)}</p>`:''}${BKT.rows.map(r=>`<div class="camsent"><div class="hz" lang="zh-CN">${esc(r.zh)}</div><div class="lout" lang="hi">${r.hi==null?'<span class="sub">अनुवाद हो रहा है…</span>':esc(r.hi)}</div></div>`).join('')}${BKT.busy?'':BKT.rows.length?'<p class="dmeta">मशीन अनुवाद (चीनी → अंग्रेज़ी → हिन्दी), इसी फ़ोन पर।</p>':''}</div>`;
+  if(!BK.open||BKT.book!==BK.open.id||BKT.p!==t.p||BKT.lang!==bkLang())return'';
+  const hi=BKT.lang==='hi',wait=hi?'अनुवाद हो रहा है…':'Translating…';
+  const note=hi?'मशीन अनुवाद (चीनी → अंग्रेज़ी → हिन्दी), इसी फ़ोन पर।':'Machine translation, made on this phone. Check anything important.';
+  const head=BKT.sel?`<p class="dmeta" style="margin:10px 0 0">${hi?'चुना हुआ हिस्सा':'Selected words only'}</p>`:'';
+  return`<div class="bktr" lang="${hi?'hi':'en'}">${head}${BKT.err?`<p class="err" role="alert">${esc(BKT.err)}</p>`:''}${BKT.rows.map(r=>`<div class="camsent"><div class="hz" lang="zh-CN">${esc(r.zh)}</div><div class="lout" lang="${hi?'hi':'en'}">${r.out==null?`<span class="sub">${wait}</span>`:esc(r.out)}</div></div>`).join('')}${BKT.busy?'':BKT.rows.length?`<p class="dmeta">${note}</p>`:''}</div>`;
 }
+// Caps the English to the length of the Chinese, so a short piece can't run on into invented text (as the camera does).
+const bkMax=zh=>Math.min(200,Math.max(12,(zh.match(/[\u3400-\u9fff]/g)||[]).length*2+(zh.match(/\d+/g)||[]).length*2+8));
 async function bkTranslate(){
   const t=BK.txt;if(!t||t.state!=='ready'||!BK.open||BKT.busy)return;
-  const book=BK.open.id,p=t.p;
-  if(BKT.book===book&&BKT.p===p&&BKT.rows.length&&!BKT.err){BKT.book=null;bkTxtDraw();return} /* second tap hides it */
-  Object.assign(BKT,{book,p,rows:[],err:'',busy:true});bkTxtDraw();
-  const saved=await kvGet(bkTrKey(book,p));
-  if(saved&&saved.text===t.text){BKT.rows=saved.rows;BKT.busy=false;return bkTxtDraw()}
-  BKT.rows=pageSentences(t.text).map(zh=>({zh,hi:null}));bkTxtDraw();
-  if(!BKT.rows.length){BKT.busy=false;BKT.err='इस पेज पर चीनी वाक्य नहीं मिले।';return bkTxtDraw()}
+  const book=BK.open.id,p=t.p,lang=bkLang(),dir='zh-'+lang,sel=bkSel(),hi=lang==='hi';
+  /* a second tap on a shown page translation hides it */
+  if(!sel&&BKT.book===book&&BKT.p===p&&BKT.lang===lang&&!BKT.sel&&BKT.rows.length&&!BKT.err){BKT.book=null;bkTxtDraw();return}
+  Object.assign(BKT,{book,p,lang,sel,rows:[],err:'',busy:true});bkTxtDraw();
+  if(!VP.ready)await voiceInit(); /* which translator packs are on this device */
+  const src=sel||t.text,key=bkTrKey(book,p,lang);
+  if(!sel){
+    const saved=await kvGet(key);
+    if(saved&&saved.text===t.text){BKT.rows=saved.rows.map(r=>({zh:r.zh,out:r.out!=null?r.out:r.hi}));BKT.busy=false;return bkTxtDraw()}
+  }
+  BKT.rows=pageSentences(src).map(zh=>({zh,out:null}));bkTxtDraw();
+  if(!BKT.rows.length){BKT.busy=false;BKT.err=hi?'इस पेज पर चीनी वाक्य नहीं मिले।':'No Chinese sentences were found here.';return bkTxtDraw()}
+  if(!hi&&!(trReady()||oldReady())){BKT.busy=false;BKT.rows=[];BKT.err='The translator isn’t on this device yet. Download it in Settings → Voice packs (the same packs the Interpreter uses).';return bkTxtDraw()}
+  const me=BKT.rows;
   try{
-    const mt=worker('mt');await ask1(mt,{type:'init',dir:'zh-hi'},'ready');
-    for(const r of BKT.rows){
-      if(BKT.book!==book||BKT.p!==p)return;
-      const x=await ask1(mt,{type:'translate',id:'bkt'+Date.now()+Math.random(),dir:'zh-hi',text:r.zh},'result');r.hi=x.text;bkTxtDraw();
+    const mt=worker('mt');await ask1(mt,{type:'init',dir},'ready');
+    for(const r of me){
+      if(BKT.rows!==me)return;
+      const x=await ask1(mt,{type:'translate',id:'bkt'+Date.now()+Math.random(),dir,text:r.zh,...(hi?{}:{max:bkMax(r.zh)})},'result');r.out=x.text;bkTxtDraw();
     }
-    kvSet(bkTrKey(book,p),{text:t.text,rows:BKT.rows});
-  }catch(e){BKT.err=(e&&e.message)||'अनुवाद नहीं हो सका।'}
+    if(!sel)kvSet(key,hi?{text:t.text,rows:me.map(r=>({zh:r.zh,hi:r.out}))}:{text:t.text,rows:me});
+  }catch(e){if(BKT.rows!==me)return;BKT.err=(e&&e.message)||(hi?'अनुवाद नहीं हो सका।':'The translation didn’t work. Try again.')}
   BKT.busy=false;bkTxtDraw();
 }
 function bkTxtDraw(){const e=$('bkTxt');if(e)e.innerHTML=bkTxtHTML();const b=document.querySelector('[data-a="bk-text"].btn');if(b){b.classList.toggle('primary',!!BK.txt);b.setAttribute('aria-pressed',String(!!BK.txt))}}
