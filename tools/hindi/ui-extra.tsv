@@ -53,3 +53,16 @@ The offline interpreter, camera reading and stroke order (writing practice in Ca
 The offline PC version holds the whole app with its voice packs and a built-in Chinese voice. It needs no internet. On Windows 10 or 11 it installs like any other program, with a Fānyì 73 icon on the Desktop and in the Start menu. On first start it asks for a	ऑफ़लाइन PC संस्करण में पूरा ऐप, उसके वॉयस पैक और एक अंदर की चीनी आवाज़ है। इसे इंटरनेट नहीं चाहिए। Windows 10 या 11 पर यह किसी भी प्रोग्राम की तरह इंस्टॉल होता है, डेस्कटॉप और स्टार्ट मेन्यू में Fānyì 73 आइकन के साथ। पहली बार चलाने पर यह माँगता है एक
 Your decks and progress on the PC are separate from this device. Move them with Save → Download backup, then Restore from backup on the PC. This copy is version {1}; the PC download is always the newest.	PC पर आपके डेक और प्रगति इस डिवाइस से अलग रहते हैं। इन्हें सेव → बैकअप डाउनलोड करें से ले जाएँ, फिर PC पर बैकअप से वापस लाएँ। यह कॉपी संस्करण {1} है; PC डाउनलोड हमेशा सबसे नया होता है।
 (github.com/avikbik/fanyi-73). A copy from anywhere else may have been changed. To check a download, compare its SHA-256 fingerprint with	(github.com/avikbik/fanyi-73)। कहीं और से ली गई कॉपी बदली हुई हो सकती है। डाउनलोड जाँचने के लिए उसका SHA-256 फ़िंगरप्रिंट मिलाएँ इससे:
+Fill the gap	खाली जगह भरें
+Put in order	सही क्रम में लगाएँ
+Pick the word that fits.	सही बैठने वाला शब्द चुनें।
+Tap the words in order.	शब्दों को सही क्रम में छुएँ।
+Tap the words in order. Wrong taps: {1}.	शब्दों को सही क्रम में छुएँ। गलत टैप: {1}।
+My answer also fits	मेरा जवाब भी सही बैठता है
+A word exercise from this card’s own sentence. Right counts as Got it; wrong brings the card back today. Enter goes on.	इसी कार्ड के अपने वाक्य से शब्द अभ्यास। सही जवाब “याद है” गिना जाता है; गलत जवाब पर कार्ड आज फिर आएगा। Enter से आगे बढ़ें।
+A word exercise from this card’s own sentence. Right counts as Got it; wrong brings the card back today. Number keys 1–4 pick.	इसी कार्ड के अपने वाक्य से शब्द अभ्यास। सही जवाब “याद है” गिना जाता है; गलत जवाब पर कार्ड आज फिर आएगा। 1–4 नंबर कुंजियों से चुनें।
+Word exercises in review	रिवीज़न में शब्द अभ्यास
+Off	बंद
+Some (about 1 in 3 cards)	कुछ (लगभग 3 में से 1 कार्ड)
+Most (about 2 in 3 cards)	ज़्यादातर (लगभग 3 में से 2 कार्ड)
+Cards you got right last time sometimes come back as an exercise made from their own example sentence. If a wrong choice also fits, tap “My answer also fits” and it won’t be offered again.	पिछली बार सही हुए कार्ड कभी-कभी अपने ही उदाहरण वाक्य से बने अभ्यास के रूप में आते हैं। अगर कोई गलत विकल्प भी सही बैठता है, तो “मेरा जवाब भी सही बैठता है” दबाएँ; वह विकल्प फिर नहीं आएगा।
