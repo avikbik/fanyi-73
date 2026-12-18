@@ -162,6 +162,58 @@
       ]
     },
     {
+      "id": "tr-en-hi",
+      "name": "Translation English → Hindi",
+      "license": "MPL-2.0",
+      "credit": "Mozilla Firefox Translations en-hi model (Bergamot)",
+      "source": "storage.googleapis.com (Mozilla)",
+      "revision": "eef6604bd4e02a82",
+      "bytes": 21571231,
+      "files": [
+        {
+          "name": "lex.bin",
+          "bytes": 3504820,
+          "sha256": "b473f6fe41cdb7c1dbeeb714fc50314feab77b0af2b2da6f7830ee14492dd847"
+        },
+        {
+          "name": "model.bin",
+          "bytes": 17141051,
+          "sha256": "18682fa6aa1c1b2f78a6fcbcb354755094d623e65436ef7821720c5213e11a49"
+        },
+        {
+          "name": "vocab.spm",
+          "bytes": 925360,
+          "sha256": "8017cbf812bae400794c424699b89de90db06ac7a4ca67a420013a9f68b270c1"
+        }
+      ]
+    },
+    {
+      "id": "tr-hi-en",
+      "name": "Translation Hindi → English",
+      "license": "MPL-2.0",
+      "credit": "Mozilla Firefox Translations hi-en model (Bergamot)",
+      "source": "storage.googleapis.com (Mozilla)",
+      "revision": "e5cd9a3dfbd033f1",
+      "bytes": 22672471,
+      "files": [
+        {
+          "name": "lex.bin",
+          "bytes": 4605984,
+          "sha256": "e789be33dfdb639e98f5cf9eb01aa945ec3c882f68f3c8860389cf846f0112d8"
+        },
+        {
+          "name": "model.bin",
+          "bytes": 17141051,
+          "sha256": "c82fd6ed3794b79fb9dde0718a22324502a408a9eca73497b5d0a4b8024ec6de"
+        },
+        {
+          "name": "vocab.spm",
+          "bytes": 925436,
+          "sha256": "9cbc02094ac2ebd75211b3bb6789a9d6fa112ce3c08e897f1645f18b21fbab00"
+        }
+      ]
+    },
+    {
       "id": "mt-zh-en",
       "name": "Old translator Chinese → English (replaced)",
       "license": "CC-BY-4.0",
@@ -267,7 +319,7 @@
         {
           "name": "model-steps-3.onnx",
           "bytes": 75624612,
-          "sha256": "7f5461d0b14fe60f81d0b2d8ab54f01c84d3413083a578b397e28c64418ea00a"
+          "sha256": "47be2d1fab9b6ae851d22c67ba4438a93f454aeb9dd0d061e0fa357ae19143f8"
         },
         {
           "name": "lexicon.txt",
@@ -369,6 +421,27 @@
           "name": "dict.txt",
           "bytes": 74014,
           "sha256": "9dfc80c50b6cb07399a47a7cf25d11db475fb4ad0e1fc96b2eff6467c8166ff3"
+        }
+      ]
+    },
+    {
+      "id": "ocr-hi",
+      "name": "Camera reading for Hindi pages",
+      "license": "Apache-2.0",
+      "credit": "PaddleOCR PP-OCRv3 Devanagari text recognition (PaddlePaddle), ONNX export by monkt/paddleocr-onnx",
+      "source": "monkt/paddleocr-onnx",
+      "revision": "7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65",
+      "bytes": 8980732,
+      "files": [
+        {
+          "name": "languages/hindi/rec.onnx",
+          "bytes": 8980224,
+          "sha256": "43df175fa3c877fbf7bcc4e5bd1e203e24ec450cd3ea96c9e802c86e39a4d4cf"
+        },
+        {
+          "name": "languages/hindi/dict.txt",
+          "bytes": 508,
+          "sha256": "b5f1be6d8bbff1a19fb96c5d4ca96a423380234bb7d2ce0e07b5838adb4d18ea"
         }
       ]
     }
