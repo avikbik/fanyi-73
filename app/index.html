@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><script src="hindi.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
+<link href="fonts/noto-sans-devanagari.css" rel="stylesheet">
 <style>
 :root{--bg:#f3f6fb;--surface:#ffffff;--ink:#14213d;--mute:#5b6784;--line:#d9e0ee;--blue:#1d3f9e;--blue-ink:#ffffff;--jade:#16876f;--t1:#2563d9;--t2:#12895a;--t3:#b87a00;--t4:#d03b32;--miss:#c4cbdb;--ok:#16876f;--bad:#d03b32}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--surface:#172037;--ink:#e8edf9;--mute:#9aa6c4;--line:#27324f;--blue:#7ea0ff;--blue-ink:#0e1424;--jade:#3fc3a4;--t1:#6c9bff;--t2:#41c78d;--t3:#e6b13a;--t4:#ff7a70;--miss:#4a5675;--ok:#3fc3a4;--bad:#ff7a70;color-scheme:dark}}
@@ -220,12 +221,22 @@ input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);b
 .legend span{padding:1px 8px;border-radius:6px;color:var(--ink)}
 .vr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.vr .btn{padding:6px 12px;font-size:.9rem}.vr .vrb,.vrbig{background:var(--jade);border-color:var(--jade);color:#fff}.vr .vrb.on{opacity:.85}.vrbig{display:block;width:100%;margin:10px 0 0;padding:12px;font-size:1.05rem;font-weight:700}.vrauto{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.95rem}.vrauto input{width:20px;height:20px}.llines{margin-top:8px}.lline{padding:8px 0;border-top:1px solid var(--line)}.lline .hz{font-size:1.15rem}.lout{font-weight:600;margin-top:2px}.lpart{min-height:1.4em;color:var(--mute,#888);margin:6px 0 0;font-size:1.15rem}
 .vtest{white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0 0;max-height:320px;overflow:auto}
+/* EN | हिन्दी switch (app/hindi.js) and the Hindi app's font */
+.hdr-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none;background:var(--surface)}
+.langsw button{border:0;background:none;color:var(--mute);font:600 .8rem/1 system-ui,sans-serif;padding:6px 10px;cursor:pointer;min-height:30px}
+.langsw button[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink)}
+html.hindi body,html.hindi button,html.hindi input,html.hindi select,html.hindi textarea{font-family:"Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html.hindi .hz{font-family:"Noto Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun","Noto Sans CJK SC","Microsoft YaHei",serif}
+.hi-m{font-size:1.15rem;margin:6px 0 2px}.hi-s{margin:2px 0;color:var(--ink)}.enpeek{font-size:.72rem;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:6px;cursor:pointer;background:none;vertical-align:middle}
+.hdlist{display:flex;flex-direction:column;margin-top:8px}.hdrow{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;color:var(--ink);font:inherit;cursor:pointer}.hdrow .hz{font-size:1.25rem}.hdrow .py{font-size:.85rem;color:var(--mute)}.hdrow .hm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtag{font-size:.7rem;color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
 .defs{margin:6px 0 0;padding-left:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}.defs li{margin:3px 0}
 </style>
 <main>
 <header>
   <h1><span class="hz">翻译</span>Fānyì 73</h1>
-  <div class="stat" id="stat"></div>
+  <div class="hdr-r"><div class="stat" id="stat"></div><div class="langsw noi18n" role="group" aria-label="App language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div></div>
 </header>
 <div class="tabs" role="tablist">
   <button role="tab" id="tab-prog" aria-selected="false">Progress</button>
@@ -1150,8 +1161,10 @@ const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB',dlb=p=>p.dl||p.bytes; /*
 /* The built-in Chinese voice (tts-zh) is for the PC/CD copy only (builtin-voice.js); the website never offers it. */
 /* The PC/CD copy serves its packs and dictionary from the PC itself, so it sets them up with no internet too. */
 const isPCEd=()=>!!(window.FANYI_EDITION&&FANYI_EDITION.pc);
-const PCPACKS=['tts-zh'],pcPackOk=p=>!PCPACKS.includes(p.id)||isPCEd();
-const CAMPACKS=['ocr-v5'],OTHERPACKS=['strokes'],voicePacks=()=>VP.list.filter(p=>!p.legacy&&pcPackOk(p)&&!CAMPACKS.includes(p.id)&&!OTHERPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
+const PCPACKS=['tts-zh'],pcPackOk=p=>(!PCPACKS.includes(p.id)||isPCEd())&&(!HIPACKS.includes(p.id)||hiOn());
+/* Hindi app packs (EN | हिन्दी switch): only people who switch to Hindi see or download them. */
+const HIPACKS=['hi-data','tr-en-hi','tr-hi-en','ocr-hi','asr-hi','hi-voice'],hiOn=()=>!!(window.Hindi&&Hindi.on());
+const CAMPACKS=['ocr-v5'],OTHERPACKS=['strokes','ocr-hi','hi-data','hi-voice'],voicePacks=()=>VP.list.filter(p=>!p.legacy&&pcPackOk(p)&&!CAMPACKS.includes(p.id)&&!OTHERPACKS.includes(p.id)),camPacks=()=>VP.list.filter(p=>p.id==='engine'||CAMPACKS.includes(p.id));
 // Translation: the Firefox translator (three packs). Phones that already had the old translator (legacy packs) keep
 // using it until the new packs are downloaded and have translated once; then the old packs are removed.
 const TRPACKS=['tr-engine','tr-zh-en','tr-en-zh'],vpCur=id=>{const p=VP.list.find(x=>x.id===id);return!!(p&&p.current)};
@@ -1164,7 +1177,7 @@ const OPTPACKS=['punct','asr-en','asr-sv'];
 // interpreter). SenseVoice is a pack of its own on the phone, so phones that already have the speech pack keep working
 // while it downloads. iPhones (and phones reporting under 4 GB) download it too but keep using Paraformer; see VoicePipeline.accurateOK().
 const SPEECH=['asr-para','asr-sv'],lowMem=()=>window.VoicePipeline?!VoicePipeline.accurateOK():(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(navigator.deviceMemory||8)<4||!!localStorage.getItem('fanyi-sv-off'));
-const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)&&!OPTPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
+const intReady=()=>{const vl=voicePacks();return vl.length>0&&vl.filter(p=>!TRPACKS.includes(p.id)&&!OPTPACKS.includes(p.id)&&!HIPACKS.includes(p.id)).every(p=>p.current)&&(trReady()||oldReady())};
 async function voiceInit(){
   if(VP.ready||VP.loading||!PWA)return;VP.loading=true;
   try{await loadScript(['voice/store.js']);await loadScript(['voice/packs.js']);await voiceRefresh();VP.ready=true}
@@ -1211,6 +1224,7 @@ async function voiceGet(ids){
       await voiceRefresh();
       // A speech worker that is already running picks up the punctuation pack straight away.
       if(id==='punct'&&ASRW)ASRW.postMessage({type:'punct'});
+      if(id==='hi-data'){Hindi.forget();hiData()}if(id==='hi-voice')Hindi.forgetVoice();
       if((id==='asr-en'||id==='asr-sv')&&ASRW&&IP&&LIV.on)ASRW.postMessage(IP.modeMsg());
     }
   }catch(e){VP.err=e&&e.name==='AbortError'?'Download stopped. What was already downloaded is kept; tap Continue to carry on.':(e&&e.message||'The download failed.')+(navigator.onLine?'':' You’re offline.')}
@@ -1222,7 +1236,7 @@ async function voiceGet(ids){
    is remembered and the download then starts by itself on Wi-Fi. Stop pauses it until the app is opened again.
    Automated browsers (the tests) don't start it unless localStorage 'fanyi-auto-test' is set. */
 let AUTO={on:false,ask:false,stopped:false,base:0,total:0,err:''};
-const AUTO_ORDER=['engine','asr-para','tr-engine','tr-zh-en','tr-en-zh','ocr-v5','strokes','punct','asr-en','asr-sv'];
+const AUTO_ORDER=['engine','asr-para','tr-engine','tr-zh-en','tr-en-zh','hi-data','tr-en-hi','tr-hi-en','ocr-v5','strokes','punct','asr-en','asr-sv'];
 const autoIds=()=>VP.list.filter(p=>!p.legacy&&!p.current&&pcPackOk(p)&&!(p.id==='asr-sv'&&lowMem())).map(p=>p.id).sort((a,b)=>((AUTO_ORDER.indexOf(a)+1)||99)-((AUTO_ORDER.indexOf(b)+1)||99));
 const onCellular=()=>{const c=navigator.connection;return!!(c&&(c.type==='cellular'||c.saveData))};
 const autoNeed=ids=>ids.reduce((a,id)=>{const p=VP.list.find(x=>x.id===id);return a+(p?dlb(p):0)},0);
@@ -1281,6 +1295,11 @@ function voiceHTML(){
 // Live interpreter (phase 4): continuous listening, each sentence translated when you pause.
 let LIV={on:false,busy:false,mode:'auto',status:'',partial:'',lines:[],err:''},IP=null;
 const LMODES=[['auto','Auto'],['zh-en','中文 → EN'],['en-zh','EN → 中文']];
+/* Hindi app: Chinese ↔ Hindi (through English inside the translator; no Auto yet). */
+const LMODES_HI=[['zh-hi','中文 → हिन्दी'],['hi-zh','हिन्दी → 中文']],lmodes=()=>hiOn()?LMODES_HI:LMODES;
+const DIRTAG={'zh-en':'中→EN','en-zh':'EN→中','zh-hi':'中→हिं','hi-zh':'हिं→中'},LTAG={zh:'zh-CN',en:'en',hi:'hi'};
+/* Packs the Hindi interpreter needs besides the Chinese ones: Hindi translators, and Hindi speech for हिन्दी → 中文. */
+const hiNeed=()=>VP.list.filter(p=>['tr-en-hi','tr-hi-en'].includes(p.id)||(p.id==='asr-hi'&&LIV.mode==='hi-zh'));
 // Voice reply: reads a translation aloud with the phone's own voice, the same voice and speed as the card Word button
 // (Chinese 0.85, "Slower" 0.6). While it speaks, the interpreter's microphone hears silence, so the app never
 // translates its own voice; listening carries on by itself afterwards.
@@ -1288,7 +1307,7 @@ let VR=null;const VRT=new Map();
 const VR_NONE='This browser can’t play speech. Try Chrome, Edge or Safari.';
 function vr(){
   if(!VR&&window.CardAudio&&CardAudio.hasSynth)VR=CardAudio.createReply({
-    voice:l=>CardAudio.pickVoice(l,audSet()[l==='zh'?'zhVoice':'enVoice']),
+    voice:l=>CardAudio.pickVoice(l,audSet()[l==='zh'?'zhVoice':l==='hi'?'hiVoice':'enVoice']),
     mute:on=>{if(IP&&IP.live)IP.mute(on)},
     onChange:vrPaint,
     onError:e=>flash(e==='none'?VR_NONE:'The phone couldn’t read this aloud. Check your volume and that a Chinese voice is installed in your phone’s speech settings.')});
@@ -1298,11 +1317,12 @@ function vrInner(k){
   const it=VRT.get(k);if(!it)return'';
   if(VR&&VR.key===k)return`<button class="btn vrb on" data-a="vr-stop" aria-label="Speaking. Tap to stop">🔊 Speaking…</button><button class="btn" data-a="vr-stop">■ Stop</button>`;
   return it.l==='zh'?`<button class="btn vrb" data-a="vr-say" data-k="${k}">🔊 Voice reply</button><button class="btn" data-a="vr-slow" data-k="${k}" aria-label="Voice reply, slower">🐢 Slower</button>`
+    :it.l==='hi'?`<button class="btn" data-a="vr-say" data-k="${k}" aria-label="हिन्दी सुनें">🔊 हिन्दी</button>`
     :`<button class="btn" data-a="vr-say" data-k="${k}" aria-label="Read the English aloud">🔊 English</button>`;
 }
 // The buttons under one translation: Chinese replies (EN → 中文) get Voice reply and Slower; English translations get an English button.
-function vrFor(k,dir,out){VRT.set(k,{t:out,l:dir==='en-zh'?'zh':'en'});return`<div class="vr" data-vrk="${k}">${vrInner(k)}</div>`}
-function vrLast(){for(let i=LIV.lines.length-1;i>=0;i--){const l=LIV.lines[i];if(l.state==='done'&&l.out&&l.dir==='en-zh')return l}return null}
+function vrFor(k,dir,out){VRT.set(k,{t:out,l:dir.slice(-2)});return`<div class="vr" data-vrk="${k}">${vrInner(k)}</div>`}
+function vrLast(){for(let i=LIV.lines.length-1;i>=0;i--){const l=LIV.lines[i];if(l.state==='done'&&l.out&&l.dir.endsWith('-zh'))return l}return null}
 function vrBar(){const l=vrLast();if(!l)return'';const k='L'+l.n;VRT.set(k,{t:l.out,l:'zh'});
   return VR&&VR.key===k?`<button class="btn vrbig" data-a="vr-stop">■ Stop voice reply</button>`:`<button class="btn vrbig" data-a="vr-say" data-k="${k}">🔊 Voice reply (last sentence)</button>`}
 function vrPaint(){
@@ -1319,16 +1339,16 @@ function vrVoiceNote(){
   const zv=CardAudio.voicesFor('zh');if(zv.some(v=>v.localService))return'';
   return`<p class="sub" id="vrVoiceWarn" role="status" style="margin:8px 0 0">${zv.length?'The Chinese voice on this device needs the internet.':'This device has no Chinese voice.'} For Voice reply offline, install one: ${esc(CardAudio.voiceSteps())}</p>`;
 }
-function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${l.dir==='zh-en'?'zh-CN':'en'}">${esc(l.src)}</div><div class="lout${l.dir==='en-zh'?' hz':''}" lang="${l.dir==='en-zh'?'zh-CN':'en'}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'&&l.out?vrFor('L'+l.n,l.dir,l.out):''}${l.state==='done'?`<div class="dmeta">${l.dir==='zh-en'?'中→EN':'EN→中'} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
+function liveLine(l){return`<div class="lline" id="ll${l.n}"><div class="${l.lang==='zh'?'hz':''}" lang="${LTAG[l.dir.slice(0,2)]}">${esc(l.src)}</div><div class="lout${l.dir.endsWith('-zh')?' hz':''}" lang="${LTAG[l.dir.slice(-2)]}">${l.state==='done'?esc(l.out):l.state==='failed'?`<span class="err">${esc(l.error||'Translation failed')}</span>`:'<span class="sub">Translating…</span>'}</div>${l.state==='done'&&l.out?vrFor('L'+l.n,l.dir,l.out):''}${l.state==='done'?`<div class="dmeta">${DIRTAG[l.dir]||l.dir} · translated in ${(l.ms/1000).toFixed(1)} s${l.waited>300?` after waiting ${(l.waited/1000).toFixed(1)} s`:''}</div>`:''}</div>`}
 // Interpreter has two screens: Translate (the live interpreter) and Camera (camera translator, camera.js).
 function intSubs(){const c=S.ui.isub==='cam';return`<div class="seg" role="tablist" aria-label="Interpreter" style="margin-bottom:10px"><button role="tab" data-a="int-sub" data-s="live" aria-pressed="${!c}" aria-selected="${!c}">Translate</button><button role="tab" data-a="int-sub" data-s="cam" aria-pressed="${c}" aria-selected="${c}">Camera</button></div>`}
 function camReady(){
-  const mtOk=trReady()||oldReady(),need=camPacks().concat(mtOk?[]:VP.list.filter(p=>TRPACKS.includes(p.id))),miss=need.filter(p=>!p.current),st=VP.store,low=!!(st&&st.quota&&st.quota-st.used<200*1048576);
+  const mtOk=trReady()||oldReady(),need=camPacks().concat(mtOk?[]:VP.list.filter(p=>TRPACKS.includes(p.id))).concat(hiOn()?VP.list.filter(p=>['tr-en-hi','tr-hi-en','ocr-hi'].includes(p.id)):[]),miss=need.filter(p=>!p.current),st=VP.store,low=!!(st&&st.quota&&st.quota-st.used<200*1048576);
   return{ok:camPacks().length>1&&!miss.length&&mtOk,busy:VP.busy&&need.some(p=>p.id===VP.busy)?`${mb(VP.done)} of ${mb(VP.total)}`:'',missing:`Download ${miss.map(p=>p.name).join(', ')||'the packs'} in Settings → Voice packs.`,low};
 }
 let CAMP=null;
 function camView(){
-  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,dropWorker,flash,vr:vrFor,ready:camReady,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
+  if(!window.Camera){CAMP=CAMP||loadScript(['camera.js']).then(()=>{Camera.init({esc,render,worker,dropWorker,flash,vr:vrFor,ready:camReady,hindi:hiOn,visible:()=>S.ui.tab==='int'&&S.ui.isub==='cam'});render()}).catch(()=>{CAMP=null});return'<div class="panel"><p class="sub">Loading…</p></div>'}
   return Camera.html();
 }
 function intView(){
@@ -1358,9 +1378,18 @@ function liveView(){
   if(en&&!en.current)return`<div class="banner" id="enOffer"><span><b>Hear English much better.</b> Add the English speech model for EN → 中文 (${mb(dlb(en)-(VP.staged['asr-en']||0))}, once).</span>${VP.busy?`<span class="sub">Downloading… ${mb(VP.done)} of ${mb(VP.total)}</span>`:'<button class="btn primary" data-a="vp-get" data-p="asr-en">Download</button>'}</div>`+liveHTML();
   return liveHTML();
 }
+/* Hindi app: the Hindi translators (and Hindi speech for हिन्दी → 中文) must be on the phone too. */
+function hiLiveOffer(){
+  const miss=hiNeed().filter(p=>!p.current);if(!miss.length)return'';
+  return`<div class="banner" id="hiOffer"><span><b>हिन्दी के लिए पैक डाउनलोड करें</b> (${mb(miss.reduce((a,p)=>a+dlb(p)-(VP.staged[p.id]||0),0))}, एक बार)। फिर अनुवाद बिना इंटरनेट के होगा।</span>${VP.busy?`<span class="sub">डाउनलोड हो रहा है… ${mb(VP.done)} / ${mb(VP.total)}</span>`:`<button class="btn primary" data-a="vp-get" data-p="${miss.map(p=>p.id).join(',')}">डाउनलोड करें</button>`}</div>`;
+}
 function liveHTML(){
-  return`<div class="panel" id="livePanel"><h2>Live interpreter</h2><p class="sub">Speak in Chinese or English. Your words appear as you speak; when you pause, the sentence is translated. Everything stays on this phone and works with no internet.</p>
-  <div class="row left" style="margin-top:0" role="group" aria-label="Direction">${LMODES.map(([k,t])=>`<button class="btn${LIV.mode===k?' primary':''}" data-a="live-mode" data-m="${k}" aria-pressed="${LIV.mode===k}">${t}</button>`).join('')}</div>
+  if(hiOn())return hiLiveOffer()+liveHTMLx();
+  return liveHTMLx();
+}
+function liveHTMLx(){
+  return`<div class="panel" id="livePanel"><h2>Live interpreter</h2><p class="sub">${hiOn()?'चीनी या हिन्दी में बोलें। बोलते समय आपके शब्द दिखते हैं; रुकने पर वाक्य का अनुवाद होता है (चीनी और हिन्दी के बीच अंग्रेज़ी के रास्ते)। सब कुछ इसी फ़ोन पर रहता है और बिना इंटरनेट के चलता है।':'Speak in Chinese or English. Your words appear as you speak; when you pause, the sentence is translated. Everything stays on this phone and works with no internet.'}</p>
+  <div class="row left" style="margin-top:0" role="group" aria-label="Direction">${lmodes().map(([k,t])=>`<button class="btn${LIV.mode===k?' primary':''}" data-a="live-mode" data-m="${k}" aria-pressed="${LIV.mode===k}">${t}</button>`).join('')}</div>
   <div class="row left"><button class="btn primary" data-a="live-go"${LIV.busy?' disabled':''}>${LIV.on?'Stop':LIV.busy?'Loading…':'Start listening'}</button>${LIV.lines.length?'<button class="btn" data-a="live-copy">Copy</button><button class="btn" data-a="live-clear">Clear</button>':''}</div>
   <p class="sub" id="livStatus" role="status" style="margin:8px 0 0">${esc(LIV.err||LIV.status)}</p>
   <div class="llines" id="livLines" aria-live="polite" aria-relevant="additions" aria-label="Translations">${LIV.lines.map(liveLine).join('')}</div>
@@ -1405,7 +1434,7 @@ function liveEvent(ev){
     if(old)old.replaceWith(div.firstChild);else box.appendChild(div.firstChild);
     box.lastChild&&box.lastChild.scrollIntoView({block:'nearest'});
     const l=ev.line,bar=$('vrBar');if(bar)bar.innerHTML=vrBar();
-    if(l.state==='done'&&l.out&&l.dir==='en-zh'&&S.ui.vrAuto&&S.ui.tab==='int'&&S.ui.isub!=='cam')vrSay('L'+l.n);
+    if(l.state==='done'&&l.out&&l.dir.endsWith('-zh')&&S.ui.vrAuto&&S.ui.tab==='int'&&S.ui.isub!=='cam')vrSay('L'+l.n);
   }
 }
 let IPP=null;
@@ -1503,7 +1532,102 @@ async function voiceMic(){
     VP.mic=mic;render();
   }catch(e){flash(e&&e.name==='NotAllowedError'?'Allow the microphone to test with your voice.':'The voice test couldn’t start: '+(e&&e.message||e))}
 }
+/* ---------- शब्दकोश: the Hindi app's built-in Chinese–Hindi dictionary (Words → शब्दकोश) ----------
+   Search by Chinese, pinyin (with or without tones), Hindi or English. Words come from CC-CEDICT (the same offline
+   dictionary as Words); the Hindi is, in order: the book cards' Hindi (checked by a person where marked), otherwise a
+   machine translation of the English meaning made on this phone (marked मशीन). Opened from a card's शब्दकोश button
+   at that word, with a back arrow to the card. */
+let HD={q:'',sel:null,back:null,res:null,mt:new Map(),busy:false};
+const plain=p=>String(p||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'v').replace(/[^a-z]/gi,'').toLowerCase();
+let HDX=null; /* search lists, made once the dictionary is open */
+function hdIndex(){
+  if(HDX||!CED.map)return HDX;
+  const seen=new Set(),all=[];
+  for(const l of CED.map.values())for(const x of l)if(!seen.has(x)){seen.add(x);all.push({x,py:plain(x.p),en:x.e.toLowerCase()})}
+  return HDX=all;
+}
+function hdHi(w){const z=hiOn()&&Hindi.zh(w);return z||null}
+function hdSearch(q){
+  q=q.trim();if(!q)return[];
+  const out=[],add=(w,why)=>{if(out.length<60&&!out.some(o=>o.w===w))out.push({w,why})};
+  if(/[\u3400-\u9fff]/.test(q)){
+    if(CED.map&&CED.map.has(q))add(q);
+    const ix=hdIndex()||[];for(const e of ix)if(e.x.s!==q&&e.x.s.startsWith(q))add(e.x.s);
+    for(const e of ix)if(out.length<40&&e.x.s!==q&&e.x.s.includes(q))add(e.x.s);
+    if(!out.length)add(q);
+    return out;
+  }
+  if(/[\u0900-\u097f]/.test(q)){
+    for(const [k,v] of HD_hiIndex())if(v.includes(q))add(k);
+    return out;
+  }
+  const ix=hdIndex()||[],pq=plain(q),lq=q.toLowerCase();
+  // Pinyin first (exact, then starting with), then English words.
+  for(const e of ix)if(e.py===pq)add(e.x.s);
+  for(const e of ix)if(out.length<30&&e.py.startsWith(pq)&&pq.length>1)add(e.x.s);
+  // English: a meaning that is exactly the word (or "to …") first, then meanings that start with it, then the rest; shorter first.
+  const re=new RegExp('(^|[^a-z])'+lq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)'),hits=[];
+  for(const e of ix)if(re.test(e.en)){const senses=e.en.split(/[;/]\s*/).map(x=>x.replace(/\(.*?\)/g,'').trim());
+    const r=senses.some(x=>x===lq||x==='to '+lq)?0:senses.some(x=>x.startsWith(lq+' ')||x.startsWith('to '+lq+' '))?1:2;hits.push([r,hdHi(e.x.s)?0:1,e.x.s.length,e.en.length,e.x.s])}
+  hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]);for(const h of hits)add(h[4]);
+  return out;
+}
+/* Hindi meanings to search by Hindi: the book cards' Hindi and any machine Hindi made on this phone. */
+function HD_hiIndex(){const m=new Map();for(const c of Object.values(BUILTIN).flatMap(d=>d.cards||[])){const h=hiCard(c);if(h&&!m.has(c[0]))m.set(c[0],h.m)}for(const [k,v] of HD.mt)if(!m.has(k))m.set(k,v);return m}
+/* Machine Hindi for a dictionary meaning (English → Hindi on this phone). */
+async function hdMachine(w,en){
+  if(HD.mt.has(w)||!en)return;
+  try{
+    const mt=worker('mt');await ask1(mt,{type:'init',dir:'en-hi'},'ready');
+    const parts=(window.CardAudio?CardAudio.cleanEn(en):en).split(/;\s*/).slice(0,3),out=[];
+    for(const p of parts){const r=await ask1(mt,{type:'translate',id:'hd'+Date.now()+out.length,dir:'en-hi',text:p.replace(/^to /,'to ')},'result');out.push(r.text.replace(/[।.]$/,''))}
+    HD.mt.set(w,out.join('; '));
+  }catch(e){HD.mt.set(w,'')}
+  if(S.ui.tab==='ana')render();
+}
+function hiDictOpen(w){HD.back={tab:S.ui.tab};HD.q=w;HD.sel=w;HD.res=null;S.ui.wsub='dict';setTab('ana')}
+function hdEntry(w){
+  const ents=(CED.map&&CED.map.get(w))||[],h=hdHi(w),card=Object.values(BUILTIN).flatMap(d=>d.cards||[]).find(c=>c[0]===w&&hiCard(c)),hc=card&&hiCard(card),st=card&&sentOf(card);
+  const en=ents.map(x=>x.e).join('; ')||(card&&card[2])||'';
+  let hi=h?h.m:HD.mt.get(w),mach=!h||!h.ok;
+  if(hi==null&&en)hdMachine(w,en);
+  const py=ents[0]?ents[0].p:card?card[1]:'';
+  const rel=(hdIndex()||[]).filter(e=>e.x.s!==w&&e.x.s.includes(w)).slice(0,8);
+  return`<div class="panel dict-entry"><div class="row left" style="margin:0 0 6px">${HD.back?'<button class="btn" data-a="hd-back" aria-label="वापस">← वापस</button>':''}<button class="btn" data-a="hd-list">खोज पर लौटें</button></div>
+  <p class="big hz" style="margin:4px 0;${bigFS(w)}">${esc(w)}</p><p class="py">${pyHTML(py)}</p>
+  <p class="hi-m" lang="hi">${hi==null?'<span class="sub">हिन्दी अर्थ बन रहा है…</span>':hi?esc(hi)+(mach?'<span class="mtag" title="मशीन से अनुवाद, अभी जाँचा नहीं गया">मशीन</span>':''):'<span class="sub">हिन्दी अर्थ नहीं मिला</span>'}</p>
+  ${en?`<details class="noi18n"><summary>English</summary><p class="en">${esc(en)}</p></details>`:''}
+  ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p>${hc&&hc.s&&st[2]===card[5]?`<p class="se hi-s" lang="hi">${esc(hc.s)}</p>`:`<p class="se">${esc(st[2])}</p>`}</div>`:''}
+  <div class="row left"><button class="btn" data-a="hd-say" data-w="${esc(w)}">सुनें</button><button class="btn primary" data-a="hd-add" data-w="${esc(w)}">+ मेरे कार्ड</button></div>
+  ${rel.length?`<h2 style="margin-top:12px">इस शब्द वाले और शब्द</h2><div class="hdlist">${rel.map(e=>hdRow(e.x.s)).join('')}</div>`:''}</div>`;
+}
+function hdRow(w){
+  const e=CED.map&&(CED.map.get(w)||[])[0],h=hdHi(w),m=h?h.m:HD.mt.get(w);
+  return`<button class="hdrow" data-a="hd-open" data-w="${esc(w)}"><span class="hz">${esc(w)}</span><span class="py">${esc(e?e.p:'')}</span><span class="hm" lang="${m?'hi':'en'}">${esc(m||(e?CardAudio.cleanEn(e.e):''))}</span></button>`;
+}
+function hdView(){
+  if(CED.state!=='ready'){loadDict();return`<div class="panel"><h2>शब्दकोश</h2><p class="sub">${CED.state==='error'?esc(CED.err):'शब्दकोश खुल रहा है…'}</p></div>`}
+  if(HD.sel)return hdEntry(HD.sel);
+  if(HD.res==null&&HD.q)HD.res=hdSearch(HD.q);
+  return`<div class="panel"><h2>शब्दकोश (चीनी–हिन्दी)</h2><p class="sub">चीनी, पिनयिन (टोन के साथ या बिना), हिन्दी या अंग्रेज़ी में खोजें। बिना इंटरनेट के चलता है।</p>
+  <div class="row left"><input type="search" id="hdQ" value="${esc(HD.q)}" placeholder="जैसे 学习, xuexi, पढ़ना, study" enterkeyhint="search" autocomplete="off" style="flex:1;min-width:0"><button class="btn primary" data-a="hd-go">खोजें</button></div>
+  ${HD.res?HD.res.length?`<div class="hdlist">${HD.res.map(r=>hdRow(r.w)).join('')}</div>`:'<p class="sub">कुछ नहीं मिला।</p>':''}</div>
+  <p class="sub" style="text-align:center">शब्दकोश: CC-CEDICT (CC BY-SA 4.0); हिन्दी: किताबों के कार्ड, बाकी फ़ोन पर मशीन अनुवाद।</p>`;
+}
+function hdAdd(w){
+  let id=Object.keys(S.decks).find(k=>S.decks[k].name==='शब्दकोश से');
+  if(!id){id='d'+Date.now().toString(36);S.decks[id]={name:'शब्दकोश से',added:Date.now(),cards:[]}}
+  const d=S.decks[id];if(d.cards.some(c=>c[0]===w)){flash('यह शब्द पहले से आपके कार्ड में है।');return}
+  const e=(CED.map&&CED.map.get(w)||[])[0];
+  d.cards.push([w,e?e.p:'',e?e.e:'','','','','शब्दकोश',`${id}-h${Date.now().toString(36)}`]);save();flash('“शब्दकोश से” डेक में जोड़ा गया।');
+}
+/* Words tab in the Hindi app: शब्दकोश | पाठ जाँचें (the text check, as before). */
 function anaView(){
+  if(!hiOn())return anaView2();
+  const dict=S.ui.wsub!=='ana';
+  return`<div class="seg" role="tablist" aria-label="शब्द" style="margin-bottom:10px"><button role="tab" data-a="w-sub" data-s="dict" aria-pressed="${dict}" aria-selected="${dict}">शब्दकोश</button><button role="tab" data-a="w-sub" data-s="ana" aria-pressed="${!dict}" aria-selected="${!dict}">पाठ जाँचें</button></div>`+(dict?hdView():anaView2());
+}
+function anaView2(){
   let h=`<div class="panel"><h2>Analyse Chinese text</h2><p class="sub">Paste or type Chinese. Each word gets its pinyin and is coloured by what you know from your decks.</p>
   <textarea id="anaText" class="anabox" lang="zh-CN" placeholder="例如：我想学习国际关系。">${esc(ANA.text)}</textarea>
   <div class="row left"><button class="btn primary" data-a="ana-go">Analyse</button>${ANA.text?'<button class="btn" data-a="ana-clear">Clear</button>':''}</div>
@@ -1654,9 +1778,44 @@ function bkTxtHTML(){
   if(t.state==='ocr')return h+`<p class="sub" role="status" style="margin:0">${esc(t.msg||'Reading the page…')}</p><div class="row left"><button class="btn" data-a="bk-ocr-stop">Cancel</button></div></div>`;
   if(t.state==='none')return h+`<p class="sub" style="margin:0">This page is a scanned picture, so it has no text inside it. The camera reader can read the words from the picture, on this device with no internet.</p>${t.err?`<p class="err" role="alert">${esc(t.err)}</p>`:''}<div class="row left"><button class="btn primary" data-a="bk-ocr">Read text from the picture</button></div></div>`;
   h+=`${t.ocr?'<p class="sub" style="margin:0 0 8px">Read from the picture of the page. Check it for mistakes before you use it.</p>':''}<textarea id="bkTxtBox" class="hz" lang="zh-CN" readonly aria-label="Text of page ${t.p}">${esc(t.text)}</textarea>
-  <div class="row left"><button class="btn primary" data-a="bk-copy">Copy page</button>${t.ocr?'':'<button class="btn" data-a="bk-ocr">Read from the picture instead</button>'}</div>
+  <div class="row left"><button class="btn primary" data-a="bk-copy">Copy page</button>${t.ocr?'':'<button class="btn" data-a="bk-ocr">Read from the picture instead</button>'}${hiOn()?`<button class="btn${BKT.p===t.p&&BKT.book===(BK.open&&BK.open.id)?' primary':''}" data-a="bk-tr">इस पेज का अनुवाद</button>`:''}</div>
+  ${hiOn()?bkTrHTML(t):''}
   ${t.msg?`<p class="sub" role="status" style="margin:8px 0 0">${esc(t.msg)}</p>`:''}<p class="dmeta" style="margin:8px 0 0">Tip: to copy only a few words, select them in the box, or press and hold on the page itself.</p></div>`;
   return h;
+}
+/* Hindi app: "इस पेज का अनुवाद" translates the page's Chinese into Hindi on this phone, sentence by sentence (through
+   English inside the translator). Each translated page is kept on this device, so it opens at once next time. */
+let BKT={book:null,p:0,rows:[],busy:false,err:''};
+const bkTrKey=(b,p)=>'hi-page:'+b+':'+p;
+function kvGet(k){return idb().then(db=>new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})).catch(()=>null)}
+function kvSet(k,v){return idb().then(db=>new Promise(res=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})).catch(()=>false)}
+/** A page's text as sentences: lines joined (a PDF line often ends mid-sentence), then cut at 。！？ */
+function pageSentences(text){
+  const t=String(text).replace(/(?<=[\u3400-\u9fff，、])\s*\n\s*(?=[\u3400-\u9fff])/g,'').replace(/\s*\n\s*/g,'\n');
+  return t.split('\n').flatMap(l=>l.match(/[^。！？]+[。！？”」]*/g)||[]).map(x=>x.trim()).filter(x=>/[\u3400-\u9fff]/.test(x));
+}
+function bkTrHTML(t){
+  if(!BK.open||BKT.book!==BK.open.id||BKT.p!==t.p)return'';
+  return`<div class="bktr" lang="hi">${BKT.err?`<p class="err" role="alert">${esc(BKT.err)}</p>`:''}${BKT.rows.map(r=>`<div class="camsent"><div class="hz" lang="zh-CN">${esc(r.zh)}</div><div class="lout" lang="hi">${r.hi==null?'<span class="sub">अनुवाद हो रहा है…</span>':esc(r.hi)}</div></div>`).join('')}${BKT.busy?'':BKT.rows.length?'<p class="dmeta">मशीन अनुवाद (चीनी → अंग्रेज़ी → हिन्दी), इसी फ़ोन पर।</p>':''}</div>`;
+}
+async function bkTranslate(){
+  const t=BK.txt;if(!t||t.state!=='ready'||!BK.open||BKT.busy)return;
+  const book=BK.open.id,p=t.p;
+  if(BKT.book===book&&BKT.p===p&&BKT.rows.length&&!BKT.err){BKT.book=null;bkTxtDraw();return} /* second tap hides it */
+  Object.assign(BKT,{book,p,rows:[],err:'',busy:true});bkTxtDraw();
+  const saved=await kvGet(bkTrKey(book,p));
+  if(saved&&saved.text===t.text){BKT.rows=saved.rows;BKT.busy=false;return bkTxtDraw()}
+  BKT.rows=pageSentences(t.text).map(zh=>({zh,hi:null}));bkTxtDraw();
+  if(!BKT.rows.length){BKT.busy=false;BKT.err='इस पेज पर चीनी वाक्य नहीं मिले।';return bkTxtDraw()}
+  try{
+    const mt=worker('mt');await ask1(mt,{type:'init',dir:'zh-hi'},'ready');
+    for(const r of BKT.rows){
+      if(BKT.book!==book||BKT.p!==p)return;
+      const x=await ask1(mt,{type:'translate',id:'bkt'+Date.now()+Math.random(),dir:'zh-hi',text:r.zh},'result');r.hi=x.text;bkTxtDraw();
+    }
+    kvSet(bkTrKey(book,p),{text:t.text,rows:BKT.rows});
+  }catch(e){BKT.err=(e&&e.message)||'अनुवाद नहीं हो सका।'}
+  BKT.busy=false;bkTxtDraw();
 }
 function bkTxtDraw(){const e=$('bkTxt');if(e)e.innerHTML=bkTxtHTML();const b=document.querySelector('[data-a="bk-text"].btn');if(b){b.classList.toggle('primary',!!BK.txt);b.setAttribute('aria-pressed',String(!!BK.txt))}}
 async function bkText(p){
@@ -1767,17 +1926,17 @@ const audSet=()=>Object.assign({},AUDDEF,S.ui.aud||{});
 const AUDX={key:'',items:[]};
 let AUD=null;
 function audItems(){
-  const d=curDeck(),key=S.ui.deck+'|'+S.ui.cat+'|'+d.cards.length;
+  const d=curDeck(),key=S.ui.deck+'|'+S.ui.cat+'|'+d.cards.length+'|'+(hiOn()&&Hindi.loaded()?'hi':'en');
   if(AUDX.key!==key){
     AUDX.key=key;
     let cs=d.cards;if(S.ui.cat!=='All')cs=cs.filter(x=>x[6]===S.ui.cat);
-    AUDX.items=cs.map(c=>({zh:c[0],py:c[1],en:c[2],enSay:CardAudio.cleanEn(c[2])}));
+    AUDX.items=cs.map(c=>{const h=hiCard(c);return h?{zh:c[0],py:c[1],en:h.m,enSay:Hindi.sayText(h.m),lang:'hi'}:{zh:c[0],py:c[1],en:c[2],enSay:CardAudio.cleanEn(c[2])}});
     if(AUD)AUD.reset();
   }
   return AUDX.items;
 }
 function audSession(){
-  if(!AUD&&window.CardAudio)AUD=CardAudio.createSession({items:audItems,settings:audSet,onChange:audPatch});
+  if(!AUD&&window.CardAudio)AUD=CardAudio.createSession({items:audItems,settings:audSet,onChange:audPatch,clip:t=>Hindi.clip(t)});
   return AUD;
 }
 function audSave(o){S.ui.aud=Object.assign(audSet(),o);save()}
@@ -2112,7 +2271,7 @@ function gdResult(c){
 function lsAuto(){if(DIR()!=='ls'||flipped||S.ui.tab!=='cards'||S.ui.audio)return;const c=curCard();if(!c)return;const k=c[7]+':'+LS.n;if(LS.auto===k)return;LS.auto=k;say(lsText(c))}
 /* The front of a card: Chinese (recall the meaning) or, in "Test me on: English", the English meaning
    (recall the Chinese). The English front leaves out any Chinese in brackets, so it doesn't give the answer away. */
-function enFront(c){const e=(window.CardAudio?CardAudio.cleanEn(c[2]):c[2]).replace(/\s+([:,.;])/g,'$1');return e||c[2]}
+function enFront(c){const h=hiCard(c);if(h)return h.m;const e=(window.CardAudio?CardAudio.cleanEn(c[2]):c[2]).replace(/\s+([:,.;])/g,'$1');return e||c[2]}
 function cardFront(c){
   if(DIR()==='gr')return gdFront(c);
   if(DIR()==='ls')return lsFront(c);
@@ -2122,13 +2281,23 @@ function cardFront(c){
     <div class="row"><button class="btn" data-a="listen">Listen</button><button class="btn primary" data-a="flip">Show answer</button></div>`;
 }
 /* The back of a card: the same in All cards, Still learning and Daily review. */
+/* Hindi app: the card's Hindi meaning (from the Hindi pack) with a small EN button to peek at the English.
+   Cards with no Hindi yet (the learner's own, or before the pack is on the phone) show their English. */
+let PEEK=null;
+const hiCard=c=>hiOn()?Hindi.card(c):null;
+function meanHTML(c){
+  const h=hiCard(c);if(!h)return`<p class="en">${esc(c[2])}</p>`;
+  return`<p class="hi-m hi-keep" lang="hi">${esc(h.m)}${h.ok?'':'<span class="mtag" title="मशीन से अनुवाद, अभी जाँचा नहीं गया">मशीन</span>'}<button class="enpeek noi18n" data-a="enpeek" aria-expanded="${PEEK===c[7]}" aria-label="English meaning">EN</button></p>${PEEK===c[7]?`<p class="en">${esc(c[2])}</p>`:''}`;
+}
+/* The example sentence's meaning: Hindi for the book's own sentence, English otherwise (sentences Claude wrote). */
+function sentMean(c,st){const h=hiCard(c);return h&&h.s&&st[2]===c[5]?`<p class="se hi-s hi-keep" lang="hi">${esc(h.s)}</p>${PEEK===c[7]?`<p class="se">${esc(st[2])}</p>`:''}`:`<p class="se">${esc(st[2])}</p>`}
 function cardBack(c){
-    const st=sentOf(c),can=SAMPLE&&navigator.onLine,busy=one.id===c[7];
-    return `${DIR()==='ls'?lsResult(c):DIR()==='gr'?gdResult(c):''}<p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p><p class="en">${esc(c[2])}</p>${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}
-    ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p><p class="se">${esc(st[2])}</p></div>`:''}
+    const st=sentOf(c),can=SAMPLE&&navigator.onLine&&!hiOn(),busy=one.id===c[7];
+    return `${DIR()==='ls'?lsResult(c):DIR()==='gr'?gdResult(c):''}<p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p>${meanHTML(c)}${c[6]&&c[6]!=='Pattern'?`<p class="cat">${esc(c[6])}</p>`:''}
+    ${st?`<div class="ex"><p class="zh hz">${esc(st[0])}</p><p class="sp">${pyHTML(st[1])}</p>${sentMean(c,st)}</div>`:''}
     ${c[9]?`<details class="notes" open><summary>Detailed notes</summary><div class="nb">${c[9].replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')}</div></details>`:''}
     ${c[8]?`<div class="ex bookex"><p class="hint" style="margin:0 0 4px">From the book (newspaper)</p><p class="zh hz">${esc(c[8][0])}</p><p class="sp">${pyHTML(c[8][1])}</p><p class="se">${esc(c[8][2])}</p></div>`:''}
-    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}${c[8]?'<button class="btn" data-a="listen-b">Newspaper</button>':''}${PWA?'<button class="btn" data-a="say-open">🎤 Say it</button>':''}<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0],ANDROID))}">Pleco</a>${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
+    <div class="row"><button class="btn" data-a="listen">${st?'Word':'Listen'}</button>${st?'<button class="btn" data-a="listen-s">Sentence</button>':''}${c[8]?'<button class="btn" data-a="listen-b">Newspaper</button>':''}${PWA?'<button class="btn" data-a="say-open">🎤 Say it</button>':''}${hiOn()?`<button class="btn" data-a="hi-dict" data-w="${esc(c[0])}">शब्दकोश</button>`:`<a class="btn" data-a="lookup-pleco" href="${esc(Pleco.plecoURL(c[0],ANDROID))}">Pleco</a>`}${can?`<button class="btn" data-a="gen1"${busy?' disabled':''}>${busy?'Writing…':st?'Another sentence':'Write a sentence'}</button>`:''}</div>
     ${one.err&&!one.id?`<p class="err" role="alert">${esc(one.err)}</p>`:''}${sayPanel(c)}`;
 }
 function cardsView(){
@@ -2633,6 +2802,13 @@ const view=$('view');
 view.addEventListener('toggle',e=>{if(e.target.id==='rvSet')RVSET=e.target.open},true);
 view.addEventListener('submit',e=>{if(e.target.id==='authForm'){e.preventDefault();doAuth(e.target)}});
 $('stat').addEventListener('click',e=>{if(e.target.closest('[data-a=goacct]'))setTab('acct')});
+/* EN | हिन्दी: the whole app in English (as always) or in Hindi (app/hindi.js). Switching to Hindi the first time
+   downloads the Hindi packs (meanings for the cards, Hindi translators, Hindi page reading, Hindi speech). */
+document.querySelector('.langsw').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)Hindi.set(b.dataset.lang==='hi')});
+Hindi.onChange(on=>{LIV.mode=on?'zh-hi':'auto';if(IP)IP.setMode(LIV.mode);render();if(!PWA)return;if(VP.ready)voiceRefresh().then(()=>{if(on)autoStart()});else if(on)voiceInit().then(()=>autoStart());if(on)hiData()});
+/* The Hindi card pack is read once it is on the phone; the screen is then drawn again with the Hindi. */
+function hiData(){if(!hiOn()||Hindi.loaded()||!window.VoiceStore)return;Hindi.load().then(d=>{if(d)render()}).catch(()=>{})}
+Hindi.start();if(hiOn()){LIV.mode='zh-hi';if(PWA)setTimeout(()=>voiceInit().then(hiData),300)}
 function setTab(t){stopRec();if(t!=='int'){vrStop();if(LIV.on)liveGo()}if(t!=='int'&&window.Camera)Camera.stop();S.ui.tab=t;flipped=false;resumed=false;resetPrac();save();render()}
 $('tab-prog').onclick=()=>{PG.book=null;setTab('prog')};
 $('tab-cards').onclick=()=>setTab('cards');
@@ -2681,7 +2857,7 @@ view.addEventListener('change',e=>{
   }else if(e.target.id==='restoreIn'){restoreBackup(f)}
   else if(e.target.id==='bkIn'){bkAdd([...e.target.files])}
 });
-view.addEventListener('keydown',e=>{if(e.target.id==='bkGo'&&e.key==='Enter'&&BK.reader){e.preventDefault();BK.reader.go(+e.target.value)}});
+view.addEventListener('keydown',e=>{if(e.target.id==='hdQ'&&e.key==='Enter'){e.preventDefault();HD.q=e.target.value;HD.res=null;HD.sel=null;HD.back=null;render();const q=$('hdQ');if(q)q.focus();return}if(e.target.id==='bkGo'&&e.key==='Enter'&&BK.reader){e.preventDefault();BK.reader.go(+e.target.value)}});
 view.addEventListener('change',e=>{if(e.target.id==='bkGo'&&BK.reader)BK.reader.go(+e.target.value)});
 view.addEventListener('pointerdown',e=>{if(e.target.id==='scrubIn'){scrubbing=true;$('scrub').classList.add('on');requestAnimationFrame(()=>{const s=$('scrubIn');if(s)scrubShow(s)})}});
 addEventListener('pointerup',scrubEnd);addEventListener('pointercancel',scrubEnd);
@@ -2690,6 +2866,13 @@ view.addEventListener('click',e=>{
   const a=b.dataset.a,tab=S.ui.tab,mode=tab==='prac'?'prac':'cards';
   if(a!=='restart')resumed=false;
   if(a==='pleco-out'){plecoOut(b.dataset.d);return}
+  if(a==='w-sub'){S.ui.wsub=b.dataset.s;save();render();return}
+  if(a==='hd-go'){const q=$('hdQ');HD.q=q?q.value:'';HD.res=null;HD.sel=null;HD.back=null;render();return}
+  if(a==='hd-open'){HD.sel=b.dataset.w;render();window.scrollTo(0,0);return}
+  if(a==='hd-list'){HD.sel=null;HD.back=null;render();return}
+  if(a==='hd-back'){const bk=HD.back;HD.back=null;HD.sel=null;if(bk){setTab(bk.tab);if(bk.tab==='cards'){flipped=true;render()}}return}
+  if(a==='hd-say'){say(b.dataset.w);return}
+  if(a==='hd-add'){hdAdd(b.dataset.w);return}
   if(a==='ana-go'){const at=$('anaText');ANA.text=at?at.value:ANA.text;ANA.sel=null;ANA.msg='';runAna();return}
   if(a==='ana-clear'){ANA.text='';ANA.res=null;ANA.sel=null;ANA.msg='';render();return}
   if(a==='ana-tok'){ANA.sel=+b.dataset.i;ANA.msg='';render();const d=$('anaDetail');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'});return}
@@ -2725,6 +2908,7 @@ view.addEventListener('click',e=>{
   if(a==='bk-ocr'){bkOcr();return}
   if(a==='bk-ocr-stop'){bkOcrStop();return}
   if(a==='bk-copy'){bkCopy();return}
+  if(a==='bk-tr'){bkTranslate();return}
   if(a==='bk-prev'||a==='bk-next'){if(BK.reader)BK.reader.go(BK.reader.page+(a==='bk-next'?1:-1));return}
   if(a==='share-app'){shareApp();return}
   if(a==='int-sub'){const sub=b.dataset.s;vrStop();if(sub!=='cam'&&window.Camera)Camera.stop();if(sub==='cam'&&LIV.on)liveGo();S.ui.isub=sub;save();render();return}
@@ -2748,6 +2932,8 @@ view.addEventListener('click',e=>{
   }
   if(a==='flip'){if(DIR()==='gr'&&!flipped&&GD.q&&!GD.res&&curCard()&&GD.id===curCard()[7]){gdDone(false,{gaveUp:true});return}flipped=true;render()}
   else if(a==='listen'){const c=curCard();if(c)say(c[0])}
+  else if(a==='enpeek'){const c=curCard();PEEK=c&&PEEK!==c[7]?c[7]:null;render()}
+  else if(a==='hi-dict'){hiDictOpen(b.dataset.w)}
   else if(a==='listen-s'){const c=curCard(),s=c&&sentOf(c);if(s)say(s[0])}
   else if(a==='listen-b'){const c=curCard();if(c&&c[8])say(c[8][0])}
   else if(a==='say-open'){const c=curCard();if(!c)return;if(SAY.id===c[7]){sayReset()}else{sayReset();SAY.id=c[7]}render()}

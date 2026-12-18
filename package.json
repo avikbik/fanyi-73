@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@browsermt/bergamot-translator": "0.4.9",
+    "@fontsource/noto-sans-devanagari": "5.2.8",
     "@fontsource/noto-serif-sc": "5.3.2",
     "@huggingface/transformers": "4.3.2",
     "@noble/ed25519": "3.3.0",

@@ -6,7 +6,8 @@
 
 const DET_MAX = 960, DET_THRESH = 0.3, BOX_THRESH = 0.5, UNCLIP = 1.6, MIN_SIZE = 3, REC_H = 48;
 
-export async function createOcr({ ort, det, rec, dict, options = {} }) {
+export async function createOcr({ ort, det, rec, dict, options = {}, recH = REC_H }) {
+  // recH: the line height the reading model wants (48 for PP-OCRv5; the Hindi PP-OCRv3 model wants 32).
   // A helper that only reads lines (see ocr-worker.mjs) is made without the detection model.
   const [detS, recS] = await Promise.all([det ? ort.InferenceSession.create(det, options) : null, ort.InferenceSession.create(rec, options)]);
   // Label 0 is the CTC blank; label n is line n of the dictionary file; the model's last label is a space.
@@ -17,7 +18,7 @@ export async function createOcr({ ort, det, rec, dict, options = {} }) {
     /** Step 1: where the text lines are. Returns [{ pts: [[x,y]x4] }]. */
     find: (img) => detect(ort, detS, img),
     /** Step 2: one line cut out straight, 48 px high: { data, width, height, vertical }. */
-    cut: (img, box) => cropBox(img, box.pts),
+    cut: (img, box) => cropBox(img, box.pts, recH),
     /** Step 3: the text of one cut-out line: { text, conf }. */
     readLine: (crop) => recognise(ort, recS, crop, labels),
     /** Step 4: lines with their boxes, in reading order. */
@@ -42,6 +43,46 @@ export async function createOcr({ ort, det, rec, dict, options = {} }) {
     release() { detS?.release?.(); recS.release?.(); },
   };
   return api;
+}
+
+/** Where the blank gaps between words are in a cut-out line (x positions of their middles). */
+export function wordGaps(crop, gapShare = 0.12) {
+  const { width: W, height: H, data } = crop;
+  if (crop.vertical || W < H * 2) return [];
+  // Darkness of each column, against the line's own background (its brightest tenth).
+  const lum = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) lum[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+  const sorted = Float32Array.from(lum).sort(), bg = sorted[Math.floor(sorted.length * 0.9)], dk = sorted[Math.floor(sorted.length * 0.05)];
+  const cut = bg - Math.max(25, (bg - dk) * 0.35), gap = Math.max(4, Math.round(H * gapShare)), out = [];
+  let seen = false, blank = 0;
+  for (let x = 0; x < W; x++) {
+    let on = false; for (let y = 0; y < H && !on; y++) if (lum[y * W + x] < cut) on = true;
+    if (on) { if (seen && blank >= gap) out.push(x - blank / 2); seen = true; blank = 0; } else blank++;
+  }
+  return out;
+}
+/** A line read in one go with spaces put back at the gaps between words (the Hindi model writes no spaces).
+    r is readLine's answer for the crop. */
+export function spaced(r, crop) {
+  const gaps = wordGaps(crop);
+  if (!gaps.length || !r.pos || !r.pos.length) return r.text;
+  const xs = r.pos.map(([, t]) => (t + 0.5) / r.T * crop.width), cuts = new Set();
+  // Each gap goes to the nearest point between two letters (not before a vowel sign, which belongs to the letter before).
+  for (const g of gaps) {
+    let best = -1, bd = crop.height * 0.8;
+    for (let i = 1; i < xs.length; i++) {
+      const d = Math.abs((xs[i - 1] + xs[i]) / 2 - g);
+      if (d < bd && !/^[\u093e-\u094d\u0901-\u0903\u093c]/.test(r.text.slice(r.pos[i - 1][0], r.pos[i][0]))) { bd = d; best = i; }
+    }
+    if (best > 0) cuts.add(best);
+  }
+  let out = '', from = 0;
+  r.pos.forEach(([end], i) => { if (cuts.has(i)) out += ' '; out += r.text.slice(from, end); from = end; });
+  return out.replace(/\s+/g, ' ').trim();
+}
+/** The Hindi model writes the vowel sign ि where it is drawn (before its consonant); Unicode puts it after. */
+export function fixMatra(t) {
+  return String(t).replace(/\u093f(\s?)((?:[\u0915-\u0939\u0958-\u095f]\u093c?\u094d)*[\u0915-\u0939\u0958-\u095f]\u093c?)/g, '$1$2\u093f');
 }
 
 const now = () => (globalThis.performance ? performance.now() : Date.now());
@@ -135,14 +176,14 @@ function corners({ cx, cy, w, h, ux, uy }) {
 }
 
 // ---- 2. Cut a box out, straightened, 48 px high -------------------------------------------------------------
-function cropBox(img, pts) {
+function cropBox(img, pts, recH = REC_H) {
   const [tl, tr, br, bl] = pts;
   const bw = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]), bh = Math.hypot(bl[0] - tl[0], bl[1] - tl[1]);
   // A tall, narrow box is a column of vertical text: read it turned a quarter turn, top of the column first.
   const vertical = bh >= bw * 1.5;
   const [p0, p1, p3] = vertical ? [tr, br, tl] : [tl, tr, bl]; // new top-left, top-right, bottom-left
   const len = vertical ? bh : bw, thick = vertical ? bw : bh;
-  const H = REC_H, W = Math.max(8, Math.min(3200, Math.round(len * H / Math.max(1, thick))));
+  const H = recH, W = Math.max(8, Math.min(3200, Math.round(len * H / Math.max(1, thick))));
   const out = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = (x + 0.5) / W, v = (y + 0.5) / H;
@@ -187,13 +228,14 @@ async function recognise(ort, sess, crop, labels) {
   const out = (await sess.run({ [sess.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, H, W]) }))[sess.outputNames[0]];
   const [, T, C] = out.dims, p = out.data;
   let text = '', confSum = 0, n = 0, prev = 0;
+  const pos = []; // [end of this piece in text, time step]: where each piece of text sits along the line
   for (let t = 0; t < T; t++) {
     let best = 0, bp = -Infinity;
     for (let c = 0; c < C; c++) { const v = p[t * C + c]; if (v > bp) { bp = v; best = c; } }
-    if (best !== 0 && best !== prev) { text += labels[best] ?? ''; confSum += bp; n++; }
+    if (best !== 0 && best !== prev) { const l = labels[best] ?? ''; text += l; if (l) pos.push([text.length, t]); confSum += bp; n++; }
     prev = best;
   }
-  return { text, conf: n ? confSum / n : 0 };
+  return { text, conf: n ? confSum / n : 0, pos, T };
 }
 
 // ---- 4. Reading order ---------------------------------------------------------------------------------------

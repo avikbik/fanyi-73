@@ -1,0 +1,860 @@
+' : st.busy ? `
+').replace(/
+'+Pleco.src.replace(/
+'+code+'
+'+esc(document.title)+'
+'+st.textContent+'
+':p.current?'':`
+(Windows) or run
+(Windows:
+(github.com/avikbik/fanyi-73). A copy from anywhere else may have been changed. To check a download, compare its SHA-256 fingerprint with
+(n/1048576).toFixed(n
+(on the CD, or copied to a USB stick) and follow the steps. Then open Fānyì 73 from its icon.
+(replacement)
+, CC BY-SA 4.0.
+, then
+, {1} due
+/[一-鿿]/.test(ch)?`
+0&&n.pos
+1 && idx
+1 Again, 2 Hard, 3 Got it, 4 Easy.
+1 is Again, 2 is Got it.
+1 year
+1)||(navigator.deviceMemory||8)
+800px 0px
+A backup is the safest copy. If this page ever opens empty offline, restore the file and everything returns, then press Save now.
+A learner
+A more accurate, faster translator is ready.
+A new version of Fānyì 73 is ready.
+A random device number, app version and device type. No name and no progress.
+API key
+About this app
+Account
+Accurate Chinese (SenseVoice): starting…
+Accurate Chinese: could not start on this phone.
+Accurate Chinese: ready in {1}
+Accurate Chinese: {1} s recognised in {2} ({3}× faster than real time){4} heard: {5}
+Add
+Add all {1} new word{2}
+Add book (PDF)
+Add punctuation to Chinese speech.
+Add the English speech model for EN → 中文 ({1}, once).
+Add the Fānyì 73 icon to your home screen. Next time, tap the icon, sign in, and carry on where you left off.
+Add to Home Screen
+Add to Home screen
+Add to deck
+Add words from a file
+Added {1} word{2} to {3}.
+Advance Chinese
+After installing, open the app from the icon. {1}
+After you answer, an anonymous count is also sent (a random device number, app version and device type), so Bikash knows how many people use the app. You can switch that off in Settings.
+After you save, Claude writes an example sentence for every word in the background. You can keep studying meanwhile.
+Again
+All
+All cards
+All categories
+All changes saved
+Allow the camera to take a photo, or use Choose photo.
+Allow the microphone to test with your voice.
+Allow the microphone to use Say it.
+Allow the microphone to use the interpreter.
+Already in {1}.
+Also saved to
+Analyse
+Analyse Chinese text
+Android
+Android Settings → search “Text-to-speech” → choose Speech Services by Google → settings (⚙) → Install voice data → Chinese (Mandarin). Then close and reopen Fānyì 73.
+Another 10
+Answer by
+Answer the question to see the grammar point.
+App icon on your home screen
+Apply crop
+Ask Bikash by email. Type your name first.
+Audio
+Audio couldn’t load. Connect to the internet once and reopen the app.
+Auto
+BMC military Chinese
+Back to Chinese
+Back to original order
+Back to sign in
+Back up now
+Backup file
+Backup of {1} saved. Keep the file: restore it in Settings, Save & backup after you create the account again.
+Backup restored. It now holds {1} uploaded deck{2}.
+Backup saved.
+Book
+Book removed from this device.
+Books in the daily review
+Built-in sentences are bundled in the app and always work offline. Saved on this device: {1} uploaded deck{2}, {3} written sentence{4}. If this shows 0 after you upload, open Save & backup above.
+By way of testing
+CC-CEDICT
+CD image (.iso)
+Camera
+Camera reading: starting…
+Camera translator
+Camera view
+Cancel
+Capture
+Card {1} of {2}
+Card {1} of {2}. Space flips, arrow keys move, 1 is Again, 2 is Got it.
+Cards
+Cards answered, last 2 weeks
+Cards you remember come back after longer and longer gaps. Cards you miss come back today. Answering cards in All cards counts too.
+Category
+Character
+Character {1} of {2}
+Check
+Check a copy
+Check the first few, name the deck, then save it.
+Chinese
+Chinese time words
+Chinese voice
+Chinese → meaning
+Choose a Pleco or word-list file (.txt, .csv), a PDF, or a Word (.docx) file.
+Choose a file
+Choose for me: the books I have started
+Choose photo
+Chrome
+Claude Haiku 5.5 (cheapest)
+Claude Opus 5.5 (best sentences)
+Claude access was declined for this page. Allow it in the page’s permissions, then try again.
+Claude connection
+Claude couldn’t handle that request.
+Claude declined to write this one. Try again or skip it.
+Claude didn’t find any vocabulary in this file.
+Claude disconnected. The key was removed from this device.
+Claude finds the words in uploaded files and writes an example sentence for every new word in the background. Each request is billed to your Anthropic account.
+Claude is busy right now. Try again in a minute.
+Claude is reading the words: part {1} of {2}
+Claude isn’t available in this view.
+Claude isn’t connected, so words are read straight from the tables in your file and no example sentences are written. Connect Claude below to have sentences written automatically.
+Claude reads it, finds the vocabulary and builds a deck you can study offline.
+Claude rejected the API key. Check it in the Settings tab’s Claude connection.
+Claude’s reply couldn’t be read. Try again.
+Clear
+Close
+Close camera
+Code
+Code copied.
+Code file saved. Attach it to your email, or copy it to a USB stick.
+Coming up in Daily review
+Connect
+Connect to the internet first.
+Connect to the internet once to download the dictionary.
+Connect to the internet once to get the Stroke pack. After that, stroke order works with no internet.
+Connect to the internet once to see the voice packs and download them. After that they work with no internet.
+Connect to the internet to see and make codes.
+Connect to the internet to see who uses the app.
+Connect your own Anthropic API key so Claude can write example sentences for new words in the background and read uploaded files more accurately. Get a key at console.anthropic.com under API keys. Usage is billed to that account.
+Connected
+Continue {1}
+Copied {1} account{2} from Hànyǔ 73. Sign in with the same name and password. Hànyǔ 73 itself is unchanged.
+Copied. Paste it into a message.
+Copy
+Copy from Hànyǔ 73
+Copy link
+Copy page
+Copy results
+Copying isn’t allowed here. Select the text in the box and use your phone’s Copy.
+Couldn’t load the Claude connection. Connect to the internet and reload the app.
+Couldn’t load the codes from the hub.
+Couldn’t load the file reader. Check your internet connection and try again.
+Couldn’t load the unpacker. Check the connection and try again.
+Couldn’t reach Claude. Check your internet connection and try again.
+Couldn’t reach the hubs, or the owner key is wrong.
+Couldn’t read the saved file:
+Couldn’t share here. Copy the link above instead.
+Couldn’t start the install.
+Couldn’t write to your computer:
+Count this device anonymously
+Create account
+Create an account
+Created by Bikash Thapa CH73
+Crop
+Daily review · {1} left
+Deck
+Deck name
+Deck to add to
+Delete
+Delete deck
+Delete my shared data
+Desktop app
+Detailed notes
+Dictionary not loaded yet. Your own decks are used.
+Dictionary:
+Direction
+Discard
+Disconnect and remove key
+Done.
+Don’t have a code?
+Download
+Download backup
+Download now
+Download offline app
+Download one file that holds the whole app plus every deck and sentence you have now. Open it from your device like a normal web page, with or without internet. After you add new words online, download it again to include them.
+Download only from this page
+Download the engine and Camera reading packs for the camera test.
+Download the voice and translation packs for the speed test.
+Downloading it needs an internet connection.
+Downloading the Stroke pack: {1} of {2}
+Downloading the dictionary ({1} MB, once)…
+Downloading the offline packs (once).
+Downloading voice packs
+Downloading: {1} of {2}
+Downloading… {1} of {2}
+Drag the four corners onto the corners of the page or text.
+Duìbuqǐ, wǒ chídào le.
+EN → 中文
+Email
+English
+English voice
+English → Chinese
+Enhance
+Enter
+Enter a name.
+Enter the owner key in Settings → Sharing first.
+Enter the owner key to see everyone’s summaries on this device.
+Enter your product code
+Erase
+Eraser
+Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.
+Example sentences are written by Claude and saved on this device.
+Extra thick
+Fanyi 73 product code #{1}{2} Works only on the computer with Request ID {3}. {4}
+Fanyi 73 product code request - {1}
+Fanyi73-Setup.exe
+Fill the gap
+Finding the text…
+Finish the speech pack update with the accurate Chinese model ({1}, once).
+Finished. Press Play all to listen again.
+Folder: {1}
+Forgot password?
+Free
+Fri
+From Analyse
+From the book (newspaper)
+From: {1}{2}.
+Fānyì 73
+Fānyì 73 built-in Chinese voice
+Fānyì 73 camera reading test, {1} {2} CPU threads: {3}, memory: {4}, online: {5}, WebGPU: {6}
+Fānyì 73 can send a small summary of your progress when you’re online: your name, streak, cards known, cards answered and which lesson you’re on. Never your words, notes, books or recordings.
+Fānyì 73 device test, {1} {2} CPU threads: {3}, memory: {4}, online: {5}
+Fānyì 73 is ready on this PC. You won’t be asked again.
+Fānyì 73 restarted while {1}.
+Fānyì 73 version {1}. If you use the PC or CD copy, compare this with the website to see whether it is older.
+Fānyì 73: offline Chinese–English interpreter and flashcards
+GNP Grammer
+GNP: Reading Chinese Newspapers
+Get the app
+Getting the camera reader ready (slower the first time)…
+Getting the camera reader ready…
+Getting the speech recogniser ready…
+Getting the text…
+Go to Save
+Go to page
+Got it
+Got the code as a file (for example on a USB stick)? Use
+Grammar
+Grammar books in the daily review (for Test me on: Grammar)
+Have you eaten yet?
+He is my good friend.
+He sees the same summary in his Owner view.
+Hear Chinese more accurately.
+Hear English much better.
+Heard:
+Hello Bikash, Please send me a product code for the offline PC/CD version of Fanyi 73. Name: {1} Request ID: {2} Thank you.
+Hello, my name is Xiaoming.
+Helps him see how the app is used.
+Here is the answer:
+How much is this?
+How much to remember
+I am a student.
+I didn’t hear anything. Move closer to the mic and try again.
+I don’t know: show the answer
+I have a book.
+I like learning Chinese.
+I love my family.
+I study Chinese every day.
+I want to drink water.
+I would like to study international relations because it is important for my work.
+I, me
+If the device runs low on space, the browser may clear saved data. Installing Fānyì 73 from Chrome (menu ⋮ → Install app) usually protects it. Keep a backup file either way.
+In Chrome: tap the
+In Safari: tap the
+In this session: {1} uploaded deck{2} ({3} words), {4} written sentence{5}. When this page opened it found: {6}.
+Install Fānyì 73 on your phone so it opens from its own icon, without searching in the browser. Open the app link on your phone, then use the Install button on its sign-in page.
+Install app
+Installed. Open Fānyì 73 from your home screen from now on.
+Installing isn’t available here.
+Installing works from the Claude desktop app (Mac or Windows). Open this page there, then use the button that appears here.
+Installing. The Fānyì 73 icon will appear on your home screen.
+Installing. When it finishes, open Fānyì 73 from your Start menu, Dock or desktop.
+Interpreter
+I’m the app’s owner
+Jump to card
+Jīntiān tiānqì hěn hǎo.
+Keep
+Keep it offline
+Keep me signed in (skip this page next time)
+Known
+Known: marked as known in your flashcards.
+Last backup on this device:
+Last online
+Later
+Learn together?
+Learners
+Learners this week
+Learning
+Learning: in your decks, not yet marked as known.
+Lesson 11 ·
+Lesson 16 ·
+Library
+Link copied.
+Linux
+Listen
+Listen slowly
+Listen to the sentence. Which grammar point is it?
+Listen, then try again.
+Listen. Which word did you hear?
+Listening
+Listening failed. Try again.
+Listening paused while the reply is spoken…
+Listening stopped because the microphone was turned off (the app went to the background or another app used it). Tap Start to listen again.
+Listening. Say it now.
+Listening… say
+Live interpreter
+Loading speech recognition…
+Loading the interpreter
+Loading translation {1}…
+Loading…
+Looking for the Stroke pack…
+Mac
+Mac System Settings → Accessibility → Spoken Content → System voice → Manage Voices → Chinese (China mainland) → download a voice such as Tingting. Then close and reopen Fānyì 73.
+Make code
+Measures how fast offline speech recognition, translation and camera reading run on this phone, with no internet. Send me the results so the interpreter can be tuned for it.
+Medium
+Mic level
+Model
+Mon
+My home is big.
+Míngtiān jiàn, zàijiàn!
+NPCR vocabulary (Lessons 1–38)
+NPCR1 Grammar
+NPCR2 Grammar
+NPCR3 Grammer
+Name
+New
+New account
+New computer for someone who already has a code?
+New deck: Words from Analyse
+New {1}s a day
+New: not in any of your decks.
+Newspaper
+Next character
+Next page
+Next ›
+No backup yet.
+No books yet. Add the PDFs of NPCR 1, 2 and 3, Basic Military Chinese and General Newspaper Reading.
+No codes yet.
+No copies seen. 👍
+No email on this computer? Scan this with your phone’s camera: your phone’s email opens with the message ready. Or write to
+No example sentence yet. Write them from the Settings tab.
+No meaning found. Look it up in Pleco.
+No mistakes. Well done!
+No product code found in that file. Open the .txt file with the code, or type the 6 rows.
+No selectable text was found. If this PDF is a scan or a photo, export it as text first, or paste the words into a Word file.
+No speech was recognised. Try again a little louder.
+No vocabulary rows were found. This app reads tables where the word, its pinyin and its meaning are in separate columns.
+No words were found on this page.
+No words were found. Each line needs Chinese characters, and can add pinyin and a meaning separated by tabs (Pleco format) or commas (CSV).
+Normal speed
+Not enough free space: these packs need {1}, and about {2} is free for this app. Free up space on the device, then try again.
+Not now
+Not the official Fānyì 73
+Not yet. Play the model and try again.
+Nothing new to copy from Hànyǔ 73.
+Nothing scheduled yet. Cards you study get a review date.
+Nǐ chīfàn le ma?
+Nǐ hǎo, wǒ jiào Xiǎo Míng.
+OK
+Offline
+Offline app
+Offline version for PC
+Old .doc files aren’t supported. Open it in Word, save it as .docx, then upload that.
+Old short code: it doesn’t work on the new PC/CD version. Make a replacement (same number) if they ask.
+On a computer, install this as an app with its own icon, then open it from your desktop, Start menu or Dock. You can upload PDF and Word files inside it, and Claude reads them.
+On a computer, with no internet
+On first start the voice packs set themselves up (about a minute, no internet used).
+On iPhone the app now loads one translation direction at a time.
+On iPhone the installed app keeps its own data, separate from Safari: sign in or create your account there, or move your decks with Download backup and Restore from backup.
+Only cards still learning
+Open Daily review
+Open Owner view
+Open Save & backup to store your changes and check they were written, or to download a backup file.
+Open Settings
+Open Voice packs
+Open camera
+Open code file
+Open permissions
+Open the app to install it
+Open the official Fānyì 73
+Opening the dictionary…
+Or type a sentence to translate
+Owner key
+PC/CD version, product code #{1}{2} · Request ID {3}
+Page
+Page memory: {1}
+Page text copied. Paste it anywhere, for example in the Words tab.
+Password
+Password (at least 4 characters)
+Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. First download its backup file: after you create the account again, restore it in Settings, Save & backup and your decks and progress come back.
+Paste or type Chinese. Each word gets its pinyin and is coloured by what you know from your decks.
+Pause
+Pause before the next word, seconds
+Pause before the next word:
+Pause before the next word: {1} s
+Pause between Chinese and English, seconds
+Pause between Chinese and English:
+Pause between Chinese and English: {1} s
+Paused.
+Pen
+Pen size:
+Pen size: Medium
+Permission wasn’t given:
+Pick
+Pick the Chinese that says this.
+Pick the words that fit.
+Picked up where you left off: card {1} of {2}.
+Pinyin you heard
+Places where someone opened a copy of Fānyì 73 that isn’t at your address. Each copy shows only a “not the official Fānyì 73” notice, and the hubs refuse it. To prove a copy came from your app, run
+Play again
+Play all
+Play once
+Play slowly
+Please give me a cup of tea.
+Pleco
+Pleco file
+Practice Writing
+Previous page
+Product codes (PC/CD)
+Progress
+Progress.dayLetter(v.day)))+`
+Pronunciation score {1}
+Protect storage
+Put it in order
+Question {1} of 10
+Questions and long speech translate better ({1}, once).
+Qǐng gěi wǒ yì bēi chá.
+Read from the picture instead
+Read from the picture of the page. Check it for mistakes before you use it.
+Read text from the picture
+Read the English aloud
+Read your textbooks here, even offline. Add each book’s PDF once from your phone. It stays on this device only and is never uploaded. To copy text from a book, tap
+Reading aloud is turned off for this page. Turn it on in the page’s Permissions menu.
+Reading the page…
+Reading the text: line {1} of {2}…
+Reading the text…
+Reading the words in your file…
+Ready on this device
+Record and score
+Redo
+Refresh
+Reload
+Remove
+Repeat
+Repeat password
+Repeat this list
+Repeat word
+Replacement
+Replay
+Replay word
+Request ID (PC-XXXX-XXXX)
+Restore from backup
+Resume
+Retake
+Reveal answer
+Review settings
+Review today to start a streak.
+Right this week
+Rotate
+Row {1}
+Row {1} has a typo
+Rows {1} have typos
+Run the speed test
+Run {1}: {2}×{3} photo, {4} lines, found in {5}, read in {6}, {7}% characters wrong, page tilt {8}°
+SHA256SUMS.txt
+Sat
+Save a copy on this computer
+Save code file
+Save deck
+Save for offline
+Save my choice
+Save now
+Saved at {1} to {2}: {3} uploaded deck{4}, {5} written sentence{6}, and your place in every deck. Close and reopen the page to confirm it comes back.
+Saved {1} cards from {2} as a Pleco file.
+Saving failed: this view blocks browser storage. Use “Download backup” below, and “Restore from backup” after reopening.
+Saving to this computer
+Say it couldn’t start:
+Say it in your head, then tap to reveal
+Say it listens with the offline speech pack (about 83 MB, downloaded once). Download it in Settings → Voice packs, then come back to this card.
+Say or write it in Chinese, then tap to check
+Scoring needs Chrome, Edge or Safari. The mic meter still works for self-checking.
+Scoring needs an internet connection. Connect and try again.
+See you tomorrow, goodbye!
+Selected text copied.
+Send it to Bikash, the app’s maker
+Send my progress to Bikash, the app’s maker
+Send this link to install Fānyì 73 on another phone or computer. Share the link, not a copy of the app:
+Sent only when you’re online. Never your words, notes, books or recordings.
+Sentence
+Sentence patterns
+Sentence writing paused. {1} Open the Settings tab to continue.
+Settings
+Share
+Share link
+Share the app
+Sharing
+Sharing settings
+Show Hard and Easy buttons too
+Show all cards
+Show answer
+Show it anyway
+Show my progress to other learners
+Show the answer
+Shuffle
+Shuffle and start
+Sign in
+Sign in to carry on where you left off.
+Sign out
+Signed in as
+Size
+Slow
+Something went wrong. Try again.
+Sorry, I’m late.
+Space flips.
+Space used on this device by the app: {1} of {2} available.
+Speak each Chinese reply automatically
+Speaking. Tap to stop
+Speech input is turned off for this page. Turn it on in the page’s Permissions menu.
+Speech input isn’t available for your account. Press Record again to try the microphone.
+Speech recognition (Chinese + English, with accurate Chinese)
+Speech recognition failed (
+Speech recognition is blocked here. Allow the microphone and try again.
+Speech, translation and camera reading will then work with no internet. You can keep using the app.
+Speech: ready in {1}
+Speech: starting…
+Speech: {1} s of audio recognised in {2} ({3}× faster than real time) heard: {4}
+Speed
+Start Fanyi 73.bat
+Start Fānyì 73 with “Start Fanyi 73” (Windows) or start-linux-mac.sh, so it can read this computer’s Request ID.
+Start again
+Start learning
+Start listening
+Start over
+Start review
+Start today’s review
+Starter
+Starting the download…
+Still learning
+Stop
+Stop for now
+Stop listening
+Stopped
+Stopped.
+Stopped. Press Translate again to finish.
+Storage not protected
+Storage protected
+Storage used: {1}
+Storage warning:
+Streak
+String(s).replace(/[&
+Stroke order couldn’t load. Close and reopen the app, then try again.
+Stroke order needs the Stroke pack, downloaded once (it then works with no internet). You can also get it in Settings → Voice packs.
+Stroke order works in the installed app or at avikbik.github.io/fanyi-73, not in this preview.
+Stroke {1} of {2}
+Stroke {1} of {2} ✓
+Study
+Study a few cards and your books show up here.
+Sun
+Switch account
+Switch camera
+Tap Again on these, and they stay in Still learning.
+Tap a book to see each lesson. Tap a lesson to open it in Cards.
+Tap a lesson to open it in Cards.
+Tap a word for its meaning
+Tap again to erase
+Tap the pieces in order. Wrong taps: {1}.
+Teacher Wang is very kind.
+Test camera reading
+Test me on
+Test on this device
+Test with my voice
+Text
+Text found
+Text of page {1}
+Thank you for your help.
+That Claude model isn’t available to your API key. Choose the other model in the Settings tab.
+That code isn’t right for this computer. Ask Bikash for a code with this computer’s Request ID.
+That doesn’t look like an Anthropic API key. It starts with sk-ant-.
+That file couldn’t be opened as a photo.
+That file is too big to be a code file.
+That file isn’t a Fānyì 73 or Fānyì 73 backup.
+That name and password don’t match.
+That name is already used on this device.
+The Owner view is on for this device (Settings → Owner).
+The PC/CD version asks for a code on first start and shows a Request ID (PC-XXXX-XXXX). Make a code for that Request ID and email it (or save it as a file for a USB stick). It works only on that computer. Only you can make codes: the PC/CD copy can check a code but can’t make one.
+The Pleco file couldn’t be saved here.
+The Stroke pack isn’t on this device yet. Download it in Settings → Voice packs.
+The backup couldn’t be saved here.
+The book couldn’t be added. Try again.
+The browser couldn’t play this. Check your volume and that a Chinese voice is installed in your device’s speech settings.
+The camera couldn’t start. Use Choose photo instead.
+The copy didn’t finish. Your Hànyǔ 73 data is unchanged. Try again.
+The dictionary couldn’t be loaded.
+The dictionary download failed. Try again.
+The dictionary isn’t available here.
+The download failed.
+The grammar drills couldn’t load. Connect to the internet once and reopen the app.
+The grammar point:
+The interpreter couldn’t start.
+The key is saved only on this device, for this account, and is sent only to Anthropic. Anyone who can open this account on this device can use it.
+The microphone isn’t available in this view. Allow it in your browser’s site settings, or open the page in Chrome or Edge.
+The offline PC version holds the whole app with its voice packs and a built-in Chinese voice. It needs no internet. On Windows 10 or 11 it installs like any other program, with a Fānyì 73 icon on the Desktop and in the Start menu. On first start it asks for a
+The offline file couldn’t be created here.
+The offline interpreter works in the installed app or the web version at avikbik.github.io/fanyi-73, not in this preview.
+The offline packs download paused: {1} It carries on the next time you open the app, or in Settings → Voice packs.
+The phone couldn’t read this aloud. Check your volume and that a Chinese voice is installed in your phone’s speech settings.
+The reader stopped unexpectedly (the phone may be short of memory). Please try again.
+The text of this page couldn’t be read.
+The translation took too long. Try again.
+The translator stopped working. Try again.
+The translator stopped. Restarting it…
+The two passwords don’t match.
+The voice pack manager couldn’t load. Connect to the internet once and reopen the app.
+The voice test couldn’t start:
+The weather is lovely today.
+The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.
+The {1} most likely ran out of memory for this page. To help: close other apps and browser tabs, then choose
+Their code number, e.g. 7
+There isn’t enough space on this device for that book.
+There’s no stroke order for {1} in the Stroke pack.
+These are your device’s own voices. They work offline when installed on the device. To add one: {1}
+Thick
+Thin
+This API key isn’t allowed to do that.
+This PC/CD copy of Fānyì 73 needs a product code once. After that it works offline on this computer for good. Each code works on one computer only.
+This PDF couldn’t be opened. It may be damaged or protected.
+This asks for file access. The app only writes one file, {1}.
+This book’s file is missing on this device. Remove it and add it again.
+This browser blocked saving the account.
+This browser blocked saving. Your progress won’t be kept after you close the page.
+This browser can’t keep books. Try Chrome.
+This browser can’t play speech. Try Chrome, Edge or Safari.
+This browser can’t protect passwords here. Open the app from its https address.
+This browser can’t use the camera here. Use Choose photo instead.
+This browser has agreed not to clear Fānyì 73’s saved data to free up space.
+This copy was published without permission and has been switched off. Please use the official app instead.
+This deck has no cards.
+This file is too long to read in one go. Split it into smaller files.
+This is not the official Fānyì 73
+This is not the official Fānyì 73. Open '+esc(APP_URL)+'
+This is {1}. Tap Start again to write it yourself.
+This list has no words.
+This page is a scanned picture, so it has no text inside it. The camera reader can read the words from the picture, on this device with no internet.
+This phone is too slow for the accurate Chinese model while listening, so the fast one is used.
+This week
+Thu
+Tip: to copy only a few words, select them in the box, or press and hold on the page itself.
+To check tones, say only the
+To practise again:
+Tones are checked when every syllable can be measured. Speak a little louder and slower.
+Tones as numbers (ni3 hao3) or marks. 5 or nothing for the light tone.
+Too many requests right now. Wait a minute, then try again.
+Too many requests right now. Wait a moment and try again.
+Too much audio requested. Wait a moment and try again.
+Trace
+Trace {1} stroke by stroke: {2} stroke{3}.
+Traced
+Translate
+Translate again
+Translating
+Translating {1} of {2}…
+Translating…
+Translation
+Translation failed
+Translation took too long and was stopped. Please press Translate again.
+Translation {1} run {2}: {3} {4} → {5}
+Translation {1}: ready in {2}
+Translation {1}: starting…
+Translations
+Try again
+Tue
+Turn it off here
+Type pinyin
+Type the 6 rows of your product code.
+Type the Request ID from their email. It looks like PC-7F3A-91C2.
+Type their name.
+Tā shì wǒ de hǎo péngyou.
+Undo
+Unknown pack
+Unlock
+Unsaved changes
+Up to
+Use at least 4 characters for the password.
+Voice packs
+Voice reply, slower
+Voice test:
+Voices
+Wait for Wi-Fi
+Waiting for another download in Settings → Voice packs to finish…
+Want Fānyì 73 as an app with its own icon, or on a computer without internet? See
+Watch
+Watch and Trace show the answer. Flip the card first, or test yourself with Write.
+Wed
+We’re going to Beijing tomorrow.
+Which one means…
+Who uses Fānyì 73
+Windows PC
+Windows Settings → Time & language → Speech → Add voices (on Windows 10: Manage voices → Add voices) → Chinese (Simplified, China) → Add. Windows downloads it, so do this once while the PC is online (or ask your IT team to add it). Then close Fānyì 73, including the black window, and start it again.
+Windows installer (.exe)
+Windows: double-click
+Without installing (.zip)
+Without installing, or on Mac or Linux: unzip the .zip, then double-click
+Word
+Word {1} of {2}
+Words
+Words from Analyse
+Write
+Write a sentence
+Write from memory
+Write sentences for {1}
+Write {1} from memory: {2} stroke{3}. Each stroke is checked.
+Writing area. Write the characters with your finger, a stylus or the mouse.
+Writing example sentences for {1}: {2} of {3}
+Writing practice
+Writing sentences: {1} of {2}
+Writing tools
+Written
+Wáng lǎoshī hěn hǎo.
+Wǒ jiā hěn dà.
+Wǒ měitiān xuéxí Zhōngwén.
+Wǒ shì xuésheng.
+Wǒ xiǎng hē shuǐ.
+Wǒ xǐhuan xué Zhōngwén.
+Wǒ yǒu yì běn shū.
+Wǒ ài wǒ de jiārén.
+Wǒmen míngtiān qù Běijīng.
+XXXXX XXXXX XXXXX XXXX
+Xièxie nǐ de bāngzhù.
+You are in the installed desktop app. Allow it to keep a copy of your words in a folder on this computer, so they come back even if the browser clears its storage.
+You can change this any time in Settings → Sharing. The app works fully offline either way.
+You're on mobile data. Download now, or wait for Wi-Fi?
+Your Anthropic account is out of credit. Add credit at console.anthropic.com, then try again.
+Your Fanyi 73 product code
+Your Hànyǔ 73 accounts
+Your Request ID:
+Your account and progress on this phone carry over.
+Your answers from today on show up here, day by day.
+Your books
+Your code has 6 rows. Type each row in its own box. Spaces and small letters are fine.
+Your decks
+Your decks and progress will be saved under it.
+Your decks, progress and settings are kept under this account on this device.
+Your name
+Your name and summary appear in “Learners this week”.
+Your name, streak, cards known and lesson in “Learners this week”.
+Your own decks are still used.
+Your sentence
+Your session expired. Reload the page and sign in again.
+Your shared data was deleted from the hubs. Turn sharing on again any time.
+You’re in Vivo Browser. For the most reliable offline app, open
+You’re offline.
+You’re offline. Connect to the internet and try again.
+You’re offline. {1}
+You’re studying as a guest. Sign in, or create an account, to keep your own decks and progress separate from anyone else using this device.
+You’re using the installed app. Open it from the Fānyì 73 icon on your home screen each time.
+You’ve reached your Claude usage limit. Try again later.
+Zhège duōshao qián?
+Zoom in
+Zoom out
+\n'+m.outerHTML+'\n
+` + (C.crop ? `
+`).join('') + '
+`).join('')) + '
+and install it from there: Chrome keeps the app’s saved data safer. Your data in this browser stays here, so move it with Save → Download backup, then Restore from backup in Chrome.
+button (the square with an arrow), scroll down, tap
+cards known
+certutil -hashfile Fanyi73-Setup.exe SHA256
+day{1} in a row
+downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.
+due today ·
+e.g. ni3 hao3
+i?Progress.dayName(td+i):'Today'),'due'):'
+instead of Auto, so only one translation model is loaded.{1}{2}
+l.conf
+menu, then
+none found
+now - r.last
+on GitHub with its address.
+opened {1} time{2} · first {3} · last {4}{5}
+product code
+right this week
+s.split(/(?
+sh start-linux-mac.sh
+sk-ant-…
+t.han?`
+tmin && best
+while reading, or press and hold on the page.
+with your name and Request ID.
+x.gap?(fillWith?`
+{1} (traditional: {2})
+{1} English → Chinese
+{1} For Voice reply offline, install one: {2}
+{1} Sentences written so far are saved.
+{1} To hear Chinese offline, install one: {2}
+{1} cards, {2} with example sentences
+{1} code #{2}{3} · {4}
+{1} didn’t download completely. Try again.
+{1} didn’t pass its check. Try again.
+{1} different word{2}:
+{1} entries found.
+{1} has nothing saved yet, so there is nothing to back up.
+{1} highlighted
+{1} known · {2} learning · {3} new
+{1} known, {2} learning, {3} new
+{1} listening
+{1} of {2}
+{1} of {2} are marked as known.
+{1} of {2} known
+{1} of {2} right
+{1} pages ·
+{1} this week · {2} known
+{1}: {2} stroke{3}. Tap Replay to watch again, or try Trace.
+{1}Only people who chose to share are listed. {2}
+{1}{2} The small text shows when the card comes back.
+© Bikash Thapa. All rights reserved.
+© Bikash Thapa. All rights reserved. Fānyì 73 may not be copied, changed or published elsewhere without permission. Official address: {1}{2}
+“In use” means that PC was online with Fānyì 73 recently and reported its code. A standalone PC never reports.
+‹ All books
+‹ Books
+‹ Previous
+■ Stop
+■ Stop voice reply
+▶ Listen
+● Downloading
+● Offline ready
+● Setup required
+✉ Email it
+✉ Request a code
+✓ Right.
+✓ Unlocked
+✗ Put together with {1} wrong tap{2}.
+✗ typo
+中文 → EN
+翻译 Fānyì 73
+🎤 Say it
+🐢 Slower
+🔊 English
+🔊 Speaking…
+🔊 Voice reply
+🔊 Voice reply (last sentence)

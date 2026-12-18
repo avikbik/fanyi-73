@@ -13,7 +13,9 @@
    the interpreter read each finished sentence again with SenseVoice (with its own punctuation); the words shown while
    someone is still speaking stay with fast Paraformer. Phones short of memory never send accurate, and if SenseVoice
    turns out too slow on a phone (two sentences in a row taking over 0.8 s per second of speech) the worker goes back
-   to Paraformer and says so with {type:'slow'}. Say it never uses it. */
+   to Paraformer and says so with {type:'slow'}. Say it never uses it.
+   Hindi app: mode 'hi' reads speech as Hindi with the Hindi speech pack (Indic-Lekhan, a streaming Zipformer, CC-BY-4.0);
+   each piece the voice detector cuts is fed through it in one go. Chinese speech in the Hindi app uses mode 'zh-en'. */
 'use strict';
 // The Emscripten glue was built for Node and asks for its "path" module; this is a small browser version of it.
 const pathShim = (() => {
@@ -104,6 +106,35 @@ async function loadSense() {
 // SenseVoice is told which language to expect: in 中文 → EN it is Chinese, so noise or unclear speech isn't written
 // as Korean, Japanese or English words. Auto lets it decide.
 let svLang = 'auto';
+// Hindi speech (Indic-Lekhan), from its own pack. Loaded only when the Hindi interpreter listens for Hindi.
+const HI = ['encoder.int8.onnx', 'decoder.int8.onnx', 'joiner-hi.int8.onnx', 'tokens.txt'];
+let recHi = null;
+async function loadHindi() {
+  if (recHi || !M) return !!recHi;
+  if (!(await VoiceStore.getPack('asr-hi'))) return false;
+  try { M.FS.mkdir('/hi'); } catch (e) {}
+  for (const f of HI) {
+    const b = await VoiceStore.getFile('asr-hi/640ms/' + f) || await VoiceStore.getFile('asr-hi/' + f);
+    if (!b) throw new Error('The Hindi speech pack is incomplete. Delete it and download it again.');
+    M.FS.writeFile('/hi/' + f, new Uint8Array(await b.arrayBuffer()));
+  }
+  recHi = new OnlineRecognizer({ featConfig: { sampleRate: RATE, featureDim: 80 },
+    modelConfig: { transducer: { encoder: '/hi/encoder.int8.onnx', decoder: '/hi/decoder.int8.onnx', joiner: '/hi/joiner-hi.int8.onnx' },
+      tokens: '/hi/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 }, decodingMethod: 'greedy_search', enableEndpoint: 0 }, M);
+  for (const f of HI) { try { M.FS.unlink('/hi/' + f); } catch (e) {} }
+  return true;
+}
+/** One piece of Hindi speech, read in one go. The model starts its answer with a language tag ("hi>"), dropped here. */
+function readHindi(samples) {
+  const st = recHi.createStream();
+  st.acceptWaveform(RATE, samples);
+  st.acceptWaveform(RATE, new Float32Array(Math.round(RATE * 0.66)));   // a little silence so the last word comes out
+  st.inputFinished();
+  while (recHi.isReady(st)) recHi.decode(st);
+  const t = recHi.getResult(st).text || '';
+  st.free();
+  return t.replace(/^\s*hi>\s*/i, '').replace(/\s+/g, ' ').trim();
+}
 const svLangFor = (m) => m === 'zh-en' ? 'zh' : m === 'en-zh' ? 'en' : 'auto';
 const svConfig = (language) => ({ featConfig: { sampleRate: RATE, featureDim: 80 }, modelConfig: { senseVoice: { model: '/sv/model.int8.onnx',
   language, useInverseTextNormalization: 1 }, tokens: '/sv/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 } });
@@ -156,6 +187,7 @@ function read(r, samples) {
 }
 /** Reads speech. whole = a finished sentence (not the words so far), which the accurate model may read. */
 function recognise(samples, whole) {
+  if (mode === 'hi') { usedSv = true; return recHi ? readHindi(samples) : ''; }   // usedSv: no Chinese punctuation
   if (recEn && mode === 'en-zh') return read(recEn, samples);
   let t = null;
   if (whole && recSv && accurate) t = senseChecked(samples);
@@ -225,9 +257,10 @@ onmessage = async (e) => {
     else if (m.type === 'punct') postMessage({ type: 'punct', ok: await loadPunct() });
     else if (m.type === 'mode') {
       mode = m.mode || 'zh-en'; accurate = !!m.accurate; svSetLang();
-      if (mode !== 'zh-en' && rec) await loadEnglish().catch(() => {});
-      if (accurate && rec) await loadSense().catch(() => {});
-      postMessage({ type: 'moded', mode, english: !!recEn, accurate: !!(recSv && accurate) });
+      if (mode === 'hi') { if (rec && !(await loadHindi())) throw new Error('Download the Hindi speech pack first.'); }
+      else if (mode !== 'zh-en' && rec) await loadEnglish().catch(() => {});
+      if (accurate && rec && mode !== 'hi') await loadSense().catch(() => {});
+      postMessage({ type: 'moded', mode, english: !!recEn, hindi: !!recHi, accurate: !!(recSv && accurate && mode !== 'hi') });
     }
     else if (m.type === 'english') postMessage({ type: 'english', ok: await loadEnglish() });
     else if (m.type === 'recognise') postMessage({ type: 'recognised', id: m.id, text: recognise(m.samples, m.whole), ptext: undefined });

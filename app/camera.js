@@ -10,6 +10,13 @@
   let pending = null; // the worker job now running, so Cancel (or a new photo) can stop it
   const HAN = /[㐀-鿿豈-﫿]/g, HAN1 = /[㐀-鿿豈-﫿]/, LOW = 0.8;
   const MODES = [['auto', 'Auto'], ['zh-en', '中文 → EN'], ['en-zh', 'EN → 中文']];
+  // Hindi app: Chinese pages to Hindi, or Hindi pages (read with the Hindi page reader) to Chinese.
+  const MODES_HI = [['zh-hi', '中文 → हिन्दी'], ['hi-zh', 'हिन्दी → 中文']];
+  const hindi = () => !!(H && H.hindi && H.hindi());
+  const modes = () => hindi() ? MODES_HI : MODES;
+  /** The direction in use: the app's language decides which set applies. */
+  function mode() { const m = modes(); if (!m.some(x => x[0] === C.mode)) C.mode = m[0][0]; return C.mode; }
+  const LT = { zh: 'zh-CN', en: 'en', hi: 'hi' }, TAG = { 'zh-en': '中→EN', 'en-zh': 'EN→中', 'zh-hi': '中→हिं', 'hi-zh': 'हिं→中' };
 
   // The photo picker: a file input in the page (not inside the screen that redraws) and off-screen rather than
   // hidden, because some Android browsers won't open a hidden one. Android shows its gallery / files chooser.
@@ -237,7 +244,8 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
         const s = Math.min(1, 1600 / Math.max(C.cv.width, C.cv.height)), w = Math.round(C.cv.width * s), h = Math.round(C.cv.height * s);
         const tmp = canvas(w, h); tmp.getContext('2d').drawImage(C.cv, 0, 0, w, h);
         const im = tmp.getContext('2d').getImageData(0, 0, w, h); drop(tmp);
-        const r = await call('ocr', { type: 'read', id: 'cam' + (++C.n), image: { data: im.data, width: w, height: h } }, [im.data.buffer],
+        C.readLang = mode() === 'hi-zh' ? 'hi' : 'zh';
+        const r = await call('ocr', { type: 'read', id: 'cam' + (++C.n), lang: C.readLang, image: { data: im.data, width: w, height: h } }, [im.data.buffer],
           (p) => say(p.stage === 'read' ? `Reading the text: line ${p.done} of ${p.total}…` : STAGE[p.stage] || 'Reading the text…'));
         if (gen !== C.gen) return;
         C.lines = r.lines.map(l => ({ ...l, box: l.box.map(([x, y]) => [x / s, y / s]) }));
@@ -273,18 +281,18 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     return (t.match(/[^。！？；]+[。！？；]?|[。！？；]+/g) || []).flatMap(s => s.split(/(?<=[.!?])\s+(?=[A-Z"“(])/)).map(s => s.trim()).filter(Boolean);
   }
   function direction(text) {
-    if (C.mode !== 'auto') return C.mode;
+    if (mode() !== 'auto') return C.mode;
     const han = (text.match(HAN) || []).length, lat = (text.match(/[A-Za-z]/g) || []).length;
     return han * 2 >= lat / 4 && han ? 'zh-en' : 'en-zh';
   }
   /** The parts that need translating: on a bilingual sign only the Chinese parts are translated. */
   function pieces(src, dir) {
-    if (dir === 'zh-en' && (src.match(/[A-Za-z]/g) || []).length >= 3) return src.match(/[㐀-鿿豈-﫿][㐀-鿿豈-﫿\d\s，、：:%（）()·\-—]*/g) || [src];
+    if (dir.startsWith('zh') && (src.match(/[A-Za-z]/g) || []).length >= 3) return src.match(/[㐀-鿿豈-﫿][㐀-鿿豈-﫿\d\s，、：:%（）()·\-—]*/g) || [src];
     return [src];
   }
   // Caps the translation length to the input, so a short piece can't run on into invented text.
   function maxTokens(t, dir) {
-    const n = dir === 'zh-en' ? (t.match(HAN) || []).length * 2 + (t.match(/\d+/g) || []).length * 2 : t.split(/\s+/).length * 3;
+    const n = dir.startsWith('zh') ? (t.match(HAN) || []).length * 2 + (t.match(/\d+/g) || []).length * 2 : t.split(/\s+/).length * 3;
     return Math.min(200, Math.max(12, n + 8));
   }
   async function translate() {
@@ -316,12 +324,15 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
   }
 
   // ---- screen ----------------------------------------------------------------------------------------------------
+  const modeBtns = (busy) => modes().map(([k, t]) => `<button class="btn${mode() === k ? ' primary' : ''}" data-a="cam-mode" data-m="${k}" aria-pressed="${C.mode === k}"${busy ? ' disabled' : ''}>${t}</button>`).join('');
   function html() {
     const e = H.esc, st = H.ready();
     let h = `<div class="panel" id="camPanel"><h2>Camera translator</h2>
     <p class="camready${st.ok ? '' : ' warn'}" role="status">${st.ok ? '<b>● Offline ready</b>' : st.busy ? `<b>● Downloading</b> ${e(st.busy)}` : `<b>● Setup required</b> ${e(st.missing)}`}${st.low ? ' · <b style="color:var(--red,#b91c1c)">Storage warning:</b> less than 200 MB free' : ''}</p>
     <p class="sub">Photograph printed Chinese or English: a page, sign, menu or screen. The text is read and translated on this phone with no internet. Photos are kept only while on screen and are never saved; Clear removes them.</p>`;
     if (!st.ok) return h + `<div class="row left"><button class="btn primary" data-a="go-lib">Open Voice packs</button></div></div>`;
+    // Hindi app: the page's language is chosen first (a Hindi page is read with the Hindi reader).
+    if (hindi()) h += `<div class="row left" role="group" aria-label="Direction">${modeBtns(!!C.busy)}</div>`;
     const busy = !!C.busy;
     if (C.stage === 'live') h += `<div class="row left"><button class="btn primary" data-a="cam-shot">Capture</button><button class="btn" data-a="cam-flip">Switch camera</button><button class="btn" data-a="cam-stop">Close camera</button></div>`;
     else if (C.stage === 'start') h += `<div class="row left"><button class="btn primary" data-a="cam-open">Open camera</button><button class="btn" data-a="cam-pick">Choose photo</button></div>`;
@@ -349,8 +360,8 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     }
     if (C.sents.length) {
       const done = C.sents.filter(s => s.state === 'done');
-      h += `<div class="panel" id="camOut"><h2>Translation</h2><div class="row left" style="margin-top:0" role="group" aria-label="Direction">${MODES.map(([k, t]) => `<button class="btn${C.mode === k ? ' primary' : ''}" data-a="cam-mode" data-m="${k}" aria-pressed="${C.mode === k}"${busy ? ' disabled' : ''}>${t}</button>`).join('')}${done.length ? '<button class="btn" data-a="cam-copy">Copy</button>' : ''}</div>`;
-      C.sents.forEach((s, i) => h += `<div class="camsent"><div class="${s.dir === 'zh-en' ? 'hz' : ''}" lang="${s.dir === 'zh-en' ? 'zh-CN' : 'en'}">${e(s.src)}</div><div class="lout${s.dir === 'en-zh' ? ' hz' : ''}" lang="${s.dir === 'en-zh' ? 'zh-CN' : 'en'}">${s.state === 'done' ? e(s.out) : s.state === 'failed' ? `<span class="err">${e(s.error || 'Translation failed')}</span>` : s.state === 'stopped' ? '<span class="sub">Stopped. Press Translate again to finish.</span>' : '<span class="sub">Translating…</span>'}</div>${s.state === 'done' && s.out && H.vr ? H.vr('C' + i, s.dir, s.out) : ''}${s.state === 'done' ? `<div class="dmeta">${s.dir === 'zh-en' ? '中→EN' : 'EN→中'}${s.only ? ' · Chinese parts only' : ''} · ${(s.ms / 1000).toFixed(1)} s</div>` : ''}</div>`);
+      h += `<div class="panel" id="camOut"><h2>Translation</h2><div class="row left" style="margin-top:0" role="group" aria-label="Direction">${hindi() ? '' : modeBtns(busy)}${done.length ? '<button class="btn" data-a="cam-copy">Copy</button>' : ''}</div>`;
+      C.sents.forEach((s, i) => h += `<div class="camsent"><div class="${s.dir.startsWith('zh') ? 'hz' : ''}" lang="${LT[s.dir.slice(0, 2)]}">${e(s.src)}</div><div class="lout${s.dir.endsWith('zh') ? ' hz' : ''}" lang="${LT[s.dir.slice(-2)]}">${s.state === 'done' ? e(s.out) : s.state === 'failed' ? `<span class="err">${e(s.error || 'Translation failed')}</span>` : s.state === 'stopped' ? '<span class="sub">Stopped. Press Translate again to finish.</span>' : '<span class="sub">Translating…</span>'}</div>${s.state === 'done' && s.out && H.vr ? H.vr('C' + i, s.dir, s.out) : ''}${s.state === 'done' ? `<div class="dmeta">${TAG[s.dir] || s.dir}${s.only ? ' · Chinese parts only' : ''} · ${(s.ms / 1000).toFixed(1)} s</div>` : ''}</div>`);
       h += '</div>';
     }
     return h;
@@ -390,7 +401,12 @@ textarea.camline.low{background:#fef9c3;border-color:#ca8a04}
     else if (a === 'cam-clear') clear();
     else if (a === 'cam-go') go();
     else if (a === 'cam-copy') copy();
-    else if (a === 'cam-mode') { C.mode = el.dataset.m; if (C.lines.length) translate(); else H.render(); }
+    else if (a === 'cam-mode') {
+      C.mode = el.dataset.m;
+      // A page read as Chinese must be read again as Hindi (and back): the two readers see different letters.
+      if (C.lines.length && C.readLang && C.readLang !== (C.mode === 'hi-zh' ? 'hi' : 'zh')) { C.lines = []; C.sents = []; return go(); }
+      if (C.lines.length) translate(); else H.render();
+    }
     else if (a === 'cam-line') { const t = document.getElementById('camL' + el.dataset.i); if (t) { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
   }
   function input(el) { const i = +el.dataset.cam; if (C.lines[i]) C.lines[i].text = el.value; }
