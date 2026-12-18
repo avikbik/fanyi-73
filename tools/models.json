@@ -75,6 +75,28 @@
       }
     },
     {
+      "id": "tr-en-hi",
+      "name": "Translation English → Hindi",
+      "license": "MPL-2.0",
+      "credit": "Mozilla Firefox Translations en-hi model (Bergamot)",
+      "gz": {
+        "lex.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/lex.50.50.enhi.s2t.bin.gz",
+        "model.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/model.enhi.intgemm.alphas.bin.gz",
+        "vocab.spm": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/vocab.enhi.spm.gz"
+      }
+    },
+    {
+      "id": "tr-hi-en",
+      "name": "Translation Hindi → English",
+      "license": "MPL-2.0",
+      "credit": "Mozilla Firefox Translations hi-en model (Bergamot)",
+      "gz": {
+        "lex.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/hi-en/h1-2025_IcUQD-GbSJWB6WV08oDoEw/exported/lex.50.50.hien.s2t.bin.gz",
+        "model.bin": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/hi-en/h1-2025_IcUQD-GbSJWB6WV08oDoEw/exported/model.hien.intgemm.alphas.bin.gz",
+        "vocab.spm": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/hi-en/h1-2025_IcUQD-GbSJWB6WV08oDoEw/exported/vocab.hien.spm.gz"
+      }
+    },
+    {
       "id": "mt-zh-en",
       "name": "Old translator Chinese → English (replaced)",
       "license": "CC-BY-4.0",
@@ -144,6 +166,17 @@
         "rec.onnx": "package/recognition/PP-OCRv5_mobile_rec_infer.onnx",
         "dict.txt": "package/recognition/ppocrv5_dict.txt"
       }
+    },
+    {
+      "id": "ocr-hi",
+      "name": "Camera reading for Hindi pages",
+      "license": "Apache-2.0",
+      "credit": "PaddleOCR PP-OCRv3 Devanagari text recognition (PaddlePaddle), ONNX export by monkt/paddleocr-onnx",
+      "hf": "monkt/paddleocr-onnx",
+      "files": [
+        "languages/hindi/rec.onnx",
+        "languages/hindi/dict.txt"
+      ]
     }
   ]
 }

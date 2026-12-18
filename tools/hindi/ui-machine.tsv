@@ -1,0 +1,508 @@
+# Machine Hindi (Firefox en-hi) for app messages; to be checked by a Hindi speaker. Lines in ui-core.tsv win.
+' : st.busy ? `	': st.busy ? `
+').replace(/	')।रिप्लेस(/)
+'+Pleco.src.replace(/	'+ Pleco.src.replace(/
+'+code+'	'+ कोड +'
+'+esc(document.title)+'	'+esc(document.title)+'
+'+st.textContent+'	'+st.textContent+'
+':p.current?'':`	':पी. करंट?'':`
+(Windows) or run	(विंडोज) या रन
+(Windows:	(विंडोज:
+(github.com/avikbik/fanyi-73). A copy from anywhere else may have been changed. To check a download, compare its SHA-256 fingerprint with	(github.com/avikbik/fanyi-73)। कहीं और से एक कॉपी बदल सकती है। डाउनलोड की जांच करने के लिए, इसके SHA-256 फिंगरप्रिंट की तुलना करें
+(n/1048576).toFixed(n	(एन / 1048576)।toFixed(n)
+(replacement)	(प्रतिस्थापन)
+, CC BY-SA 4.0.	, सीसी बाय-एसए 4.0।
+, then	, फिर
+, {1} due	, {1} कारण
+/[一-鿿]/.test(ch)?`	/[一-鿿]/.test(ch)?`
+0&&n.pos	0&&n.pos
+1 && idx	1 और और आईडीएक्स
+1 Again, 2 Hard, 3 Got it, 4 Easy.	1 फिर से, 2 कठिन, 3 मिल गया, 4 आसान।
+1 is Again, 2 is Got it.	1 फिर से है, 2 इसे मिल गया है।
+1 year	1 वर्ष
+1)||(navigator.deviceMemory||8)	1)|||(navigator.deviceMemory||8)
+800px 0px	800px 0px
+A backup is the safest copy. If this page ever opens empty offline, restore the file and everything returns, then press Save now.	एक बैकअप सबसे सुरक्षित कॉपी है। यदि यह पृष्ठ कभी भी खाली ऑफ़लाइन खुलता है, तो फ़ाइल को पुनर्स्थापित करें और सब कुछ रिटर्न, फिर अभी सहेजें दबाएं।
+A learner	एक शिक्षार्थी
+A more accurate, faster translator is ready.	एक अधिक सटीक, तेज़ अनुवादक तैयार है।
+A random device number, app version and device type. No name and no progress.	एक यादृच्छिक डिवाइस नंबर, ऐप संस्करण और डिवाइस प्रकार। कोई नाम नहीं और कोई प्रगति नहीं।
+API key	एपीआई कुंजी
+Accurate Chinese (SenseVoice): starting…	सटीक चीनी (SenseVoice): शुरू...
+Accurate Chinese: could not start on this phone.	सटीक चीनी: इस फोन पर शुरू नहीं कर सका।
+Accurate Chinese: ready in {1}	सटीक चीनी: {1} में तैयार
+Accurate Chinese: {1} s recognised in {2} ({3}× faster than real time){4} heard: {5}	सटीक चीनी: {1} {2} में मान्यता प्राप्त है ({3} × वास्तविक समय से अधिक तेजी से){4} सुना: {5}
+Add	जोड़ें
+Add punctuation to Chinese speech.	चीनी भाषण में विराम चिह्न जोड़ें।
+Add the English speech model for EN → 中文 ({1}, once).	EN 䆒 中文 ({1}, एक बार) के लिए अंग्रेजी भाषण मॉडल जोड़ें।
+Add to Home Screen	होम स्क्रीन में जोड़ें
+Add to Home screen	होम स्क्रीन में जोड़ें
+Add words from a file	किसी फ़ाइल से शब्द जोड़ें
+Advance Chinese	एडवांस चीनी
+After installing, open the app from the icon. {1}	इंस्टॉल करने के बाद, आइकन से ऐप खोलें। {1}
+After you answer, an anonymous count is also sent (a random device number, app version and device type), so Bikash knows how many people use the app. You can switch that off in Settings.	आपके द्वारा उत्तर देने के बाद, एक अनाम गणना भी भेजी जाती है (एक यादृच्छिक डिवाइस नंबर, ऐप संस्करण और डिवाइस प्रकार), इसलिए बिकाश जानता है कि कितने लोग ऐप का उपयोग करते हैं। आप इसे सेटिंग्स में बंद कर सकते हैं।
+After you save, Claude writes an example sentence for every word in the background. You can keep studying meanwhile.	आपके द्वारा सहेजने के बाद, क्लाउड पृष्ठभूमि में हर शब्द के लिए एक उदाहरण वाक्य लिखता है। आप इस बीच पढ़ाई करते रह सकते हैं।
+All	सभी
+Allow the camera to take a photo, or use Choose photo.	कैमरे को फोटो लेने की अनुमति दें, या फोटो चुनें का उपयोग करें।
+Allow the microphone to test with your voice.	माइक्रोफोन को अपनी आवाज से परीक्षण करने दें।
+Allow the microphone to use Say it.	माइक्रोफ़ोन का उपयोग करने की अनुमति दें इसे कहें।
+Allow the microphone to use the interpreter.	माइक्रोफोन को दुभाषिया का उपयोग करने दें।
+Also saved to	के लिए भी बचाया
+Android	एंड्रॉयड
+Another 10	एक और 10
+Answer by	उत्तर द्वारा
+Answer the question to see the grammar point.	व्याकरण बिंदु देखने के लिए प्रश्न का उत्तर दें।
+App icon on your home screen	अपनी होम स्क्रीन पर ऐप आइकन
+Ask Bikash by email. Type your name first.	ईमेल द्वारा बिकाश से पूछें। पहले अपना नाम टाइप करें।
+Audio couldn’t load. Connect to the internet once and reopen the app.	ऑडियो लोड नहीं हो सका। एक बार इंटरनेट से कनेक्ट करें और ऐप को फिर से खोलें।
+BMC military Chinese	बीएमसी सैन्य चीनी
+Back to Chinese	चीनी को लौटें
+Backup file	बैकअप फ़ाइल
+Backup of {1} saved. Keep the file: restore it in Settings, Save & backup after you create the account again.	{1} का बैकअप सहेजा गया। फ़ाइल रखें: इसे सेटिंग्स में पुनर्स्थापित करें, खाता फिर से बनाने के बाद सहेजें और बैकअप करें।
+Backup restored. It now holds {1} uploaded deck{2}.	बैकअप बहाल। इसमें अब {1} अपलोड किया गया डेक{2} है।
+Built-in sentences are bundled in the app and always work offline. Saved on this device: {1} uploaded deck{2}, {3} written sentence{4}. If this shows 0 after you upload, open Save & backup above.	अंतर्निहित वाक्य ऐप में बंडल किए जाते हैं और हमेशा ऑफ़लाइन काम करते हैं। इस डिवाइस पर सहेजा गया: {1} अपलोड किया गया डेक{2}, {3} लिखित वाक्य{4}। यदि यह आपके अपलोड होने के बाद 0 दिखाता है, तो ऊपर सहेजें और बैकअप खोलें।
+CC-CEDICT	सीसी-सीडिक्ट
+CD image (.iso)	सीडी छवि (.iso)
+Camera reading: starting…	कैमरा पढ़ना: शुरू...
+Cards you remember come back after longer and longer gaps. Cards you miss come back today. Answering cards in All cards counts too.	कार्ड आपको याद है कि लंबे और लंबे अंतराल के बाद वापस आते हैं। कार्ड जो आप याद करते हैं आज वापस आते हैं सभी कार्डों में कार्ड का जवाब देना भी मायने रखता है।
+Character	चरित्र
+Check a copy	कॉपी चेक करें
+Check the first few, name the deck, then save it.	पहले कुछ की जाँच करें, डेक को नाम दें, फिर इसे सहेजें।
+Chinese time words	चीनी समय शब्द
+Choose a Pleco or word-list file (.txt, .csv), a PDF, or a Word (.docx) file.	एक Pleco या Word-list फ़ाइल (.txt, .csv), एक पीडीएफ, या एक Word (.docx) फ़ाइल चुनें।
+Choose a file	एक फ़ाइल चुनें
+Choose for me: the books I have started	मेरे लिए चुनें: किताबें जो मैंने शुरू की हैं
+Chrome	क्रोम
+Claude Haiku 5.5 (cheapest)	क्लाउड हाइकू 5.5 (सबसे सस्ती)
+Claude Opus 5.5 (best sentences)	क्लाउड ओपस 5.5 (सर्वोत्तम वाक्य)
+Claude access was declined for this page. Allow it in the page’s permissions, then try again.	इस पृष्ठ के लिए क्लाउड एक्सेस को अस्वीकार कर दिया गया था। इसे पृष्ठ की अनुमतियों में अनुमति दें, फिर पुनः प्रयास करें।
+Claude connection	क्लाउड कनेक्शन
+Claude couldn’t handle that request.	क्लाउड उस अनुरोध को संभाल नहीं सका।
+Claude declined to write this one. Try again or skip it.	क्लाउड ने यह लिखने से इनकार कर दिया। फिर से प्रयास करें या इसे छोड़ दें।
+Claude didn’t find any vocabulary in this file.	इस फाइल में क्लाउड को कोई शब्दावली नहीं मिली।
+Claude disconnected. The key was removed from this device.	क्लड डिस्कनेक्ट हो गया। इस डिवाइस से चाबी हटा दी गई थी।
+Claude finds the words in uploaded files and writes an example sentence for every new word in the background. Each request is billed to your Anthropic account.	क्लाउड अपलोड की गई फ़ाइलों में शब्दों को पाता है और पृष्ठभूमि में हर नए शब्द के लिए एक उदाहरण वाक्य लिखता है। प्रत्येक अनुरोध आपके मानववादी खाते में बिल किया जाता है।
+Claude is busy right now. Try again in a minute.	क्लाउड अभी व्यस्त है। एक मिनट में फिर से प्रयास करें।
+Claude isn’t available in this view.	इस दृश्य में क्लाउड उपलब्ध नहीं है।
+Claude isn’t connected, so words are read straight from the tables in your file and no example sentences are written. Connect Claude below to have sentences written automatically.	क्लाउड कनेक्ट नहीं है, इसलिए शब्द सीधे आपकी फ़ाइल में तालिकाओं से पढ़े जाते हैं और कोई उदाहरण वाक्य नहीं लिखे जाते हैं। क्लाउड को स्वचालित रूप से शब्द लिखने के लिए नीचे कनेक्ट करें।
+Claude reads it, finds the vocabulary and builds a deck you can study offline.	क्लाउड इसे पढ़ता है, शब्दावली पाता है और एक डेक बनाता है जिसे आप ऑफ़लाइन अध्ययन कर सकते हैं।
+Claude rejected the API key. Check it in the Settings tab’s Claude connection.	क्लाउड ने एपीआई कुंजी को अस्वीकार कर दिया। इसे सेटिंग टैब के क्लाउड कनेक्शन में चेक करें।
+Claude’s reply couldn’t be read. Try again.	क्लाउड का जवाब नहीं पढ़ा जा सका। फिर से कोशिश करो।
+Code	कोड
+Code copied.	कोड कॉपी करें।
+Code file saved. Attach it to your email, or copy it to a USB stick.	कोड फ़ाइल सहेजी गई। इसे अपने ईमेल में संलग्न करें, या इसे यूएसबी स्टिक पर कॉपी करें।
+Connect	कनेक्ट करें
+Connect to the internet once to download the dictionary.	शब्दकोश डाउनलोड करने के लिए एक बार इंटरनेट से कनेक्ट करें।
+Connect to the internet once to get the Stroke pack. After that, stroke order works with no internet.	स्ट्रोक पैक प्राप्त करने के लिए एक बार इंटरनेट से कनेक्ट करें। उसके बाद, स्ट्रोक ऑर्डर बिना इंटरनेट के काम करता है।
+Connect to the internet once to see the voice packs and download them. After that they work with no internet.	वॉयस पैक देखने के लिए एक बार इंटरनेट से कनेक्ट करें और उन्हें डाउनलोड करें। इसके बाद वे बिना इंटरनेट के काम करते हैं।
+Connect to the internet to see and make codes.	देखने और कोड बनाने के लिए इंटरनेट से कनेक्ट करें।
+Connect to the internet to see who uses the app.	ऐप का उपयोग कौन करता है, यह देखने के लिए इंटरनेट से कनेक्ट करें।
+Connect your own Anthropic API key so Claude can write example sentences for new words in the background and read uploaded files more accurately. Get a key at console.anthropic.com under API keys. Usage is billed to that account.	अपनी खुद की एंथ्रोपिक एपीआई कुंजी कनेक्ट करें ताकि क्लाउड पृष्ठभूमि में नए शब्दों के लिए उदाहरण वाक्य लिख सकें और अपलोड की गई फ़ाइलों को अधिक सटीक रूप से पढ़ सकें। एपीआई कुंजी के तहत console.anthropic.com पर एक कुंजी प्राप्त करें। उस खाते के लिए उपयोग बिल किया जाता है।
+Connected	कनेक्टेड
+Copied. Paste it into a message.	नकल। इसे एक संदेश में पेस्ट करें।
+Copying isn’t allowed here. Select the text in the box and use your phone’s Copy.	यहां कॉपी करने की अनुमति नहीं है। बॉक्स में टेक्स्ट का चयन करें और अपने फोन की कॉपी का उपयोग करें।
+Couldn’t load the Claude connection. Connect to the internet and reload the app.	क्लाउड कनेक्शन लोड नहीं कर सका। इंटरनेट से कनेक्ट करें और ऐप को पुनः लोड करें।
+Couldn’t load the codes from the hub.	हब से कोड लोड नहीं कर सका।
+Couldn’t load the file reader. Check your internet connection and try again.	फ़ाइल रीडर को लोड नहीं कर सका। अपने इंटरनेट कनेक्शन की जाँच करें और फिर से प्रयास करें।
+Couldn’t load the unpacker. Check the connection and try again.	अनपैकर को लोड नहीं कर सका। कनेक्शन की जाँच करें और फिर से प्रयास करें।
+Couldn’t reach Claude. Check your internet connection and try again.	क्लाउड तक नहीं पहुंच सका। अपने इंटरनेट कनेक्शन की जाँच करें और फिर से प्रयास करें।
+Couldn’t reach the hubs, or the owner key is wrong.	हब तक नहीं पहुंच सका, या मालिक की चाबी गलत है।
+Couldn’t read the saved file:	सहेजी गई फ़ाइल को नहीं पढ़ सका:
+Couldn’t share here. Copy the link above instead.	यहां शेयर नहीं कर सके। इसके बजाय ऊपर दिए गए लिंक को कॉपी करें।
+Couldn’t start the install.	इंस्टॉल शुरू नहीं कर सका।
+Couldn’t write to your computer:	अपने कंप्यूटर पर नहीं लिख सका:
+Count this device anonymously	इस डिवाइस को गुमनाम रूप से गिनें
+Deck name	डेक नाम
+Delete deck	डेक मिटाएँ
+Delete my shared data	मेरा साझा डेटा हटाएं
+Desktop app	डेस्कटॉप ऐप
+Dictionary not loaded yet. Your own decks are used.	शब्दकोश अभी तक लोड नहीं हुआ है। आपके अपने डेक का उपयोग किया जाता है।
+Dictionary:	शब्दकोश:
+Disconnect and remove key	कुंजी को डिस्कनेक्ट और हटा दें
+Don’t have a code?	कोई कोड नहीं है?
+Download offline app	ऑफलाइन ऐप डाउनलोड करें
+Download one file that holds the whole app plus every deck and sentence you have now. Open it from your device like a normal web page, with or without internet. After you add new words online, download it again to include them.	एक फ़ाइल डाउनलोड करें जो पूरे ऐप को और हर डेक और वाक्य रखती है जो आपके पास अभी है। इसे अपने डिवाइस से खोलें जैसे कि इंटरनेट के साथ या बिना सामान्य वेब पेज। ऑनलाइन नए शब्द जोड़ने के बाद, उन्हें शामिल करने के लिए इसे फिर से डाउनलोड करें।
+Download only from this page	इस पेज से ही डाउनलोड करें
+Download the engine and Camera reading packs for the camera test.	कैमरा टेस्ट के लिए इंजन और कैमरा रीडिंग पैक डाउनलोड करें।
+Download the voice and translation packs for the speed test.	स्पीड टेस्ट के लिए वॉयस और ट्रांसलेशन पैक डाउनलोड करें।
+Downloading it needs an internet connection.	इसे डाउनलोड करने के लिए एक इंटरनेट कनेक्शन की आवश्यकता है।
+Downloading the dictionary ({1} MB, once)…	शब्दकोश डाउनलोड ({1} MB, एक बार)
+Downloading the offline packs (once).	ऑफ़लाइन पैक (एक बार) डाउनलोड करना।
+Drag the four corners onto the corners of the page or text.	चार कोनों को पृष्ठ या पाठ के कोनों पर खींचें।
+EN → 中文	एन → 中文
+Email	ईमेल
+Enter	दर्ज करें
+Enter the owner key in Settings → Sharing first.	सेटिंग्स में मालिक की कुंजी दर्ज करें → पहले साझा करना।
+Enter the owner key to see everyone’s summaries on this device.	इस डिवाइस पर सभी के सारांश देखने के लिए मालिक की कुंजी दर्ज करें।
+Enter your product code	अपना उत्पाद कोड दर्ज करें
+Erase	मिटाएं
+Everything you add (uploaded decks, words, pinyin, example sentences) and your progress are kept in this browser. Press Save to store it now and check that it was written.	आपके द्वारा जो कुछ भी जोड़ता है (अपलोडेड डेक, शब्द, पिनयिन, उदाहरण वाक्य) और आपकी प्रगति इस ब्राउज़र में रखी जाती है। इसे अभी स्टोर करने के लिए सहेजें दबाएं और जांचें कि यह लिखा गया था।
+Example sentences are written by Claude and saved on this device.	उदाहरण वाक्य क्लाउड द्वारा लिखे गए हैं और इस डिवाइस पर सहेजे गए हैं।
+Fanyi 73 product code #{1}{2} Works only on the computer with Request ID {3}. {4}	Fanyi 73 उत्पाद कोड #{1}{2} केवल कंप्यूटर पर अनुरोध आईडी {3} के साथ काम करता है। {4}
+Fanyi 73 product code request - {1}	Fanyi 73 उत्पाद कोड अनुरोध - {1}
+Fanyi73-Setup.exe	Fanyi73-Setup.exe
+Finish the speech pack update with the accurate Chinese model ({1}, once).	सटीक चीनी मॉडल ({1}, एक बार) के साथ स्पीच पैक अपडेट समाप्त करें।
+Finished. Press Play all to listen again.	समाप्त हो गया। फिर से सुनने के लिए सभी को प्रेस प्ले करें।
+Folder: {1}	फ़ोल्डर: {1}
+From: {1}{2}.	से: {1}{2}
+GNP Grammer	जीएनपी ग्रामर
+GNP: Reading Chinese Newspapers	जीएनपी: चीनी समाचार पत्र पढ़ना
+Getting the camera reader ready (slower the first time)…	कैमरा रीडर तैयार हो रहा है (पहली बार धीमा)...
+Getting the speech recogniser ready…	भाषण पहचानकर्ता को तैयार करना...
+Getting the text…	पाठ प्राप्त कर रहा है...
+Go to Save	सहेजें पर जाएं
+Got the code as a file (for example on a USB stick)? Use	एक फ़ाइल के रूप में कोड मिला (उदाहरण के लिए एक यूएसबी स्टिक पर)? प्रयोग करें
+Grammar books in the daily review (for Test me on: Grammar)	दैनिक समीक्षा में व्याकरण की किताबें (मुझे टेस्ट के लिए: व्याकरण)
+Have you eaten yet?	क्या आपने अभी तक खाया है?
+He is my good friend.	वह मेरा अच्छा दोस्त है।
+He sees the same summary in his Owner view.	वह अपने मालिक के विचार में एक ही सारांश देखता है।
+Hear Chinese more accurately.	चीनी को अधिक सटीक रूप से की बारें।
+Hear English much better.	अंग्रेजी को बहुत बेहतर की तरह से नार करें
+Hello Bikash, Please send me a product code for the offline PC/CD version of Fanyi 73. Name: {1} Request ID: {2} Thank you.	हैलो बिकाश, कृपया मुझे Fanyi 73 के ऑफ़लाइन पीसी / सीडी संस्करण के लिए एक उत्पाद कोड भेजें। नाम: {1} अनुरोध आईडी: {2} धन्यवाद।
+Hello, my name is Xiaoming.	हैलो, मेरा नाम Xiaoming है।
+Helps him see how the app is used.	उसे यह देखने में मदद करता है कि ऐप का उपयोग कैसे किया जाता है।
+How much is this?	यह कितना है?
+I am a student.	मैं एक छात्र हूं।
+I didn’t hear anything. Move closer to the mic and try again.	मैंने कुछ नहीं सुना। माइक के करीब जाएं और फिर से प्रयास करें।
+I have a book.	मेरे पास एक किताब है।
+I like learning Chinese.	मुझे चीनी सीखना पसंद है।
+I love my family.	मैं अपने परिवार से प्यार करता हूं।
+I study Chinese every day.	मैं हर दिन चीनी की पढ़ाई करता हूं।
+I want to drink water.	मैं पानी पीना चाहता हूं।
+I would like to study international relations because it is important for my work.	मैं अंतरराष्ट्रीय संबंधों का अध्ययन करना चाहूंगा क्योंकि यह मेरे काम के लिए महत्वपूर्ण है।
+I, me	मैं, मैं
+In Chrome: tap the	Chrome में: पर टैप करें
+In Safari: tap the	Safari में: पर टैप करें
+In this session: {1} uploaded deck{2} ({3} words), {4} written sentence{5}. When this page opened it found: {6}.	इस सत्र में: {1} अपलोड किया गया डेक{2} ({3} शब्द), {4} लिखित वाक्य{5}। जब इस पृष्ठ को खोला गया तो यह पाया गया: {6}।
+Installing isn’t available here.	इंस्टॉल करना यहां उपलब्ध नहीं है।
+Installing works from the Claude desktop app (Mac or Windows). Open this page there, then use the button that appears here.	क्लाउड डेस्कटॉप ऐप (मैक या विंडोज) से कार्य स्थापित करना। इस पृष्ठ को वहां खोलें, फिर यहां दिखाई देने वाले बटन का उपयोग करें।
+I’m the app’s owner	मैं ऐप का मालिक हूं
+Keep it offline	इसे ऑफलाइन रखें
+Keep me signed in (skip this page next time)	मुझे साइन इन रखें (अगली बार इस पृष्ठ को छोड़ दें)
+Known: marked as known in your flashcards.	ज्ञात: आपके फ्लैशकार्ड में ज्ञात के रूप में चिह्नित।
+Last online	अंतिम ऑनलाइन
+Learn together?	एक साथ सीखें?
+Learning: in your decks, not yet marked as known.	सीखना: आपके डेक में, अभी तक ज्ञात के रूप में चिह्नित नहीं है।
+Lesson 11 ·	पाठ 11 ·
+Lesson 16 ·	पाठ 16 ·
+Linux	लिनक्स
+Listen to the sentence. Which grammar point is it?	सजा सुनिए। यह कौन सा व्याकरण बिंदु है?
+Listening failed. Try again.	सुनना असफल रहा। फिर से कोशिश करो।
+Listening paused while the reply is spoken…	उत्तर बोलते समय रुके हुए सुनना...
+Listening stopped because the microphone was turned off (the app went to the background or another app used it). Tap Start to listen again.	सुनना बंद हो गया क्योंकि माइक्रोफोन बंद हो गया था (ऐप पृष्ठभूमि में गया या किसी अन्य ऐप ने इसका इस्तेमाल किया)। फिर से सुनने के लिए शुरू करें पर टैप करें।
+Listening… say	सुनना... कहते हैं
+Loading speech recognition…	भाषण मान्यता लोड हो रहा है...
+Loading translation {1}…	अनुवाद लोड हो रहा है {1}...
+Looking for the Stroke pack…	स्ट्रोक पैक की तलाश में...
+Mac	मैक
+Make code	कोड बनाएं
+Measures how fast offline speech recognition, translation and camera reading run on this phone, with no internet. Send me the results so the interpreter can be tuned for it.	इस फोन पर ऑफ़लाइन भाषण पहचान, अनुवाद और कैमरा रीडिंग कितनी तेजी से चलती है, बिना इंटरनेट के। मुझे परिणाम भेजें ताकि दुभाषिया को इसके लिए ट्यून किया जा सके।
+Mic level	मिक स्तर
+Model	मॉडल
+My home is big.	मेरा घर बड़ा है।
+NPCR vocabulary (Lessons 1–38)	एनपीसीआर शब्दावली (पाठ 1-38)
+NPCR1 Grammar	NPCR1 व्याकरण
+NPCR2 Grammar	NPCR2 ग्रामर
+NPCR3 Grammer	NPCR3 ग्रामर
+New computer for someone who already has a code?	किसी ऐसे व्यक्ति के लिए नया कंप्यूटर जिसके पास पहले से ही एक कोड है?
+New deck: Words from Analyse	नया डेक: विश्लेषण से शब्द
+New {1}s a day	नया {1}s एक दिन
+No books yet. Add the PDFs of NPCR 1, 2 and 3, Basic Military Chinese and General Newspaper Reading.	अभी किताबें नहीं। एनपीसीआर 1, 2 और 3, बेसिक मिलिट्री चीनी और सामान्य समाचार पत्र पढ़ने के पीडीएफ जोड़ें।
+No codes yet.	अभी तक कोई कोड नहीं।
+No copies seen. 👍	कोई प्रतियां नहीं देखी गईं। 👍
+No email on this computer? Scan this with your phone’s camera: your phone’s email opens with the message ready. Or write to	इस कंप्यूटर पर कोई ईमेल नहीं? इसे अपने फोन के कैमरे से स्कैन करें: आपके फोन का ईमेल संदेश तैयार के साथ खुलता है। या लिखें
+No example sentence yet. Write them from the Settings tab.	अभी तक कोई उदाहरण वाक्य नहीं। उन्हें सेटिंग टैब से लिखें।
+No meaning found. Look it up in Pleco.	कोई मतलब नहीं मिला। इसे प्लेको में देखें।
+No product code found in that file. Open the .txt file with the code, or type the 6 rows.	उस फ़ाइल में कोई उत्पाद कोड नहीं मिला। कोड के साथ .txt फ़ाइल खोलें, या 6 पंक्तियों को टाइप करें।
+No selectable text was found. If this PDF is a scan or a photo, export it as text first, or paste the words into a Word file.	कोई चयन योग्य पाठ नहीं मिला। यदि यह पीडीएफ एक स्कैन या एक फोटो है, तो इसे पहले पाठ के रूप में निर्यात करें, या शब्दों को वर्ड फाइल में पेस्ट करें।
+No speech was recognised. Try again a little louder.	किसी भी भाषण को मान्यता नहीं दी गई। फिर से थोड़ा जोर से कोशिश करें।
+No vocabulary rows were found. This app reads tables where the word, its pinyin and its meaning are in separate columns.	कोई शब्दावली पंक्ति नहीं मिली। यह ऐप तालिकाओं को पढ़ता है जहां शब्द, इसका पिनयिन और इसका अर्थ अलग-अलग कॉलम में है।
+No words were found on this page.	इस पेज पर कोई शब्द नहीं मिला।
+No words were found. Each line needs Chinese characters, and can add pinyin and a meaning separated by tabs (Pleco format) or commas (CSV).	कोई शब्द नहीं मिला। प्रत्येक पंक्ति को चीनी वर्णों की आवश्यकता होती है, और पिनयिन और टैब (प्लेको प्रारूप) या अल्पविराम (सीएसवी) द्वारा अलग किए गए अर्थ को जोड़ सकती है।
+Not enough free space: these packs need {1}, and about {2} is free for this app. Free up space on the device, then try again.	पर्याप्त खाली स्थान नहीं: इन पैकों को {1} की आवश्यकता है, और इस ऐप के लिए {2} के बारे में मुफ्त है। डिवाइस पर खाली जगह, फिर से प्रयास करें।
+Not yet. Play the model and try again.	अभी नहीं। मॉडल खेलें और फिर से प्रयास करें।
+Nothing scheduled yet. Cards you study get a review date.	अभी तक कुछ भी निर्धारित नहीं है। आपके द्वारा अध्ययन किए जाने वाले कार्ड एक समीक्षा तिथि प्राप्त करें।
+Offline	ऑफलाइन
+Offline app	ऑफलाइन ऐप
+Old .doc files aren’t supported. Open it in Word, save it as .docx, then upload that.	पुरानी .doc फाइलें समर्थित नहीं हैं। इसे Word में खोलें, इसे .docx के रूप में सहेजें, फिर इसे अपलोड करें।
+Old short code: it doesn’t work on the new PC/CD version. Make a replacement (same number) if they ask.	पुराना शॉर्ट कोड: यह नए पीसी / सीडी संस्करण पर काम नहीं करता है। एक प्रतिस्थापन (एक ही नंबर) अगर वे पूछते हैं।
+On a computer, install this as an app with its own icon, then open it from your desktop, Start menu or Dock. You can upload PDF and Word files inside it, and Claude reads them.	कंप्यूटर पर, इसे अपने स्वयं के आइकन के साथ एक ऐप के रूप में स्थापित करें, फिर इसे अपने डेस्कटॉप, स्टार्ट मेनू या डॉक से खोलें। आप इसके अंदर पीडीएफ और वर्ड फाइलें अपलोड कर सकते हैं, और क्लाउड उन्हें पढ़ता है।
+On a computer, with no internet	एक कंप्यूटर पर, बिना इंटरनेट के
+On first start the voice packs set themselves up (about a minute, no internet used).	पहले शुरू में वॉयस पैक खुद को सेट करते हैं (लगभग एक मिनट, कोई इंटरनेट का उपयोग नहीं किया गया)।
+On iPhone the app now loads one translation direction at a time.	iPhone पर ऐप अब एक समय में एक अनुवाद दिशा लोड करता है।
+On iPhone the installed app keeps its own data, separate from Safari: sign in or create your account there, or move your decks with Download backup and Restore from backup.	आईफोन पर इंस्टॉल किया गया ऐप अपना डेटा रखता है, सफारी से अलग: साइन इन करें या अपना खाता वहां बनाएं, या अपने डेक को डाउनलोड बैकअप के साथ स्थानांतरित करें और बैकअप से पुनर्स्थापित करें।
+Open Owner view	ओपन मालिक का दृश्य
+Open Save & backup to store your changes and check they were written, or to download a backup file.	अपने परिवर्तनों को संग्रहीत करने और यह जांचने के लिए सहेजें और बैकअप खोलें कि वे लिखे गए थे, या बैकअप फ़ाइल डाउनलोड करने के लिए।
+Open code file	कोड फ़ाइल खोलें
+Open permissions	अनुमतियां खोलें
+Open the app to install it	इसे इंस्टॉल करने के लिए ऐप खोलें
+Owner key	मालिक कुंजी
+PC/CD version, product code #{1}{2} · Request ID {3}	पीसी/सीडी संस्करण, उत्पाद कोड #{1}{2} · अनुरोध आईडी {3}
+Page memory: {1}	पृष्ठ स्मृति: {1}
+Page text copied. Paste it anywhere, for example in the Words tab.	पृष्ठ पाठ कॉपी किया गया। इसे कहीं भी पेस्ट करें, उदाहरण के लिए शब्द टैब में।
+Passwords can’t be recovered, because nothing is stored online. You can erase an account on this device and start again. First download its backup file: after you create the account again, restore it in Settings, Save & backup and your decks and progress come back.	पासवर्ड पुनर्प्राप्त नहीं किया जा सकता है, क्योंकि कुछ भी ऑनलाइन संग्रहीत नहीं किया जाता है। आप इस डिवाइस पर एक खाते को मिटा सकते हैं और फिर से शुरू कर सकते हैं। पहले इसकी बैकअप फ़ाइल डाउनलोड करें: खाता फिर से बनाने के बाद, इसे सेटिंग्स में पुनर्स्थापित करें, सहेजें और बैकअप और अपने डेक और प्रगति वापस आ जाएं।
+Paste or type Chinese. Each word gets its pinyin and is coloured by what you know from your decks.	चीनी पेस्ट या टाइप करें। प्रत्येक शब्द को इसकी पिनयिन मिलती है और आप अपने डेक से जो जानते हैं उससे रंगीन होता है।
+Pause before the next word, seconds	अगले शब्द, सेकंड से पहले पाप करें
+Pause between Chinese and English, seconds	चीनी और अंग्रेजी के बीच पाप, सेकंड
+Pause between Chinese and English: {1} s	चीनी और अंग्रेजी के बीच का पास: {1} s
+Pen size: Medium	पेन का आकार: मध्यम
+Permission wasn’t given:	अनुमति नहीं दी गई थी:
+Pick	पिक करें
+Please give me a cup of tea.	कृपया मुझे एक कप चाय दें।
+Pleco file	प्लेको फ़ाइल
+Product codes (PC/CD)	उत्पाद कोड (पीसी/सीडी)
+Progress.dayLetter(v.day)))+`	प्रगति.dayLetter(v.day))))+`
+Pronunciation score {1}	उच्चारण स्कोर {1}
+Protect storage	भंडारण की रक्षा करें
+Questions and long speech translate better ({1}, once).	प्रश्न और लंबे भाषण बेहतर ({1}, एक बार) अनुवाद करते हैं।
+Read from the picture instead	इसके बजाय चित्र से पढ़ें
+Read from the picture of the page. Check it for mistakes before you use it.	पेज की तस्वीर से पढ़ें। इसका उपयोग करने से पहले गलतियों के लिए इसकी जांच करें।
+Read text from the picture	चित्र से पाठ पढ़ें
+Read your textbooks here, even offline. Add each book’s PDF once from your phone. It stays on this device only and is never uploaded. To copy text from a book, tap	अपनी पाठ्यपुस्तकों को यहां पढ़ें, यहां तक कि ऑफ़लाइन भी। अपने फोन से एक बार प्रत्येक पुस्तक के पीडीएफ जोड़ें। यह केवल इस डिवाइस पर रहता है और कभी अपलोड नहीं होता है। किसी पुस्तक से टेक्स्ट कॉपी करने के लिए, टैप करें
+Reading aloud is turned off for this page. Turn it on in the page’s Permissions menu.	इस पृष्ठ के लिए जोर से पढ़ना बंद है। इसे पृष्ठ के अनुमति मेनू में चालू करें।
+Reading the page…	पेज को पढ़ें-
+Reading the words in your file…	अपनी फ़ाइल में शब्दों को पढ़ें
+Record and score	रिकॉर्ड और स्कोर
+Repeat	दोहराएँ
+Replacement	प्रतिस्थापन
+Request ID (PC-XXXX-XXXX)	अनुरोध आईडी (पीसी-XXXX-XXXX)
+Row {1}	पंक्ति {1}
+Row {1} has a typo	पंक्ति {1} में एक टाइपो है
+Rows {1} have typos	पंक्तियों {1} में टाइपो होते हैं
+Run {1}: {2}×{3} photo, {4} lines, found in {5}, read in {6}, {7}% characters wrong, page tilt {8}°	{1}: {2}×{3} फोटो, {4} पंक्तियाँ, {5} में मिलीं, {6}, {7} वर्ण गलत, पृष्ठ झुकाव {8}° में पढ़ें
+SHA256SUMS.txt	SHA256SSUMS.txt
+Save a copy on this computer	इस कंप्यूटर पर एक कॉपी सहेजें
+Save code file	कोड फ़ाइल सहेजें
+Save deck	डेक सहेजें
+Save for offline	ऑफ़लाइन के लिए सहेजें
+Save my choice	मेरी पसंद को बचाएं
+Saved at {1} to {2}: {3} uploaded deck{4}, {5} written sentence{6}, and your place in every deck. Close and reopen the page to confirm it comes back.	{1} से {2}: {3} पर सहेजा गया डेक {4}, {5} लिखित वाक्य{6}, और हर डेक में आपका स्थान। यह पुष्टि करने के लिए पृष्ठ को बंद करें और फिर से खोलें।
+Saving failed: this view blocks browser storage. Use “Download backup” below, and “Restore from backup” after reopening.	बचत विफल: यह दृश्य ब्राउज़र भंडारण को अवरुद्ध करता है। नीचे “डाउनलोड बैकअप” का उपयोग करें, और फिर से खोलने के बाद "बैकअप से पुनर्स्थापित करें"।
+Saving to this computer	इस कंप्यूटर को सहेजना
+Say it couldn’t start:	कहते हैं कि यह शुरू नहीं हो सका:
+Say it listens with the offline speech pack (about 83 MB, downloaded once). Download it in Settings → Voice packs, then come back to this card.	कहें कि यह ऑफ़लाइन स्पीच पैक (लगभग 83 एमबी, एक बार डाउनलोड) के साथ सुनता है। इसे सेटिंग्स → वॉयस पैक में डाउनलोड करें, फिर इस कार्ड पर वापस आएं।
+Scoring needs Chrome, Edge or Safari. The mic meter still works for self-checking.	स्कोरिंग को क्रोम, एज या सफारी की जरूरत है। माइक मीटर अभी भी स्व-जांच के लिए काम करता है।
+Scoring needs an internet connection. Connect and try again.	स्कोरिंग को इंटरनेट कनेक्शन की आवश्यकता होती है। कनेक्ट करें और फिर से प्रयास करें।
+See you tomorrow, goodbye!	कल मिलते हैं, अलविदा!
+Selected text copied.	चयनित पाठ की प्रतिलिपि बनाई।
+Send it to Bikash, the app’s maker	इसे ऐप के निर्माता बिकाश को भेजें
+Send my progress to Bikash, the app’s maker	मेरी प्रगति को ऐप के निर्माता बिकाश को भेजें
+Sent only when you’re online. Never your words, notes, books or recordings.	केवल तभी जब आप ऑनलाइन हों। कभी भी आपके शब्द, नोट्स, किताबें या रिकॉर्डिंग न करें।
+Sentence patterns	सजा पैटर्न
+Sentence writing paused. {1} Open the Settings tab to continue.	सजा लेखन रुक गया। {1} जारी रखने के लिए सेटिंग्स टैब खोलें।
+Sharing	शेयरिंग
+Sharing settings	सेटिंग्स साझा करना
+Show it anyway	इसे वैसे भी दिखाएं
+Show my progress to other learners	अन्य शिक्षार्थियों को मेरी प्रगति दिखाएं
+Show the answer	उत्तर दिखाएँ
+Sign in to carry on where you left off.	जहां आपने छोड़ा था, वहां ले जाने के लिए साइन इन करें।
+Size	आकार
+Sorry, I’m late.	क्षमा करें, मुझे देर हो गई।
+Space flips.	अंतरिक्ष फ़्लिप करता है।
+Speak each Chinese reply automatically	प्रत्येक चीनी उत्तर स्वचालित रूप से बोलें
+Speech input is turned off for this page. Turn it on in the page’s Permissions menu.	इस पृष्ठ के लिए भाषण इनपुट बंद कर दिया गया है। इसे पृष्ठ के अनुमति मेनू में चालू करें।
+Speech input isn’t available for your account. Press Record again to try the microphone.	आपके खाते के लिए भाषण इनपुट उपलब्ध नहीं है। माइक्रोफ़ोन की कोशिश करने के लिए फिर से रिकॉर्ड दबाएं।
+Speech recognition (Chinese + English, with accurate Chinese)	भाषण मान्यता (चीनी + अंग्रेजी, सटीक चीनी के साथ)
+Speech recognition failed (	भाषण मान्यता विफल (
+Speech recognition is blocked here. Allow the microphone and try again.	यहां भाषण मान्यता अवरुद्ध है। माइक्रोफोन को अनुमति दें और फिर से प्रयास करें।
+Speech, translation and camera reading will then work with no internet. You can keep using the app.	भाषण, अनुवाद और कैमरा रीडिंग तब बिना इंटरनेट के काम करेंगे। आप ऐप का उपयोग करते रह सकते हैं।
+Speech: ready in {1}	भाषण: {1} में तैयार
+Speech: starting…	भाषण: शुरू...
+Speech: {1} s of audio recognised in {2} ({3}× faster than real time) heard: {4}	भाषण: {2} में पहचाने गए ऑडियो का {1} ({3} × वास्तविक समय से अधिक तेज़) सुना: {4}
+Start Fanyi 73.bat	फैनी 73.बैट शुरू करें
+Start over	शुरू करें
+Starter	स्टार्टर
+Stopped	रुक गया
+Stopped. Press Translate again to finish.	रुक गया। अंत करने के लिए फिर से अनुवाद करें दबाएं।
+Storage not protected	भंडारण संरक्षित नहीं है
+Storage protected	भंडारण संरक्षित
+Storage warning:	भंडारण चेतावनी:
+String(s).replace(/[&	स्ट्रिंग (एस)। प्रतिस्थापित (/[&
+Stroke order couldn’t load. Close and reopen the app, then try again.	स्ट्रोक का ऑर्डर लोड नहीं हो सका। ऐप को बंद करें और फिर से खोलें, फिर से प्रयास करें।
+Stroke order needs the Stroke pack, downloaded once (it then works with no internet). You can also get it in Settings → Voice packs.	स्ट्रोक ऑर्डर को स्ट्रोक पैक की आवश्यकता होती है, जिसे एक बार डाउनलोड किया जाता है (यह तब बिना इंटरनेट के काम करता है)। आप इसे सेटिंग्स → वॉयस पैक में भी प्राप्त कर सकते हैं।
+Stroke order works in the installed app or at avikbik.github.io/fanyi-73, not in this preview.	स्ट्रोक ऑर्डर इंस्टॉल किए गए ऐप में या avikbik.github.io/fanyi-73 पर काम करता है, इस पूर्वावलोकन में नहीं।
+Stroke {1} of {2} ✓	स्ट्रोक {1} का {2} ✓
+Study a few cards and your books show up here.	कुछ कार्ड का अध्ययन करें और आपकी किताबें यहां दिखाई दें।
+Tap Again on these, and they stay in Still learning.	इन पर फिर से टैप करें, और वे अभी भी सीखने में रहते हैं।
+Tap a book to see each lesson. Tap a lesson to open it in Cards.	प्रत्येक पाठ देखने के लिए एक पुस्तक पर टैप करें। कार्ड में इसे खोलने के लिए एक पाठ पर टैप करें।
+Tap again to erase	मिटाने के लिए फिर से टैप करें
+Tap the pieces in order. Wrong taps: {1}.	टुकड़ों को क्रम में टैप करें। गलत नल: {1}।
+Teacher Wang is very kind.	शिक्षक वांग बहुत दयालु हैं।
+Text	पाठ
+Thank you for your help.	आपकी मदद के लिए धन्यवाद।
+That Claude model isn’t available to your API key. Choose the other model in the Settings tab.	वह क्लाउड मॉडल आपकी एपीआई कुंजी के लिए उपलब्ध नहीं है। सेटिंग्स टैब में दूसरा मॉडल चुनें।
+That code isn’t right for this computer. Ask Bikash for a code with this computer’s Request ID.	यह कोड इस कंप्यूटर के लिए सही नहीं है। इस कंप्यूटर की अनुरोध आईडी के साथ एक कोड के लिए बीकाश पूछें।
+That doesn’t look like an Anthropic API key. It starts with sk-ant-.	यह एक मानवीय एपीआई कुंजी की तरह नहीं दिखता है। यह sk-ant के साथ शुरू होता है -।
+That file couldn’t be opened as a photo.	उस फाइल को फोटो के रूप में नहीं खोला जा सका।
+That file is too big to be a code file.	वह फ़ाइल कोड फ़ाइल होने के लिए बहुत बड़ी है।
+That name and password don’t match.	वह नाम और पासवर्ड मेल नहीं खाता है।
+That name is already used on this device.	इस डिवाइस पर पहले से ही इस नाम का इस्तेमाल किया गया है।
+The Owner view is on for this device (Settings → Owner).	मालिक का दृश्य इस उपकरण के लिए चालू है (सेटिंग → मालिक)।
+The PC/CD version asks for a code on first start and shows a Request ID (PC-XXXX-XXXX). Make a code for that Request ID and email it (or save it as a file for a USB stick). It works only on that computer. Only you can make codes: the PC/CD copy can check a code but can’t make one.	पीसी/सीडी संस्करण पहली शुरुआत में एक कोड के लिए पूछता है और एक अनुरोध आईडी (PC-XXXX-XXXX) दिखाता है। उस अनुरोध आईडी के लिए एक कोड बनाएं और इसे ईमेल करें (या इसे यूएसबी स्टिक के लिए फ़ाइल के रूप में सहेजें)। यह केवल उस कंप्यूटर पर काम करता है। केवल आप कोड बना सकते हैं: पीसी / सीडी कॉपी एक कोड की जांच कर सकती है लेकिन एक नहीं बना सकती है।
+The Pleco file couldn’t be saved here.	पीएलको फाइल को यहां सेव नहीं किया जा सका।
+The Stroke pack isn’t on this device yet. Download it in Settings → Voice packs.	स्ट्रोक पैक अभी तक इस डिवाइस पर नहीं है। इसे सेटिंग्स → वॉयस पैक में डाउनलोड करें।
+The backup couldn’t be saved here.	यहां बैकअप सेव नहीं किया जा सका।
+The book couldn’t be added. Try again.	किताब नहीं जोड़ी जा सकती। फिर से कोशिश करो।
+The browser couldn’t play this. Check your volume and that a Chinese voice is installed in your device’s speech settings.	ब्राउज़र इसे नहीं चला सका। अपनी मात्रा की जाँच करें और यह कि आपके डिवाइस की भाषण सेटिंग्स में एक चीनी आवाज स्थापित है।
+The camera couldn’t start. Use Choose photo instead.	कैमरा शुरू नहीं हो सका। इसके बजाय फोटो चुनें का उपयोग करें।
+The dictionary couldn’t be loaded.	शब्दकोश लोड नहीं किया जा सका।
+The dictionary download failed. Try again.	शब्दकोश डाउनलोड विफल रहा। फिर से कोशिश करो।
+The dictionary isn’t available here.	शब्दकोश यहां उपलब्ध नहीं है।
+The grammar drills couldn’t load. Connect to the internet once and reopen the app.	व्याकरण अभ्यास लोड नहीं हो सका। एक बार इंटरनेट से कनेक्ट करें और ऐप को फिर से खोलें।
+The key is saved only on this device, for this account, and is sent only to Anthropic. Anyone who can open this account on this device can use it.	कुंजी केवल इस उपकरण पर सहेजी जाती है, इस खाते के लिए, और केवल एंथ्रोपिक को भेजी जाती है। जो कोई भी इस डिवाइस पर इस अकाउंट को खोल सकता है, वह इसका इस्तेमाल कर सकता है।
+The microphone isn’t available in this view. Allow it in your browser’s site settings, or open the page in Chrome or Edge.	माइक्रोफोन इस दृश्य में उपलब्ध नहीं है। इसे अपने ब्राउज़र की साइट सेटिंग्स में अनुमति दें, या क्रोम या एज में पृष्ठ खोलें।
+The offline file couldn’t be created here.	ऑफलाइन फाइल यहां नहीं बनाई जा सकी।
+The offline interpreter works in the installed app or the web version at avikbik.github.io/fanyi-73, not in this preview.	ऑफ़लाइन दुभाषिया स्थापित ऐप या वेब संस्करण में काम करता है avikbik.github.io/fanyi-73, इस पूर्वावलोकन में नहीं।
+The offline packs download paused: {1} It carries on the next time you open the app, or in Settings → Voice packs.	ऑफ़लाइन पैक डाउनलोड रुक गया: {1} यह अगली बार जब आप ऐप खोलते हैं, या सेटिंग्स → वॉयस पैक में जारी करते हैं।
+The phone couldn’t read this aloud. Check your volume and that a Chinese voice is installed in your phone’s speech settings.	फोन को जोर से नहीं पढ़ पाया। अपनी मात्रा की जांच करें और यह कि आपके फोन की भाषण सेटिंग्स में एक चीनी आवाज स्थापित है।
+The reader stopped unexpectedly (the phone may be short of memory). Please try again.	पाठक अप्रत्याशित रूप से बंद हो गया (फोन मेमोरी की कमी हो सकती है)। कृपया फिर से प्रयास करें।
+The text of this page couldn’t be read.	इस पेज का टेक्स्ट नहीं पढ़ा जा सका।
+The translation took too long. Try again.	अनुवाद में बहुत अधिक समय लगा। फिर से कोशिश करो।
+The translator stopped working. Try again.	अनुवादक ने काम करना बंद कर दिया। फिर से कोशिश करो।
+The translator stopped. Restarting it…	अनुवादक बंद हो गया। इसे पुनरारंभ करें...
+The voice pack manager couldn’t load. Connect to the internet once and reopen the app.	वॉयस पैक मैनेजर लोड नहीं हो सका। एक बार इंटरनेट से कनेक्ट करें और ऐप को फिर से खोलें।
+The voice test couldn’t start:	आवाज परीक्षण शुरू नहीं हो सका:
+The weather is lovely today.	आज मौसम बहुत अच्छा है।
+The words, pinyin and meanings are read from its tables and saved as a deck you can study offline.	शब्द, पिनयिन और अर्थ इसकी तालिकाओं से पढ़े जाते हैं और एक डेक के रूप में सहेजे जाते हैं जिन्हें आप ऑफ़लाइन अध्ययन कर सकते हैं।
+The {1} most likely ran out of memory for this page. To help: close other apps and browser tabs, then choose	{1} सबसे अधिक संभावना इस पृष्ठ के लिए स्मृति से बाहर भाग गया। मदद करने के लिए: अन्य ऐप्स और ब्राउज़र टैब बंद करें, फिर चुनें
+Their code number, e.g. 7	उनका कोड नंबर, उदाहरण के लिए। 7
+There isn’t enough space on this device for that book.	उस पुस्तक के लिए इस उपकरण पर पर्याप्त जगह नहीं है।
+There’s no stroke order for {1} in the Stroke pack.	स्ट्रोक पैक में {1} के लिए कोई स्ट्रोक ऑर्डर नहीं है।
+These are your device’s own voices. They work offline when installed on the device. To add one: {1}	ये आपके डिवाइस की अपनी आवाजें हैं। डिवाइस पर इंस्टॉल होने पर वे ऑफ़लाइन काम करते हैं। एक जोड़ने के लिए: {1}
+This API key isn’t allowed to do that.	इस एपीआई कुंजी को ऐसा करने की अनुमति नहीं है।
+This PDF couldn’t be opened. It may be damaged or protected.	इस पीडीएफ को नहीं खोला जा सका। यह क्षतिग्रस्त या संरक्षित हो सकता है।
+This asks for file access. The app only writes one file, {1}.	यह फ़ाइल एक्सेस के लिए पूछता है। ऐप केवल एक फ़ाइल लिखता है, {1}।
+This book’s file is missing on this device. Remove it and add it again.	इस डिवाइस पर इस बुक की फाइल गायब है। इसे हटा दें और इसे फिर से जोड़ें।
+This browser blocked saving the account.	इस ब्राउज़र ने खाते को बचाने के लिए ब्लॉक कर दिया।
+This browser blocked saving. Your progress won’t be kept after you close the page.	इस ब्राउज़र ने बचत को अवरुद्ध कर दिया। आपके द्वारा पृष्ठ बंद करने के बाद आपकी प्रगति नहीं रखी जाएगी।
+This browser can’t keep books. Try Chrome.	यह ब्राउज़र किताबें नहीं रख सकता। क्रोम का प्रयास करें।
+This browser can’t play speech. Try Chrome, Edge or Safari.	यह ब्राउज़र भाषण नहीं खेल सकता है। क्रोम, एज या सफारी का प्रयास करें।
+This browser can’t protect passwords here. Open the app from its https address.	यह ब्राउज़र यहां पासवर्ड की सुरक्षा नहीं कर सकता है। इसके https पते से ऐप खोलें।
+This browser can’t use the camera here. Use Choose photo instead.	यह ब्राउज़र यहां कैमरे का उपयोग नहीं कर सकता है। इसके बजाय फोटो चुनें का उपयोग करें।
+This copy was published without permission and has been switched off. Please use the official app instead.	यह प्रति बिना अनुमति के प्रकाशित की गई थी और इसे बंद कर दिया गया है। इसके बजाय आधिकारिक ऐप का उपयोग करें।
+This file is too long to read in one go. Split it into smaller files.	यह फ़ाइल एक बार में पढ़ने के लिए बहुत लंबी है। इसे छोटी फ़ाइलों में विभाजित करें।
+This is {1}. Tap Start again to write it yourself.	यह {1} है। इसे स्वयं लिखने के लिए फिर से शुरू करें पर टैप करें।
+This list has no words.	इस सूची में कोई शब्द नहीं है।
+This page is a scanned picture, so it has no text inside it. The camera reader can read the words from the picture, on this device with no internet.	यह पृष्ठ एक स्कैन की गई तस्वीर है, इसलिए इसके अंदर कोई पाठ नहीं है। कैमरा रीडर तस्वीर से शब्दों को पढ़ सकता है, इस डिवाइस पर बिना इंटरनेट के।
+This phone is too slow for the accurate Chinese model while listening, so the fast one is used.	यह फोन सुनते समय सटीक चीनी मॉडल के लिए बहुत धीमा है, इसलिए तेजी से उपयोग किया जाता है।
+Tip: to copy only a few words, select them in the box, or press and hold on the page itself.	युक्ति: केवल कुछ शब्दों की प्रतिलिपि बनाने के लिए, उन्हें बॉक्स में चुनें, या पृष्ठ पर ही दबाकर रखें।
+To check tones, say only the	टोन की जांच करने के लिए, केवल कहें
+To practise again:	फिर से अभ्यास करने के लिए:
+Tones are checked when every syllable can be measured. Speak a little louder and slower.	टोन की जांच तब की जाती है जब हर शब्दांश को मापा जा सकता है। थोड़ा जोर से और धीमी गति से बोलें।
+Tones as numbers (ni3 hao3) or marks. 5 or nothing for the light tone.	संख्या (ni3 hao3) या अंक के रूप में टोन। 5 या प्रकाश टोन के लिए कुछ भी नहीं।
+Too many requests right now. Wait a minute, then try again.	अभी बहुत सारे अनुरोध। एक मिनट रुको, फिर फिर से प्रयास करें।
+Too many requests right now. Wait a moment and try again.	अभी बहुत सारे अनुरोध। एक पल रुको और फिर से कोशिश करो।
+Too much audio requested. Wait a moment and try again.	बहुत अधिक ऑडियो अनुरोध किया। एक पल रुको और फिर से कोशिश करो।
+Trace {1} stroke by stroke: {2} stroke{3}.	स्ट्रोक से ट्रेस {1} स्ट्रोक: {2} स्ट्रोक{3}।
+Traced	ट्रेस्ड
+Translating	अनुवाद
+Translation took too long and was stopped. Please press Translate again.	अनुवाद में बहुत समय लगा और उसे रोक दिया गया। कृपया फिर से अनुवाद करें दबाएं।
+Translation {1} run {2}: {3} {4} → {5}	अनुवाद {1} चल {2}: {3} {4} → {5}
+Translation {1}: ready in {2}	अनुवाद {1}: {2} में तैयार
+Translation {1}: starting…	अनुवाद {1}: शुरू...
+Turn it off here	इसे यहाँ बंद करें
+Type the 6 rows of your product code.	अपने उत्पाद कोड की 6 पंक्तियों को टाइप करें।
+Type the Request ID from their email. It looks like PC-7F3A-91C2.	उनके ईमेल से अनुरोध आईडी टाइप करें। यह PC-7F3A-91C2 जैसा दिखता है।
+Type their name.	उनका नाम टाइप करें।
+Unknown pack	अज्ञात पैक
+Unlock	अनलॉक करें
+Up to	तक
+Use at least 4 characters for the password.	पासवर्ड के लिए कम से कम 4 वर्णों का उपयोग करें।
+Voice test:	आवाज परीक्षण:
+Waiting for another download in Settings → Voice packs to finish…	सेटिंग्स में एक और डाउनलोड के लिए प्रतीक्षा → समाप्त करने के लिए आवाज पैक...
+Watch and Trace show the answer. Flip the card first, or test yourself with Write.	देखें और ट्रेस जवाब दिखाएं। पहले कार्ड को फ्लिप करें, या लिखें के साथ खुद का परीक्षण करें।
+We’re going to Beijing tomorrow.	हम कल बीजिंग जा रहे हैं।
+Windows PC	विंडोज पीसी
+Windows installer (.exe)	विंडोज इंस्टॉलर (.exe)
+Windows: double-click	विंडोज: डबल-क्लिक करें
+Without installing (.zip)	स्थापित किए बिना (.zip)
+Without installing, or on Mac or Linux: unzip the .zip, then double-click	स्थापित किए बिना, या मैक या लिनक्स पर: .zip को अनज़िप करें, फिर डबल-क्लिक करें
+Write sentences for {1}	{1} के लिए वाक्य लिखें
+Write {1} from memory: {2} stroke{3}. Each stroke is checked.	स्मृति से {1} लिखें: {2} स्ट्रोक{3}। प्रत्येक स्ट्रोक की जाँच की जाती है।
+Writing area. Write the characters with your finger, a stylus or the mouse.	लेखन क्षेत्र। पात्रों को अपनी उंगली, स्टाइलस या माउस से लिखें।
+Written	लिखित
+XXXXX XXXXX XXXXX XXXX	XXXXX XXXXX XXXXX XXXXX XXXX
+You are in the installed desktop app. Allow it to keep a copy of your words in a folder on this computer, so they come back even if the browser clears its storage.	आप इंस्टॉल किए गए डेस्कटॉप ऐप में हैं। इसे इस कंप्यूटर पर एक फ़ोल्डर में अपने शब्दों की एक प्रति रखने की अनुमति दें, इसलिए वे वापस आते हैं, भले ही ब्राउज़र उसके भंडारण को साफ़ कर दे।
+You can change this any time in Settings → Sharing. The app works fully offline either way.	आप इसे किसी भी समय सेटिंग्स → शेयरिंग में बदल सकते हैं। ऐप किसी भी तरह से पूरी तरह से ऑफ़लाइन काम करता है।
+You're on mobile data. Download now, or wait for Wi-Fi?	आप मोबाइल डेटा पर हैं। अभी डाउनलोड करें, या वाई-फाई की प्रतीक्षा करें?
+Your Anthropic account is out of credit. Add credit at console.anthropic.com, then try again.	आपका एंथ्रोपिक खाता क्रेडिट से बाहर है। console.anthropic.com पर क्रेडिट जोड़ें, फिर फिर से प्रयास करें।
+Your Fanyi 73 product code	आपका Fanyi 73 उत्पाद कोड
+Your Request ID:	आपका अनुरोध आईडी:
+Your account and progress on this phone carry over.	इस फोन पर आपका खाता और प्रगति आगे बढ़ जाती है।
+Your answers from today on show up here, day by day.	आज से आपके उत्तर यहां दिखाई देते हैं, दिन-ब-दिन।
+Your code has 6 rows. Type each row in its own box. Spaces and small letters are fine.	आपके कोड में 6 पंक्तियाँ हैं। प्रत्येक पंक्ति को अपने स्वयं के बॉक्स में टाइप करें। रिक्त स्थान और छोटे अक्षर ठीक हैं।
+Your decks	आपके डेक
+Your decks and progress will be saved under it.	आपके डेक और प्रगति इसके नीचे सहेजी जाएगी।
+Your decks, progress and settings are kept under this account on this device.	इस डिवाइस पर इस खाते के तहत आपके डेक, प्रगति और सेटिंग्स रखी जाती हैं।
+Your name and summary appear in “Learners this week”.	आपका नाम और सारांश “इस सप्ताह लर्नर्स” में दिखाई देता है।
+Your name, streak, cards known and lesson in “Learners this week”.	आपका नाम, लकीर, कार्ड ज्ञात और “इस सप्ताह सीखने वालों” में पाठ।
+Your own decks are still used.	आपके अपने डेक अभी भी उपयोग किए जाते हैं।
+Your sentence	आपका वाक्य
+Your session expired. Reload the page and sign in again.	आपका सत्र समाप्त हो गया। पृष्ठ को पुनः लोड करें और फिर से साइन इन करें।
+Your shared data was deleted from the hubs. Turn sharing on again any time.	आपका साझा डेटा हब से हटा दिया गया था। किसी भी समय फिर से साझा करें।
+You’re in Vivo Browser. For the most reliable offline app, open	आप वीवो ब्राउज़र में हैं। सबसे विश्वसनीय ऑफ़लाइन ऐप के लिए, खोलें
+You’re offline. Connect to the internet and try again.	आप ऑफ़लाइन हैं। इंटरनेट से कनेक्ट करें और फिर से प्रयास करें।
+You’re offline. {1}	आप ऑफ़लाइन हैं। {1}
+You’re studying as a guest. Sign in, or create an account, to keep your own decks and progress separate from anyone else using this device.	आप एक अतिथि के रूप में अध्ययन कर रहे हैं। साइन इन करें, या एक खाता बनाएं, इस डिवाइस का उपयोग करके अपने स्वयं के डेक और प्रगति को किसी और से अलग रखने के लिए।
+You’ve reached your Claude usage limit. Try again later.	आप अपने क्लाउड उपयोग सीमा तक पहुंच गए हैं। बाद में फिर से प्रयास करें।
+\n'+m.outerHTML+'\n	\n'+m.outerHTML+'\n
+` + (C.crop ? `	` + (C.C.C.C. `
+`).join('') + '	`) में शामिल हों ('') + '
+`).join('')) + '	`) में शामिल हों ('') + '
+and install it from there: Chrome keeps the app’s saved data safer. Your data in this browser stays here, so move it with Save → Download backup, then Restore from backup in Chrome.	और इसे वहां से इंस्टॉल करें: क्रोम ऐप के सहेजे गए डेटा को सुरक्षित रखता है। इस ब्राउज़र में आपका डेटा यहां रहता है, इसलिए इसे Save → बैकअप डाउनलोड करें, फिर Chrome में बैकअप से पुनर्स्थापित करें।
+button (the square with an arrow), scroll down, tap	बटन (एक तीर के साथ वर्ग), नीचे स्क्रॉल करें, टैप करें
+cards known	कार्ड ज्ञात
+certutil -hashfile Fanyi73-Setup.exe SHA256	certutil -hashfile Fanyi73-Setup.exe SHA256
+day{1} in a row	दिन {1} एक पंक्ति में
+downloads a deck for Pleco: in Pleco, open Flashcards → Import Cards and choose the file.	Pleco के लिए एक डेक डाउनलोड करता है: Pleco में, फ्लैशकार्ड खोलें → कार्ड आयात करें और फ़ाइल चुनें।
+due today ·	आज के कारण ·
+e.g. ni3 hao3	जैसे ni3 hao3
+i?Progress.dayName(td+i):'Today'),'due'):'	i?Progress.dayName(td + i):'टुडे'),'ड्यू'): ''
+instead of Auto, so only one translation model is loaded.{1}{2}	ऑटो के बजाय, इसलिए केवल एक अनुवाद मॉडल लोड किया जाता है।{1}{2}
+l.conf	एल। कॉनफ
+menu, then	मेनू, फिर
+none found	कोई नहीं मिला
+now - r.last	अब - आर. अंतिम
+on GitHub with its address.	अपने पते के साथ GitHub पर।
+opened {1} time{2} · first {3} · last {4}{5}	खोला {1} समय{2} · पहला {3} · अंतिम {4}{5}
+product code	उत्पाद कोड
+right this week	इस सप्ताह सही
+s.split(/(?	s.split(/(?
+sh start-linux-mac.sh	श स्टार्ट-लिनक्स-मैक.श
+sk-ant-…	स्क-एंट-...
+t.han?`	टी. हैन?`
+tmin && best	टीमिन और सबसे अच्छा
+while reading, or press and hold on the page.	पढ़ते समय, या पृष्ठ पर दबाकर रखें।
+with your name and Request ID.	अपने नाम और अनुरोध आईडी के साथ।
+x.gap?(fillWith?`	x.gap?(भरना?`
+{1} (traditional: {2})	{1} (पारंपरिक: {2})
+{1} English → Chinese	{1} अंग्रेजी → चीनी
+{1} For Voice reply offline, install one: {2}	{1} वॉयस उत्तर ऑफ़लाइन के लिए, एक स्थापित करें: {2}
+{1} Sentences written so far are saved.	{1} अब तक लिखे गए वयों की बचत होती है।
+{1} To hear Chinese offline, install one: {2}	{1} चीनी ऑफ़लाइन सुनने के लिए, एक स्थापित करें: {2}
+{1} cards, {2} with example sentences	{1} कार्ड, {2} उदाहरण वाक्यों के साथ
+{1} code #{2}{3} · {4}	{1} कोड #{2}{3} · {4}
+{1} didn’t download completely. Try again.	{1} पूरी तरह से डाउनलोड नहीं हुआ। फिर से कोशिश करो।
+{1} didn’t pass its check. Try again.	{1} ने अपना चेक पास नहीं किया। फिर से कोशिश करो।
+{1} entries found.	{1} प्रविष्टियां मिलीं।
+{1} has nothing saved yet, so there is nothing to back up.	{1} अभी तक कुछ भी सहेजा नहीं गया है, इसलिए बैकअप लेने के लिए कुछ भी नहीं है।
+{1} highlighted	{1} हाइलाइट किया गया
+{1} known · {2} learning · {3} new	{1} ज्ञात · {2} सीखना · {3} नया
+{1} listening	{1} सुनना
+{1} of {2}	{1} का {2}
+{1}: {2} stroke{3}. Tap Replay to watch again, or try Trace.	{1}: {2} स्ट्रोक{3}। फिर से देखने के लिए रीप्ले पर टैप करें, या ट्रेस आज़माएं।
+{1}Only people who chose to share are listed. {2}	{1}केवल साझा करने के लिए चुने गए लोग सूचीबद्ध हैं। {2}
+{1}{2} The small text shows when the card comes back.	{1}{2} छोटा पाठ दिखाता है जब कार्ड वापस आता है।
+© Bikash Thapa. All rights reserved.	© बिकाशा थापा। सभी अधिकार सुरक्षित हैं।
+▶ Listen	▶ सुनो
+✉ Email it	✉ इसे ईमेल करें
+✉ Request a code	✉ एक कोड का अनुरोध करें
+✓ Right.	✓ सही।
+✓ Unlocked	✓ अनलॉक किया गया
+✗ Put together with {1} wrong tap{2}.	✗ {1} गलत टैप{2} के साथ एक साथ रखें।
+✗ typo	✗ टाइपो
+中文 → EN	中文 → EN
+🐢 Slower	🐢 धीमी गति से
+🔊 English	🔊 अंग्रेज़ी
+🔊 Speaking…	🔊 बोलना...
+🔊 Voice reply	🔊 आवाज उत्तर
+🔊 Voice reply (last sentence)	🔊 आवाज उत्तर (अंतिम वाक्य)
