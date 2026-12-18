@@ -162,6 +162,7 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await page.click('#tab-cards');
     await page.selectOption('#deckSel', 'starter');
     const td = await today(page);
+    await page.evaluate(() => { S.rv.wx = 0; save(); }); // word exercises off here: they have their own test below
 
     // Answering in All cards schedules the cards, as before boxes still move
     await answer(page, 'good'); await answer(page, 'good'); await answer(page, 'again');
@@ -249,3 +250,90 @@ for (const [label, opts] of [['desktop Chrome', { viewport: { width: 1280, heigh
     await ctx.close();
   });
 }
+
+const WX = require('../app/wordex.js');
+test('Word exercises: fill the gap uses the card\'s own sentence and 3 other words; put in order cuts it into words', () => {
+  const words = new Set(['我', '每天', '早上', '锻炼', '身体', '你', '想', '吃', '西药', '还是', '中药']);
+  assert.deepEqual(WX.segment('我每天早上锻炼身体。', w => words.has(w)), ['我', '每天', '早上', '锻炼', '身体。'], 'punctuation stays with the word before it');
+  const q = WX.gapQ('西药', '你想吃西药还是中药？', [['嗓子', '中药', '西药', '衣服'], ['医院', '苹果', '香蕉']], WX.rng('a'), []);
+  assert.equal(q.before + '_' + q.after, '你想吃_还是中药？');
+  assert.equal(q.options.length, 4); assert.ok(q.options.includes('西药'));
+  assert.ok(!q.options.includes('中药'), 'a word already in the sentence is never a wrong choice');
+  const wrongs = q.options.filter(o => o !== '西药');
+  assert.ok(wrongs.includes('嗓子') && wrongs.includes('衣服') && ['医院', '苹果', '香蕉'].some(x => wrongs.includes(x)), 'same lesson first, then the same book: ' + wrongs);
+  const q2 = WX.gapQ('西药', '你想吃西药还是中药？', [['嗓子', '衣服', '医院', '香蕉']], WX.rng('a'), ['嗓子']);
+  assert.ok(!q2.options.includes('嗓子'), 'a choice the learner said also fits is never offered again');
+  assert.equal(WX.gapQ('由……组成', '我们班由十个人组成。', [['a', 'b', 'c']], WX.rng('a')), null, 'split words are not gapped');
+  assert.equal(WX.gapQ('西药', '你想吃中药？', [['嗓子', '衣服', '医院']], WX.rng('a')), null, 'word not in its sentence: no gap');
+  const o = WX.orderQ('我每天早上锻炼身体。', w => words.has(w), WX.rng('b'));
+  assert.notDeepEqual(o.tiles.map(t => t.p), o.pieces, 'mixed up');
+  const right = o.pieces.map(p => o.tiles.findIndex((t, i) => t.p === p && !o.placed.includes(i)));
+  assert.equal(WX.tap(o, right[1]), 'no'); assert.equal(o.mistakes, 1);
+  right.forEach((i, n) => assert.equal(WX.tap(o, i), n === right.length - 1 ? 'done' : 'ok'));
+  assert.ok(WX.orderOK(o), 'one wrong tap is forgiven');
+  // Off / Some / Most
+  const count = lv => { let n = 0; for (let i = 0; i < 3000; i++) if (WX.kind('k' + i, lv)) n++; return n; };
+  assert.equal(count(0), 0); assert.ok(Math.abs(count(1) - 1000) < 120, String(count(1))); assert.ok(Math.abs(count(2) - 2000) < 120, String(count(2)));
+  assert.equal(WX.kind('k1', 2, { gap: true, order: false }) || 'gap', 'gap');
+});
+
+test('Word exercises in the Daily review screen: right = Got it, wrong = Again, "My answer also fits", setting, Hindi strings', async () => {
+  const { ctx, page, errors } = await setup({ viewport: { width: 412, height: 900 } });
+  await page.click('#tab-cards');
+  // NPCR Lesson 12: every card answered right once and due today; exercises on "Most"
+  const ids = await page.evaluate(() => { const td = Review.dayNum(), ids = BUILTIN.npcr.cards.filter(c => c[6] === 'Lesson 12').map(c => c[7]);
+    for (const id of ids) S.srs[id] = { d: td, i: 2, e: 250, r: 1, l: 0, s: 2, f: 5, lr: td - 2 };
+    S.rv.books = ['npcr']; S.rv.perDay = 0; S.rv.wx = 2; save(); return ids; });
+  await page.click('[data-f="review"]');
+  await page.click('#rvSet summary');
+  assert.equal(await page.evaluate(() => document.getElementById('rvWX').value), '2');
+  await page.click('[data-a="rv-start"]');
+  let seen = { gap: 0, order: 0, card: 0 }, fits = false, wrong = false;
+  for (let n = 0; n < ids.length + 6 && await page.$('#rvLeft'); n++) {
+    const q = await page.evaluate(() => WX.q && !flipped ? { type: WX.q.type, right: WX.q.right, options: WX.q.options, pieces: WX.q.pieces, tiles: WX.q.tiles && WX.q.tiles.map(t => t.p), id: rvCard()[7] } : null);
+    if (!q) { seen.card++; await page.click('[data-a="flip"] >> nth=0'); await page.click('[data-a="rv-good"]'); continue; }
+    seen[q.type]++;
+    if (q.type === 'gap') {
+      assert.equal(await page.textContent('.gdtype'), 'Fill the gap');
+      const sent = await page.evaluate(() => sentOf(rvCard())[0]);
+      assert.equal(await page.evaluate(() => document.querySelector('#wxBox .gdq').textContent.replace(/\u00a0/g, '')), sent.replace(q.right, ''), 'the card\'s own sentence with its word taken out');
+      if (!fits) { // pick a wrong one, then say it also fits
+        const bad = q.options.findIndex(o => o !== q.right);
+        await page.click(`[data-a="wx-opt"][data-i="${bad}"]`);
+        assert.match(await page.textContent('#wxRes'), /You picked/);
+        await page.click('[data-a="wx-fits"]');
+        assert.deepEqual(await page.evaluate(id => S.wxDrop[id], q.id), [q.options[bad]]);
+        assert.ok(await page.evaluate(id => S.srs[id].d > Review.dayNum(), q.id), 'also fits = Got it');
+        fits = true; continue;
+      }
+      if (!wrong) {
+        await page.click(`[data-a="wx-opt"][data-i="${q.options.findIndex(o => o !== q.right)}"]`);
+        assert.match(await page.textContent('#wxNext'), /comes back today/);
+        await page.click('[data-a="wx-next"]');
+        assert.ok(await page.evaluate(id => S.srs[id].d === Review.dayNum() && S.rv.q.ids.slice(S.rv.q.pos).includes(id), q.id), 'wrong = Again: back later today');
+        wrong = true; continue;
+      }
+      await page.keyboard.press(String(q.options.indexOf(q.right) + 1));
+    } else {
+      assert.equal(await page.textContent('.gdtype'), 'Put in order');
+      const used = [];
+      for (const p of q.pieces) { const i = q.tiles.findIndex((t, k) => t === p && !used.includes(k)); used.push(i); await page.click(`[data-a="wx-tile"][data-i="${i}"]`); }
+    }
+    assert.match(await page.textContent('#wxRes'), /✓ Right/);
+    await page.keyboard.press('Enter');
+    assert.ok(await page.evaluate(id => S.srs[id].d > Review.dayNum(), q.id), 'right = Got it');
+  }
+  assert.ok(seen.gap >= 2 && seen.order >= 1 && seen.card >= 1, JSON.stringify(seen));
+  assert.match(await page.textContent('#rvCount'), /Done for today/);
+  // Setting: Off means plain cards again
+  if (!(await page.evaluate(() => document.getElementById('rvSet').open))) await page.click('#rvSet summary');
+  await page.selectOption('#rvWX', '0');
+  assert.equal(await page.evaluate(() => S.rv.wx), 0);
+  assert.equal(await page.isDisabled('#rvWXg'), true);
+  // Every new English line on these screens has its Hindi
+  const missing = await page.evaluate(async () => { await new Promise(r => { const s = document.createElement('script'); s.src = 'hindi-ui.js'; s.onload = r; document.head.appendChild(s); });
+    const m = new Map(HI_UI); return ['Fill the gap', 'Put in order', 'Pick the word that fits.', 'Tap the words in order.', 'My answer also fits', 'Word exercises in review', 'Some (about 1 in 3 cards)', 'Most (about 2 in 3 cards)'].filter(x => !m.has(x)); });
+  assert.deepEqual(missing, []);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

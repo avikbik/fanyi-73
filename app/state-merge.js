@@ -77,6 +77,8 @@
     }
     // Grammar drills: how far each grammar point has got.
     if (from.gdn) { const g = into.gdn = obj(into.gdn); for (const k in obj(from.gdn)) g[k] = Math.max(g[k] || 0, from.gdn[k] | 0); }
+    // Word exercises: wrong choices the learner said also fit, from both copies.
+    if (from.wxDrop) { const w = into.wxDrop = obj(into.wxDrop); for (const k in obj(from.wxDrop)) if (Array.isArray(from.wxDrop[k])) w[k] = [...new Set([...(Array.isArray(w[k]) ? w[k] : []), ...from.wxDrop[k]])]; }
     if (Array.isArray(from.pending)) into.pending = [...new Set([...(into.pending || []), ...from.pending])].filter(id => !gone[id]);
     // Anything else only the other copy has (settings added by a newer version of the app).
     for (const k in from) if (into[k] === undefined) into[k] = from[k];

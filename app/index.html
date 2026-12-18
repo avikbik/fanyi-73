@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><script src="hindi.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="wordex.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><script src="hindi.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <link href="fonts/noto-sans-devanagari.css" rel="stylesheet">
@@ -2060,7 +2060,7 @@ function rvCard(){if(!rvLive())return null;const f=rvFind(S.rv.q.ids[S.rv.q.pos]
 function rvStart(){
   const td=Review.dayNum(),{due,fresh}=Review.buildQueue(rvDecks(),rvKeys(),SRS(),td,rvNewLeft());
   if(DIR()==='gr'){GD.q=null;GD.res=null;GD.sum=false}
-  S.rv.q={day:td,dir:DIR(),ids:due.concat(fresh),pos:0};flipped=false;save();render();
+  S.rv.q={day:td,dir:DIR(),ids:due.concat(fresh),pos:0};WX={key:null,q:null,res:null};flipped=false;save();render();
 }
 function rvAnswer(ans){
   const c=rvCard();if(!c)return;
@@ -2070,8 +2070,68 @@ function rvAnswer(ans){
   if(wasNew)rvNewAdd(td);
   if(ans==='again')S.rv.q.ids.push(id); /* comes back later in this session */
   if(DIR()==='gr'){GD.q=null;GD.res=null}
-  S.rv.q.pos++;Review.markDay(S.rv,td);flipped=false;save();render();
+  S.rv.q.pos++;WX={key:null,q:null,res:null};Review.markDay(S.rv,td);flipped=false;save();render();
 }
+/* ---------- Word exercises in the Daily review (app/wordex.js) ---------- */
+// A card you got right last time sometimes comes back as "Fill the gap" or "Put in order", made from its own example
+// sentence. Right = Got it; wrong or "I don't know" = Again. Settings: Off / Some / Most (S.rv.wx), kinds (S.rv.wxk).
+let WX={key:null,q:null,res:null},WXW=null;
+const wxLevel=()=>S.rv.wx==null?1:Math.max(0,Math.min(2,S.rv.wx|0));
+const wxKinds=()=>Object.assign({gap:true,order:true},S.rv.wxk||{});
+function wxIsWord(w){
+  const ds=allDecks(),n=Object.keys(ds).length;
+  if(!WXW||WXW.n!==n){const set=new Set();for(const k in ds)for(const c of ds[k].cards){const v=WordEx.core(c[0]);if(v)set.add(v)}WXW={n,set}}
+  return WXW.set.has(w)||!!(CED.map&&CED.map.has(w));
+}
+function wxFor(f,s){
+  if(!window.WordEx||DIR()==='gr'||DIR()==='ls'||!s||!(s.r>0)||GDBOOKS.includes(f.k))return null;
+  const q=S.rv.q,c=f.c,key=q.day+'|'+(q.dir||'zh')+'|'+q.pos+'|'+c[7];
+  if(WX.key===key)return WX.q;
+  WX={key,q:null,res:null};
+  const pref=WordEx.kind(key,wxLevel(),wxKinds()),st=sentOf(c);
+  if(pref&&st&&st[0]){
+    const d=allDecks()[f.k],other=d?d.cards.filter(x=>x[7]!==c[7]):[];
+    WX.q=WordEx.make(pref,{seed:key,word:c[0],sent:st[0],pools:[other.filter(x=>x[6]===c[6]).map(x=>x[0]),other.map(x=>x[0])],isWord:wxIsWord,kinds:wxKinds(),drop:(S.wxDrop||{})[c[7]]});
+  }
+  return WX.q;
+}
+// The sentence's meaning: the checked Hindi in the Hindi app, else the English.
+function wxMeanText(c,st){const h=hiCard(c);return h&&h.s&&st[2]===c[5]?h.s:st[2]||''}
+const wxMean=(c,st)=>`<p class="gden hi-keep"${hiCard(c)?' lang="hi"':''}>${esc(wxMeanText(c,st))}</p>`;
+function wxTiles(q){return`<div class="gdans" aria-label="Your sentence">${q.placed.map(k=>`<span class="gdtile on hz">${esc(q.tiles[k].p)}</span>`).join('')}</div><div class="gdtiles">${q.tiles.map((t,i)=>{const u=q.placed.includes(i);return`<button class="gdtile hz${u?' used':''}" lang="zh-CN" data-a="wx-tile" data-i="${i}"${u?' disabled':''}>${esc(t.p)}</button>`}).join('')}</div>`}
+function wxFront(c,st){
+  const q=WX.q;let h=`<div class="gdbox wxbox" id="wxBox"><span class="gdtype">${q.type==='gap'?'Fill the gap':'Put in order'}</span>`;
+  if(q.type==='gap')h+=`<p class="gdq hz" lang="zh-CN">${esc(q.before)}<span class="gap">&nbsp;</span>${esc(q.after)}</p>${wxMean(c,st)}<div class="gdopts">${q.options.map((o,i)=>`<button class="gdopt hz" lang="zh-CN" data-a="wx-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="hint">Pick the word that fits.</p>`;
+  else h+=`${wxMean(c,st)}${wxTiles(q)}<p class="hint" id="wxHint">Tap the words in order.${q.mistakes?` Wrong taps: ${q.mistakes}.`:''}</p>`;
+  return h+`<div class="row"><button class="link" data-a="wx-give">I don’t know: show the answer</button></div></div>`;
+}
+function wxBack(c,st,s,td){
+  const q=WX.q,r=WX.res||{gaveUp:true},ok=!!r.ok;
+  const T=(en,hi)=>hiOn()?hi:en; /* the result box keeps card text, so the Hindi app's menu swap leaves it alone: Hindi here */
+  const head=ok?(q.type==='order'&&r.taps?T('✓ Right (1 wrong tap).','✓ सही (1 गलत टैप)।'):T('✓ Right.','✓ सही।')):r.gaveUp?T('Here is the answer:','यह रहा उत्तर:'):q.type==='order'?T(`✗ Put together with ${r.taps} wrong taps.`,`✗ ${r.taps} गलत टैप के साथ जोड़ा।`):T(`✗ You picked <span class="hz">${esc(r.picked)}</span>.`,`✗ आपने <span class="hz">${esc(r.picked)}</span> चुना।`);
+  const full=q.type==='gap'?`${esc(q.before)}<b class="gdhl">${esc(q.word)}</b>${esc(q.after)}`:esc(st[0]);
+  const p=Review.preview(s,td,rvRet()),ans=ok?'good':'again';
+  return`<div class="gdbox wxbox"><span class="gdtype">${q.type==='gap'?'Fill the gap':'Put in order'}</span><div class="gdres ${ok?'ok':'bad'}" id="wxRes"><p><b>${head}</b></p><p class="hz gdzh" lang="zh-CN">${full}</p><p class="gdpy">${pyHTML(st[1]||'')}</p><p>${esc(wxMeanText(c,st))}</p></div></div>
+  <p class="mid hz" style="${midFS(c[0])}">${esc(c[0])}</p><p class="py">${pyHTML(c[1])}</p>${meanHTML(c)}
+  <div class="row"><button class="btn" data-a="listen">Word</button><button class="btn" data-a="listen-s">Sentence</button></div>
+  <div class="row rvans">${!ok&&r.picked?`<button class="btn" data-a="wx-fits">My answer also fits</button>`:''}<button class="btn primary" data-a="wx-next" id="wxNext">Next ›<small class="noi18n">${ok?(p.good===1?T('comes back tomorrow','कल फिर आएगा'):T('comes back in '+Review.gapText(p.good),Review.gapText(p.good).replace(/(\d+) days?/,'$1 दिन').replace(/(\d+) weeks?/,'$1 हफ़्ते').replace(/(\d+) months?/,'$1 महीने').replace('1 year','1 साल')+' बाद फिर आएगा')):T('comes back today','आज फिर आएगा')}</small></button></div>`;
+}
+function wxPick(i){const q=WX.q;if(!q||q.type!=='gap'||flipped||WX.res)return;const o=q.options[i];if(o==null)return;WX.res={ok:o===q.right,picked:o};flipped=true;render()}
+function wxTap(i,btn){
+  const q=WX.q;if(!q||q.type!=='order'||flipped||WX.res)return;
+  const r=WordEx.tap(q,i);
+  if(r==='no'){if(btn){btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake')}const h=$('wxHint');if(h)h.textContent=`Tap the words in order. Wrong taps: ${q.mistakes}.`;return}
+  if(r==='done'){WX.res={ok:WordEx.orderOK(q),taps:q.mistakes};flipped=true}
+  render();
+}
+function wxGive(){if(!WX.q||flipped)return;WX.res={ok:false,gaveUp:true};flipped=true;render()}
+function wxNext(fits){
+  const c=rvCard();if(!c||!WX.q||!flipped)return;
+  const r=WX.res||{ok:false};
+  if(fits&&r.picked){const d=S.wxDrop||(S.wxDrop={}),l=d[c[7]]||(d[c[7]]=[]);if(!l.includes(r.picked))l.push(r.picked)}
+  rvAnswer(fits||r.ok?'good':'again');
+}
+const wxLive=()=>!!(S.ui.review&&rvLive()&&WX.q&&WX.key&&WX.key.endsWith('|'+S.rv.q.pos+'|'+S.rv.q.ids[S.rv.q.pos]));
 const rvPl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 // How much to remember: the chance (85%, 90% or 95%) of still knowing a card on its review day. Higher = more reviews.
 const RETS=[0.85,0.9,0.95],rvRet=()=>RETS.includes(S.rv.ret)?S.rv.ret:Review.RETENTION;
@@ -2081,6 +2141,9 @@ function rvSettings(){
   <label class="rvl">New ${rvNoun()}s a day <select id="rvNew">${[0,5,10,15,20,30,50].map(v=>`<option value="${v}"${v===(S.rv.perDay|0)?' selected':''}>${v}</option>`).join('')}</select></label>
   <label class="rvl"><input type="checkbox" id="rvHE"${S.rv.he?' checked':''}> Show Hard and Easy buttons too</label>
   <label class="rvl">How much to remember <select id="rvRet">${RETS.map(v=>`<option value="${v}"${v===rvRet()?' selected':''}>${Math.round(v*100)}%${v===0.85?' (fewer reviews)':v===0.95?' (more reviews)':''}</option>`).join('')}</select></label>
+  ${DIR()==='gr'?'':`<label class="rvl">Word exercises in review <select id="rvWX">${[['0','Off'],['1','Some (about 1 in 3 cards)'],['2','Most (about 2 in 3 cards)']].map(([v,l])=>`<option value="${v}"${+v===wxLevel()?' selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="rvbooks"><label class="rvl"><input type="checkbox" id="rvWXg"${wxKinds().gap?' checked':''}${wxLevel()?'':' disabled'}> Fill the gap</label><label class="rvl"><input type="checkbox" id="rvWXo"${wxKinds().order?' checked':''}${wxLevel()?'':' disabled'}> Put in order</label></div>
+  <p class="hint" style="margin:2px 0 4px">Cards you got right last time sometimes come back as an exercise made from their own example sentence. If a wrong choice also fits, tap “My answer also fits” and it won’t be offered again.</p>`}
   <p class="hint" style="margin:10px 0 4px">${DIR()==='gr'?'Grammar books in the daily review (for Test me on: Grammar)':'Books in the daily review'}</p>
   <label class="rvl"><input type="checkbox" id="rvAuto"${auto?' checked':''}> Choose for me: the books I have started</label>
   <div class="rvbooks">${Object.keys(ds).map(k=>`<label class="rvl"><input type="checkbox" data-rvb="${esc(k)}"${keys.has(k)?' checked':''}${auto?' disabled':''}> ${esc(ds[k].name)}</label>`).join('')}</div></details>`;
@@ -2092,6 +2155,9 @@ function rvView(){
     if(!f){q.pos++;save();return rvView()} /* the card's book was removed */
     const c=f.c,s=SRS()[c[7]],left=q.ids.length-q.pos;
     let h=`<p class="hint rvp" id="rvLeft">Daily review · ${rvPl(left,rvNoun())} left</p><div class="panel"><p class="rvsrc">${esc(f.name)}${c[6]&&c[6]!=='Pattern'?' · '+esc(c[6]):''}${s?'':' · <b>new</b>'}</p>`;
+    const wq=wxFor(f,s);
+    if(wq){const st=sentOf(c);h+=flipped?wxBack(c,st,s,td):wxFront(c,st);
+      return h+`</div><div class="ctrl"><button class="btn" data-a="rv-end">Stop for now</button></div><div id="wpSlot" data-k="${esc('rv|'+DIR()+'|'+q.pos+'|'+c[7])}" data-zh="${esc(c[0])}"></div><p class="note">A word exercise from this card’s own sentence. Right counts as Got it; wrong brings the card back today. ${flipped?'Enter goes on.':'Number keys 1–4 pick.'}</p>`}
     if(!flipped)h+=cardFront(c);
     else{
       const p=Review.preview(s,td,rvRet()),bt=(a,cls,l)=>`<button class="btn ${cls}" data-a="rv-${a}">${l}<small>${Review.gapText(p[a])}</small></button>`;
@@ -2842,7 +2908,8 @@ view.addEventListener('input',e=>{if(e.target.id==='scrubIn'){scrubShow(e.target
 view.addEventListener('change',e=>{
   if(e.target.dataset&&e.target.dataset.hub){const h=hubPrefs();h[e.target.dataset.hub]=e.target.checked;h.asked=true;HUBS.msg='';save();hubSync(true);if(e.target.dataset.hub==='cls')HUBS.clsAt=0;return}
   {const id=e.target.id,rb=e.target.dataset&&e.target.dataset.rvb;
-  if(id==='rvNew'||id==='rvHE'||id==='rvRet'||id==='rvAuto'||rb){RVSET=true;
+  if(id==='rvNew'||id==='rvHE'||id==='rvRet'||id==='rvAuto'||id==='rvWX'||id==='rvWXg'||id==='rvWXo'||rb){RVSET=true;
+    if(id==='rvWX'||id==='rvWXg'||id==='rvWXo'){if(id==='rvWX')S.rv.wx=+e.target.value;else{const k=wxKinds();k[id==='rvWXg'?'gap':'order']=e.target.checked;if(!k.gap&&!k.order)k[id==='rvWXg'?'order':'gap']=true;S.rv.wxk=k}WX={key:null,q:null,res:null};save();render();return}
     if(id==='rvNew')S.rv.perDay=+e.target.value;
     else if(id==='rvHE')S.rv.he=e.target.checked;
     else if(id==='rvRet')S.rv.ret=+e.target.value;
@@ -2952,6 +3019,11 @@ view.addEventListener('click',e=>{
   else if(a==='ls-slow'){const c=curCard();if(c)say(lsText(c),true)}
   else if(a==='ls-pick')lsPick(b.dataset.id);
   else if(a==='ls-check')lsCheck();
+  else if(a==='wx-opt')wxPick(+b.dataset.i);
+  else if(a==='wx-tile')wxTap(+b.dataset.i,b);
+  else if(a==='wx-give')wxGive();
+  else if(a==='wx-next')wxNext(false);
+  else if(a==='wx-fits')wxNext(true);
   else if(a==='gd-opt')gdPick(+b.dataset.i);
   else if(a==='gd-tile')gdTap(+b.dataset.i,b);
   else if(a==='gd-say'){if(GD.q)say(GD.q.s.zh)}
@@ -3017,6 +3089,7 @@ document.addEventListener('keydown',e=>{
   if(t==='cards'&&S.ui.audio){if(audKey(e))return}
   else if(t==='cards'&&S.ui.review){
     if(!rvCard())return;
+    if(wxLive()){if(!flipped&&WX.q.type==='gap'&&/^[1-4]$/.test(e.key))wxPick(+e.key-1);else if(flipped&&(e.key==='Enter'||e.key===' ')&&tg!=='BUTTON'){e.preventDefault();wxNext(false)}return}
     if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();if(!flipped&&DIR()!=='gr'){flipped=true;render()}}
     else if(flipped){const k=S.rv.he?{1:'again',2:'hard',3:'good',4:'easy'}:{1:'again',2:'good'};if(k[e.key])rvAnswer(k[e.key])}
   }
