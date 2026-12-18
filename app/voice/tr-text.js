@@ -42,9 +42,17 @@
     return t;
   }
 
-  /** Tidy a translation for its target language: dir is 'zh-en' or 'en-zh'. */
-  function fix(text, dir) { return dir === 'en-zh' ? fixZh(text) : fixEn(text); }
+  /** Hindi: one space between words, no space before । ? ! , and a full stop after Hindi becomes the danda ।. */
+  function fixHi(text) {
+    let t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return t;
+    t = t.replace(/ ([,?!:;।])/g, '$1').replace(/(?<=[\u0900-\u097f]) ?\.(?!\d)/g, '।').replace(/।{2,}/g, '।');
+    return t;
+  }
 
-  const api = { fixZh, fixEn, fix };
+  /** Tidy a translation for its target language: dir is 'zh-en', 'en-zh', 'en-hi', 'hi-en', 'zh-hi' or 'hi-zh'. */
+  function fix(text, dir) { const to = String(dir).slice(-2); return to === 'zh' ? fixZh(text) : to === 'hi' ? fixHi(text) : fixEn(text); }
+
+  const api = { fixZh, fixEn, fixHi, fix };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TrText = api;
 })(typeof self !== 'undefined' ? self : this);

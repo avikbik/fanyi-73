@@ -1,11 +1,14 @@
 /* Offline translation worker for Fānyì 73 with Firefox's translation engine (Bergamot, MPL-2.0) and Mozilla's
-   Firefox Translations models for Chinese ↔ English. Everything comes from the packs on the device, never from the
+   Firefox Translations models for Chinese ↔ English, and English ↔ Hindi for the Hindi app. There is no direct
+   Chinese ↔ Hindi model, so those go through English (中文 → English → हिन्दी and back). Everything comes from the packs on the device, never from the
    internet. Same messages as the old translator (mt-worker.mjs), so the interpreter and camera work with either:
-   in:  {type:'init', dir:'zh-en'|'en-zh'} · {type:'translate', id, dir, text, max?} · {type:'free', dir}
+   in:  {type:'init', dir:'zh-en'|'en-zh'|'en-hi'|'hi-en'|'zh-hi'|'hi-zh'} · {type:'translate', id, dir, text, max?} · {type:'free', dir}
    out: {type:'ready', dir, ms} · {type:'result', id, text, ms} · {type:'error', id?, message} */
 importScripts('store.js', 'tr-text.js');
 const S = self.VoiceStore;
-const PACK = { 'zh-en': 'tr-zh-en', 'en-zh': 'tr-en-zh' };
+const PACK = { 'zh-en': 'tr-zh-en', 'en-zh': 'tr-en-zh', 'en-hi': 'tr-en-hi', 'hi-en': 'tr-hi-en' };
+const ROUTE = { 'zh-hi': ['zh-en', 'en-hi'], 'hi-zh': ['hi-en', 'en-zh'] };
+const NAME = { zh: 'Chinese', en: 'English', hi: 'Hindi' }, dirName = d => d.split('-').map(x => NAME[x]).join(' → ');
 // The engine's own matrix maths, under the names the engine looks for (as in bergamot-translator's worker).
 const GEMM = {
   int8_prepare_a: 'int8PrepareAFallback', int8_prepare_b: 'int8PrepareBFallback',
@@ -59,12 +62,13 @@ function aligned(M, arr, align) {
 }
 
 function load(dir) {
+  if (ROUTE[dir]) return Promise.all(ROUTE[dir].map(load)).then(r => ({ ms: r.reduce((a, x) => a + x.ms, 0) }));
   if (models[dir]) return models[dir];
   return models[dir] = (async () => {
     const t0 = performance.now(), id = PACK[dir];
     if (!id) throw new Error('Unknown direction ' + dir);
     const M = await loadEngine();
-    if (!(await S.getPack(id))) throw new Error(`Download the ${dir === 'zh-en' ? 'Chinese → English' : 'English → Chinese'} translation pack first.`);
+    if (!(await S.getPack(id))) throw new Error(`Download the ${dirName(dir)} translation pack first.`);
     const [model, lex, vocab, src, trg] = await Promise.all(['model.bin', 'lex.bin', 'vocab.spm', 'srcvocab.spm', 'trgvocab.spm'].map(f => bytes(id + '/' + f)));
     const vocabs = new M.AlignedMemoryList();
     for (const v of vocab ? [vocab] : [src, trg]) {
@@ -78,6 +82,7 @@ function load(dir) {
 }
 
 async function translate(dir, text) {
+  if (ROUTE[dir]) { let t = text; for (const d of ROUTE[dir]) t = await translate(d, t); return self.TrText.fix(t, dir); }
   const { tm } = await load(dir), M = await loadEngine();
   const input = new M.VectorString(), opts = new M.VectorResponseOptions();
   input.push_back(String(text));
@@ -98,8 +103,9 @@ onmessage = (e) => {
       else if (m.type === 'translate') {
         const t0 = performance.now(), text = await translate(m.dir, m.text);
         postMessage({ type: 'result', id: m.id, text, ms: performance.now() - t0 });
-      } else if (m.type === 'free' && models[m.dir]) {
-        const r = await models[m.dir]; delete models[m.dir]; r.tm.delete(); postMessage({ type: 'freed', dir: m.dir });
+      } else if (m.type === 'free') {
+        for (const d of ROUTE[m.dir] || [m.dir]) if (models[d]) { const r = await models[d]; delete models[d]; r.tm.delete(); }
+        postMessage({ type: 'freed', dir: m.dir });
       }
     } catch (err) { postMessage({ type: 'error', id: m.id, message: String(err && err.message || err) }); }
   });

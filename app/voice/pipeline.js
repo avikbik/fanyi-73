@@ -6,9 +6,11 @@
   'use strict';
   const HAN = /[㐀-鿿豈-﫿]/g, LATIN = /[A-Za-z]/g, HAN1 = /[\u3400-\u9fff\uf900-\ufaff]/;
 
-  /** 'zh' or 'en' for a recognised sentence: Chinese characters count double, since one character is about a word. */
+  const DEV = /[\u0900-\u097f]/g;
+  /** 'zh', 'en' or 'hi' for a recognised sentence: Chinese characters count double, since one character is about a word. */
   function language(text) {
-    const han = (text.match(HAN) || []).length, lat = (text.match(LATIN) || []).length;
+    const han = (text.match(HAN) || []).length, lat = (text.match(LATIN) || []).length, dev = (text.match(DEV) || []).length;
+    if (dev > lat && dev > han * 2) return 'hi';
     return han * 2 >= lat / 4 && han ? 'zh' : 'en';
   }
 
@@ -16,8 +18,12 @@
   function tidy(text, lang) {
     let t = String(text).replace(/\s+/g, ' ').trim();
     // A lone letter or two is usually noise picked up between sentences.
-    if (!t || (!/[\u3400-\u9fff]/.test(t) && t.replace(/[^A-Za-z]/g, '').length < 2)) return '';
-    if (lang === 'en') {
+    if (lang === 'hi') t = t.replace(/^hi>\s*/i, '');
+    if (!t || (!/[\u3400-\u9fff]/.test(t) && t.replace(/[^A-Za-z\u0900-\u097f]/g, '').length < 2)) return '';
+    if (lang === 'hi') {
+      // Hindi (the Hindi speech pack writes no punctuation): end with the danda.
+      if (!/[।?!.]$/.test(t)) t += '।';
+    } else if (lang === 'en') {
       // The English speech pack already writes capitals and punctuation; only all-capitals or all-small text is redone.
       if (t === t.toUpperCase() || t === t.toLowerCase()) t = t.toLowerCase().replace(/\bi\b/g, 'I').replace(/\bi'(m|ll|d|ve)\b/g, "I'$1");
       t = t.charAt(0).toUpperCase() + t.slice(1);
@@ -32,10 +38,11 @@
     return t;
   }
 
+  const LNAME = { zh: 'Chinese', en: 'English', hi: 'Hindi' }, dirName = d => String(d).split('-').map(x => LNAME[x] || x).join(' → ');
   const HOLD_MS = 1500;
   /** Under 5 Chinese characters or 4 English words: probably part of a longer sentence. */
   function short(text) {
-    const han = (text.match(HAN) || []).length, words = text.replace(HAN, ' ').split(/\s+/).filter(w => /[A-Za-z]/.test(w)).length;
+    const han = (text.match(HAN) || []).length, words = text.replace(HAN, ' ').split(/\s+/).filter(w => /[A-Za-z\u0900-\u097f]/.test(w)).length;
     return han + words * 1.5 < 5;
   }
   function join(a, b) {
@@ -55,9 +62,9 @@
     return out.map(x => x.trim()).filter(Boolean);
   }
 
-  /** Which translation a sentence needs: mode is 'auto', 'zh-en' or 'en-zh'. */
+  /** Which translation a sentence needs: mode is 'auto', 'zh-en' or 'en-zh', or in the Hindi app 'zh-hi' or 'hi-zh'. */
   function direction(mode, text) {
-    if (mode === 'zh-en' || mode === 'en-zh') return mode;
+    if (mode !== 'auto') return mode;
     return language(text) === 'zh' ? 'zh-en' : 'en-zh';
   }
 
@@ -90,7 +97,7 @@
   /** Longest translation allowed for a piece of text: about twice the Chinese characters or three times the English
       words, plus a little. Stops the translator inventing extra words on short greetings (same rule as the Camera). */
   function maxTokens(t, dir) {
-    const n = dir === 'zh-en' ? (String(t).match(/[\u3400-\u9fff]/g) || []).length * 2 + (String(t).match(/\d+/g) || []).length * 2 : String(t).split(/\s+/).filter(Boolean).length * 3;
+    const n = dir.startsWith('zh') ? (String(t).match(/[\u3400-\u9fff]/g) || []).length * 2 + (String(t).match(/\d+/g) || []).length * 2 : String(t).split(/\s+/).filter(Boolean).length * 3;
     return Math.min(200, Math.max(12, n + 8));
   }
   // iPhones and iPads (iPadOS says it is a Mac, but has a touch screen). Safari restarts a page that uses too much memory.
@@ -116,7 +123,7 @@
       this.asr.postMessage(this.modeMsg());
       for (const d of dirs || (this.mode === 'auto' ? (this.lazy ? ['zh-en'] : ['zh-en', 'en-zh']) : [this.mode])) {
         if (this.ready[d]) continue;
-        this.on({ type: 'status', text: `Loading translation ${d === 'zh-en' ? 'Chinese → English' : 'English → Chinese'}…` });
+        this.on({ type: 'status', text: `Loading translation ${dirName(d)}…` });
         await request(this.mt, { type: 'init', dir: d }, 'ready'); this.ready[d] = true;
       }
       return Date.now() - t0;
@@ -126,12 +133,12 @@
         (SenseVoice; not on phones short of memory, where it could make the page restart). */
     modeMsg() { return { type: 'mode', mode: this.asrMode(), accurate: this.accurate }; }
     /** On phones short of memory (iPhones, 4 GB Android), Auto doesn't load the English speech model as well; EN → 中文 does. */
-    asrMode() { return this.mode === 'auto' && this.lazy ? 'zh-en' : this.mode; }
+    asrMode() { return this.mode === 'auto' && this.lazy ? 'zh-en' : this.mode === 'zh-hi' ? 'zh-en' : this.mode === 'hi-zh' ? 'hi' : this.mode; }
     /** Feed one sentence of text as if it had been heard (for typing and tests). */
     heard(text, whole) {
       const lang = language(text), dir = direction(this.mode, text), src = tidy(text, dir.slice(0, 2));
       if (!src) return null;
-      if (!whole && dir === 'zh-en') { const ss = sentences(src); if (ss.length > 1) { let l = null; for (const x of ss) l = this.heard(x, true) || l; return l; } }
+      if (!whole && dir.startsWith('zh')) { const ss = sentences(src); if (ss.length > 1) { let l = null; for (const x of ss) l = this.heard(x, true) || l; return l; } }
       const line = { n: ++this.n, heard: text, lang, dir, src, out: '', state: 'translating', ms: 0, waited: 0, at: Date.now() };
       this.lines.push(line); this.on({ type: 'line', line });
       this.queue = this.queue.then(async () => {

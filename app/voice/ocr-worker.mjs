@@ -11,7 +11,7 @@
    Helper messages (worker to helper only): {type:'helper'} → {type:'ready'} · {type:'line', id, crop} → {type:'line', id, text, conf} */
 import './store.js';
 import * as ort from './ort.webgpu.min.mjs';
-import { createOcr } from './ocr-core.mjs';
+import { createOcr, spaced, fixMatra } from './ocr-core.mjs';
 
 const S = self.VoiceStore, IS_HELPER = self.name === 'ocr-helper', IDLE_MS = 3 * 60 * 1000, LINE_TIMEOUT = 45000;
 let ready = null;
@@ -34,6 +34,30 @@ async function load(helper) {
   return { ocr, backend: 'wasm', ms: performance.now() - t0 };
 }
 const get = () => ready || (ready = load(IS_HELPER).catch(e => { ready = null; throw e; }));
+// Hindi pages (the Hindi app): the same text finder, then the Devanagari reading model from the "ocr-hi" pack
+// (PP-OCRv3), on this worker only (it is small and quick). Its labels start one place later than its dictionary file
+// says (checked on printed Hindi), hence the empty first line. It writes no spaces, so they are put back where the photo has gaps between words.
+let readyHi = null;
+async function loadHi() {
+  const r = await get();
+  const [rec, dict] = await Promise.all(['ocr-hi/languages/hindi/rec.onnx', 'ocr-hi/languages/hindi/dict.txt'].map(k => S.getFile(k)));
+  if (!rec || !dict) throw new Error('Download the Hindi page reading pack first (Settings → Voice packs).');
+  const hi = await createOcr({ ort, det: null, rec: new Uint8Array(await rec.arrayBuffer()), dict: '\n' + await dict.text(), options: { executionProviders: ['wasm'], graphOptimizationLevel: 'all' } });
+  return { r, hi };
+}
+const getHi = () => readyHi || (readyHi = loadHi().catch(e => { readyHi = null; throw e; }));
+async function readHindi(img, progress) {
+  if (!readyHi) progress && progress({ stage: 'load' });
+  const { r, hi } = await getHi(), t0 = performance.now();
+  progress && progress({ stage: 'find' });
+  const boxes = await r.ocr.find(img), t1 = performance.now(), texts = [];
+  for (let i = 0; i < boxes.length; i++) {
+    const c = hi.cut(img, boxes[i]), r = await hi.readLine(c);
+    texts.push({ text: fixMatra(spaced(r, c)), conf: r.conf, vertical: c.vertical });
+    progress && progress({ stage: 'read', done: i + 1, total: boxes.length });
+  }
+  return { ...hi.finish(boxes, texts), ms: { detect: Math.round(t1 - t0), read: Math.round(performance.now() - t1) }, readers: 1 };
+}
 
 // ---- helpers ------------------------------------------------------------------------------------------------
 // How many extra readers: none on small phones, otherwise about half the cores minus this one, at most three.
@@ -127,10 +151,10 @@ onmessage = async (e) => {
     }
     if (m.type === 'init') { startHelpers(); const r = await get(); postMessage({ type: 'ready', ms: r.ms, backend: r.backend, readers: helpers.length + 1 }); }
     else if (m.type === 'read') {
-      const r = await readAll(m.image, (p) => postMessage({ type: 'progress', id: m.id, ...p }));
+      const r = await (m.lang === 'hi' ? readHindi : readAll)(m.image, (p) => postMessage({ type: 'progress', id: m.id, ...p }));
       postMessage({ type: 'result', id: m.id, ...r });
     } else if (m.type === 'test') {
-      const img = await decode(m.url), r = await readAll(img);
+      const img = await decode(m.url), r = await (m.lang === 'hi' ? readHindi : readAll)(img);
       postMessage({ type: 'test', ...r, backend: 'wasm', width: img.width, height: img.height });
     }
   } catch (err) { postMessage({ type: 'error', id: m.id, message: String(err && err.message || err) }); }

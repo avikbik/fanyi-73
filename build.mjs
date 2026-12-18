@@ -4,6 +4,7 @@ import { buildDict } from './tools/build-dict.mjs';
 import { buildVoice } from './tools/build-voice.mjs';
 import { buildStrokes } from './tools/build-strokes.mjs';
 import { buildDrills } from './tools/build-drills.mjs';
+import { buildHindi } from './tools/build-hindi.mjs';
 import { gzipPacks } from './tools/gzip-packs.mjs';
 import { makeStamp, publicKey } from './tools/stamp.mjs';
 import { cpSync, rmSync, readFileSync, writeFileSync, mkdirSync, writeFileSync as w } from 'node:fs';
@@ -17,6 +18,8 @@ const dict = buildDict(`${out}/dict`);
 console.log('Voice packs', JSON.stringify(buildVoice(out)));
 // Stroke order pack (after the voice packs, so it comes last in Settings → Voice packs) and Hanzi Writer.
 console.log('Stroke pack', JSON.stringify(buildStrokes(out)));
+// The Hindi app: menus in Hindi, the Hindi card pack and the Devanagari font (tools/build-hindi.mjs).
+console.log('Hindi', JSON.stringify(buildHindi(out)));
 // Every pack is sent compressed and unpacked on the phone (smaller downloads, same files).
 console.log('Compressed packs [id, bytes, download]', JSON.stringify(await gzipPacks(out)));
 // Grammar drill sentences (Test me on: Grammar)

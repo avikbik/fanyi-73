@@ -24,6 +24,7 @@
   const synth = root.speechSynthesis || null;
   const isZh = v => /^(zh|cmn)/i.test(v.lang) && !/(HK|yue|MO)/i.test(v.lang);
   const isEn = v => /^en/i.test(v.lang);
+  const isHi = v => /^hi/i.test(v.lang);
   /** The Chinese voice the Word button, Audio and Voice reply use: the first Chinese voice, except that with no
       internet a voice installed on the device comes first (an online-only voice can't speak then). */
   function zhDefault(all) {
@@ -49,7 +50,8 @@
       const first = zhDefault(all);
       return (first ? [first] : []).concat(all.filter(v => v !== first && isZh(v)));
     }
-    const rank = v => (/US|GB/i.test(v.lang) ? 0 : 1) + (v.localService ? 0 : 2);
+    const rank = v => (/US|GB|IN/i.test(v.lang) ? 0 : 1) + (v.localService ? 0 : 2);
+    if (kind === 'hi') return all.filter(isHi).sort((a, b) => rank(a) - rank(b));
     return all.filter(isEn).sort((a, b) => rank(a) - rank(b));
   }
   function pickVoice(kind, name) {
@@ -57,7 +59,7 @@
     return l.find(v => v.name === name) || l[0] || null;
   }
   // Same speeds as the card buttons: Chinese 0.85 (browserSpeak in index.html), English a touch slower than normal.
-  const BASE = { zh: 0.85, en: 0.95 };
+  const BASE = { zh: 0.85, en: 0.95, hi: 0.95 };
 
   /* ---------- One sound at a time, with real pause and resume ---------- */
   function createPlayer() {
@@ -84,6 +86,18 @@
       });
     }
 
+    /** Plays a recorded clip (the Hindi app's recorded voice). */
+    function play(url, rate) {
+      return new Promise(resolve => {
+        const me = { kind: 'clip', a: new Audio(url) };
+        me.a.playbackRate = rate || 1; me.a.preservesPitch = true;
+        me.done = ok => { if (cur !== me) return; cur = null; me.a.pause(); resolve(ok); };
+        me.a.onended = () => me.done(true); me.a.onerror = () => me.done(false);
+        me.start = () => { me.a.play().catch(() => me.done(false)); };
+        cur = me;
+        if (!paused) me.start();
+      });
+    }
     function wait(ms) {
       return new Promise(resolve => {
         const me = { kind: 'wait', left: ms, last: Date.now(), t: 0 };
@@ -104,11 +118,12 @@
       paused = true;
       if (!cur) return;
       if (cur.kind === 'tts') { cur.u = null; clearTimeout(cur.timer); synth.cancel(); }
+      if (cur.kind === 'clip') cur.a.pause();
     }
     function resume() {
       paused = false;
       if (!cur) return;
-      if (cur.kind === 'tts') cur.start(); // the phone's voice can't continue mid-word, so the word is said again
+      if (cur.kind === 'tts' || cur.kind === 'clip') cur.start(); // the phone's voice can't continue mid-word, so the word is said again
     }
     function cancel() {
       paused = false;
@@ -116,7 +131,7 @@
       if (synth) synth.cancel();
       if (c) c.done(false);
     }
-    return { tts, wait, pause, resume, cancel, get paused() { return paused; } };
+    return { tts, play, wait, pause, resume, cancel, get paused() { return paused; } };
   }
 
   /* ---------- A listening session over one lesson ---------- */
@@ -132,6 +147,15 @@
     async function part(kind, it, s, t) {
       const say = kind === 'zh' ? it.zh : it.enSay;
       if (!say) return true;
+      // Hindi app: the recorded Hindi voice when the clip is on the phone, otherwise the phone's own Hindi voice.
+      if (kind === 'en' && it.lang === 'hi') {
+        const url = opts.clip ? await opts.clip(say).catch(() => null) : null;
+        if (t !== token) return false;
+        if (url) return P.play(url, s.speed);
+        const hv = pickVoice('hi', s.hiVoice);
+        if (!hv) { set({ note: 'No Hindi voice on this device.' }); return false; }
+        return P.tts(say, hv.lang || 'hi-IN', hv, BASE.hi * s.speed);
+      }
       const v = pickVoice(kind, kind === 'zh' ? s.zhVoice : s.enVoice);
       if (!v && kind === 'en') { set({ note: 'No English voice on this device.' }); return false; }
       // Chinese: like the card buttons, ask for zh-CN even when no voice is listed, so the phone's default is used.
@@ -198,7 +222,7 @@
   function splitSpeech(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return [];
-    const parts = t.match(/(?:[^。！？!?；;.]|\.(?=\d))+(?:[。！？!?；;]+|\.(?!\d)|$)[”"』」）)]*/g) || [t];
+    const parts = t.match(/(?:[^。！？!?；;.।]|\.(?=\d))+(?:[。！？!?；;।]+|\.(?!\d)|$)[”"』」）)]*/g) || [t];
     const out = [];
     for (let x of parts) {
       x = x.trim(); if (!x) continue;
@@ -208,7 +232,7 @@
     return out.filter(x => /[\p{L}\p{N}]/u.test(x));
   }
   // Chinese at the card speed (0.85), or 0.6 for "Slower"; English a touch slower than normal.
-  const REPLY_RATE = { zh: [0.85, 0.6], en: [0.95, 0.7] };
+  const REPLY_RATE = { zh: [0.85, 0.6], en: [0.95, 0.7], hi: [0.95, 0.7] };
   /** One reply at a time. While it speaks, mute(true) is called so the interpreter doesn't hear the phone's own voice;
       mute(false) follows a short moment after it ends (the room echo dies away). */
   function createReply(o = {}) {
@@ -221,7 +245,7 @@
     function one(me, text) {
       return new Promise(resolve => {
         const u = new U(text), [r0, r1] = REPLY_RATE[me.lang];
-        u.lang = me.lang === 'zh' ? 'zh-CN' : 'en-US'; u.rate = me.slow ? r1 : r0;
+        u.lang = me.lang === 'zh' ? 'zh-CN' : me.lang === 'hi' ? 'hi-IN' : 'en-US'; u.rate = me.slow ? r1 : r0;
         const v = voice(me.lang); if (v) u.voice = v;
         let t = 0;
         const done = ok => { clearTimeout(t); if (me.u === u) me.u = null; resolve(ok); };
@@ -237,7 +261,7 @@
       const parts = splitSpeech(text);
       stop(true);
       if (!parts.length) return false;
-      const me = cur = { key, lang: lang === 'en' ? 'en' : 'zh', slow: !!slow };
+      const me = cur = { key, lang: lang === 'en' || lang === 'hi' ? lang : 'zh', slow: !!slow };
       setMute(true); change();
       let ok = true;
       for (const p of parts) {

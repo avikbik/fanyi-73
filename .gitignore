@@ -7,3 +7,4 @@ hub/cloudflare/.wrangler/
 hub/netlify/node_modules/
 .netlify/
 hub/netlify/.netlify/
+tests/.scratch/

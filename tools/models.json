@@ -52,6 +52,19 @@
       ]
     },
     {
+      "id": "asr-hi",
+      "name": "Hindi speech recognition",
+      "license": "CC-BY-4.0",
+      "credit": "Indic-Lekhan streaming Hindi model (Henil1, icefall Zipformer transducer), Hindi output",
+      "hf": "Henil1/indic-lekhan",
+      "files": [
+        "640ms/encoder.int8.onnx",
+        "640ms/decoder.int8.onnx",
+        "640ms/joiner-hi.int8.onnx",
+        "640ms/tokens.txt"
+      ]
+    },
+    {
       "id": "tr-zh-en",
       "name": "Translation Chinese → English",
       "license": "MPL-2.0",
