@@ -133,9 +133,22 @@ test('Hindi app: cards show Hindi with an EN peek, शब्दकोश finds w
   const { ctx, page, errors } = await open(() => { try { localStorage.setItem('fanyi-lang', 'hi'); } catch (e) {} });
   await page.waitForFunction(() => VP.ready, null, { timeout: 30000 });
   assert.ok(await page.evaluate(() => VP.list.some(p => p.id === 'hi-data') && VP.list.some(p => p.id === 'asr-hi')), 'Hindi packs offered in Hindi');
-  await page.evaluate(() => voiceGet(['hi-data', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'tr-en-hi', 'tr-hi-en', 'engine', 'asr-para', 'asr-hi', 'ocr-v5', 'ocr-hi']));
+  await page.evaluate(() => voiceGet(['hi-data', 'hi-voice', 'tr-engine', 'tr-zh-en', 'tr-en-zh', 'tr-en-hi', 'tr-hi-en', 'engine', 'asr-para', 'asr-hi', 'ocr-v5', 'ocr-hi']));
   await page.evaluate(() => hiData());
   await page.waitForFunction(() => Hindi.loaded(), null, { timeout: 30000 });
+  // The recorded Hindi voice has the card's meaning, and it plays.
+  const clip = await page.evaluate(async () => {
+    const url = await Hindi.clip(Hindi.sayText('नमस्ते')); if (!url) return null;
+    const a = new Audio(url); await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = rej; });
+    return a.duration;
+  });
+  assert.ok(clip > 0.3 && clip < 5, 'recorded नमस्ते plays: ' + clip);
+  assert.equal(await page.evaluate(() => Hindi.clip('यह पाठ रिकॉर्ड नहीं है')), null);
+  // The Audio tab lists the lesson in Hindi.
+  await page.click('#tab-cards'); await page.click('[data-f="audio"]');
+  await page.waitForSelector('#audList');
+  assert.equal(await page.textContent('#audList li .e'), 'नमस्ते');
+  await page.evaluate(() => { S.ui.audio = false; render(); });
   // Card back: Hindi meaning and sentence; EN shows the English; शब्दकोश replaces Pleco.
   await page.click('#tab-cards'); await page.click('[data-a="flip"]');
   assert.equal((await page.textContent('.hi-m')).replace('EN', '').replace('मशीन', '').trim(), 'नमस्ते');
