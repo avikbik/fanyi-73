@@ -19,6 +19,8 @@ const CJK = /[\u3400-\u9fff]/;
 export function machineOk(en, hi) {
   if (!en || !hi || en === hi || !/[A-Za-z]{2}/.test(en)) return false;
   if (/[`=;<>\\]|&&|\|\||\(\)|=>|^['"+]|['"+]$|\bpx\b|\.replace\b|\bidx\b/.test(en)) return false;
+  // A pattern with gaps ({1}) needs enough fixed words of its own, or it would match ordinary text ("{1} of {2}").
+  if (/\{\d+\}/.test(en) && en.replace(/\{\d+\}/g, '').replace(/[^A-Za-z]/g, '').length < 12) return false;
   if (/[A-Za-z]{3}/.test(hi.replace(/\{\d+\}|SenseVoice|Paraformer|Moonshine|Pleco|PDF|Word|Wi-Fi|USB|ZIP|ISO|CD|PC|EN|MB|GB|Chrome|Edge|Windows|Android|iPhone|Safari|Firefox|GitHub|Claude|Anthropic|API|OK|HSK|NPCR|GNP|BMC|CC-CEDICT|CC|BY|SA/gi, ''))) return false;
   const nums = s => (s.match(/\{\d+\}|\d+/g) || []).sort().join();
   if (nums(en) !== nums(hi)) return false;
@@ -27,9 +29,11 @@ export function machineOk(en, hi) {
 }
 
 export function uiPairs() {
-  const core = tsv('ui-core.tsv').filter(r => r.length >= 2 && r[1]), seen = new Set(core.map(r => r[0]));
+  // ui-core.tsv (written by hand) wins, then ui-extra.tsv (checked by hand), then ui-machine.tsv (first drafts).
+  const core = [...tsv('ui-core.tsv'), ...tsv('ui-extra.tsv')].filter(r => r.length >= 2 && r[1]), seen = new Set();
+  const keep = core.filter(r => !seen.has(r[0]) && seen.add(r[0]));
   const machine = tsv('ui-machine.tsv').filter(r => r.length >= 2 && !seen.has(r[0]) && machineOk(r[0], r[1]));
-  return [...core.map(r => [r[0], r[1]]), ...machine.map(r => [r[0], r[1]])];
+  return [...keep.map(r => [r[0], r[1]]), ...machine.map(r => [r[0], r[1]])];
 }
 
 export function buildHindi(out) {

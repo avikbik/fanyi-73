@@ -1,5 +1,5 @@
-// The Hindi that the recorded voice says for each built-in card: its meaning (as read aloud: no brackets, at most three
-// senses) and its example sentence. Clip names = first 16 hex of SHA-1 of the text (same as record-voice.py).
+// The Hindi that the recorded voice says for each built-in card: its meaning, as read aloud (no brackets, at most three
+// senses). This is what the Audio tab plays after each Chinese word. Clip names = first 16 hex of SHA-1 of the text (same as record-voice.py).
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 export const sayHi = m => {
@@ -14,7 +14,6 @@ export function voiceTexts(tsv = new URL('cards-hi.tsv', import.meta.url)) {
     if (!l || l.startsWith('#')) continue;
     const r = l.split('\t'), m = sayHi(r[3]);
     if (m) out.add(m);
-    if (r[5]) out.add(r[5].trim());
   }
   return [...out];
 }
