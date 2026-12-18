@@ -133,9 +133,10 @@ span.gdtile{display:inline-flex;align-items:center;cursor:default}.gdtile.on{bac
 .wpsay{min-height:1.4em;margin:10px 0 6px;color:var(--mute)}
 .wpbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 /* Invisible text over each page (pdf.js text layer), so it can be selected and copied */
-.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2;opacity:.3}
-.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
-.textLayer span.markedContent{top:0;height:0}
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;letter-spacing:normal;word-spacing:normal;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2;opacity:.3;--scale-round-x:1px;--scale-round-y:1px;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;-webkit-user-select:text;user-select:text}
+.textLayer>:not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.textLayer .markedContent{display:contents}
 .textLayer ::selection{background:#2f6bff}
 .textLayer br::selection{background:transparent}
 .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
@@ -922,12 +923,20 @@ function loadScript(urls){
     throw new Error('Couldn’t load the file reader. Check your internet connection and try again.');
   })());
 }
-const PDFJS='3.11.174';
+// The PDF reader (pdf.js 6) ships inside the app (vendor/pdfjs/), so it works offline. It is loaded only when a PDF
+// is opened. PDF_OPTS: never run code from inside a PDF, and where to find its helper files (Chinese character
+// tables for PDFs without their own fonts, standard fonts, image decoders).
+let pdfjsP=null;
+function pdfLib(){
+  return pdfjsP||(pdfjsP=import(new URL('vendor/pdfjs/pdf.min.mjs',location.href).href).then(lib=>{
+    lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href;
+    return lib;
+  }).catch(e=>{pdfjsP=null;throw new Error('Couldn’t load the PDF reader. Reload the app and try again.')}));
+}
+const PDF_OPTS=(()=>{const b=new URL('vendor/pdfjs/',location.href).href;return{isEvalSupported:false,enableScripting:false,cMapUrl:b+'cmaps/',cMapPacked:true,standardFontDataUrl:b+'standard_fonts/',wasmUrl:b+'wasm/',iccUrl:b+'iccs/'}})();
 async function readPdf(buf){
-  const src=await loadScript(['vendor/pdf.min.js',`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS}/pdf.min.js`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/build/pdf.min.js`]);
-  const lib=window.pdfjsLib;
-  lib.GlobalWorkerOptions.workerSrc=src.replace('pdf.min.js','pdf.worker.min.js');
-  const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(buf)}).promise;
+  const lib=await pdfLib();
+  const doc=await lib.getDocument({...PDF_OPTS,data:new Uint8Array(buf)}).promise;
   const out=[];
   for(let p=1;p<=doc.numPages;p++){
     const tc=await(await doc.getPage(p)).getTextContent();
@@ -1856,7 +1865,6 @@ async function bkCopy(){
   t.msg=ok?(sel===box.value?'Page text copied. Paste it anywhere, for example in the Words tab.':'Selected text copied.'):'Copying isn’t allowed here. Select the text in the box and use your phone’s Copy.';
   bkTxtDraw();
 }
-const pdfLib=async()=>{const src=await loadScript(['vendor/pdf.min.js',`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS}/pdf.min.js`,`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS}/build/pdf.min.js`]);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=src.replace('pdf.min.js','pdf.worker.min.js');return lib};
 async function bkRefresh(){try{BK.list=await Books.list();BK.store=await Books.storage()}catch(e){BK.list=[];BK.err='This browser can’t keep books. Try Chrome.'}if(S.ui.tab==='books'&&!BK.open)render()}
 function booksView(){
   if(!window.Books||!window.indexedDB)return `<div class="panel"><h2>Library</h2><p class="sub">This browser can’t keep books. Try Chrome.</p></div>`;
@@ -1898,7 +1906,7 @@ async function bkOpen(id){
     if(!blob)throw new Error('missing');
     BK.el=document.createElement('div');BK.el.className='bkview';BK.el.id='bkView';
     bkMount();
-    BK.reader=await Books.open({el:BK.el,pdfjs:lib,blob,page:b.page||1,zoom:b.zoom||1,onPage:(p,n)=>{
+    BK.reader=await Books.open({el:BK.el,pdfjs:lib,pdfOpts:PDF_OPTS,blob,page:b.page||1,zoom:b.zoom||1,onPage:(p,n)=>{
       const g=$('bkGo');if(g&&document.activeElement!==g)g.value=p;
       if(BK.txt&&BK.txt.p!==p&&BK.txt.state!=='ocr'){clearTimeout(BK.txtT);BK.txtT=setTimeout(()=>{if(BK.txt&&BK.reader&&BK.txt.state!=='ocr')bkText(BK.reader.page)},350)}
       clearTimeout(bkSaveT);bkSaveT=setTimeout(()=>Books.update(id,{page:p,pages:n}),400);

@@ -7,7 +7,7 @@ import { buildDrills } from './tools/build-drills.mjs';
 import { buildHindi } from './tools/build-hindi.mjs';
 import { gzipPacks } from './tools/gzip-packs.mjs';
 import { makeStamp, publicKey } from './tools/stamp.mjs';
-import { cpSync, rmSync, readFileSync, writeFileSync, mkdirSync, writeFileSync as w } from 'node:fs';
+import { cpSync, rmSync, readdirSync, readFileSync, writeFileSync, mkdirSync, writeFileSync as w } from 'node:fs';
 
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
@@ -37,7 +37,22 @@ await build({
 // Ed25519 checker for PC/CD product codes on older browsers (app/licence.js loads it only when the browser lacks Ed25519).
 await build({ entryPoints: ['src/ed25519.js'], bundle: true, minify: true, format: 'iife', globalName: 'F73Ed', target: ['es2020'], outfile: `${out}/vendor/ed25519.js` });
 // PDF and Word readers ship inside the app, so reading those files works offline too (pinned npm versions).
-for (const [src, name] of [['pdfjs-dist/build/pdf.min.js', 'pdf.min.js'], ['pdfjs-dist/build/pdf.worker.min.js', 'pdf.worker.min.js'], ['mammoth/mammoth.browser.min.js', 'mammoth.browser.min.js'], ['qrcode-generator/dist/qrcode.js', 'qrcode.js'],
+// PDF reader: pdf.js (Apache-2.0), its "legacy" edition, which also runs on older Chrome (the newest edition needs
+// browser features from late 2026). Its helper files (Chinese character tables for PDFs without their own fonts,
+// the 14 standard PDF fonts, image decoders) sit in vendor/pdfjs/ and are listed in list.json for offline saving.
+const PJ = 'node_modules/pdfjs-dist', pdfjsVer = JSON.parse(readFileSync(`${PJ}/package.json`, 'utf8')).version;
+mkdirSync(`${out}/vendor/pdfjs`, { recursive: true });
+cpSync(`${PJ}/legacy/build/pdf.min.mjs`, `${out}/vendor/pdfjs/pdf.min.mjs`);
+cpSync(`${PJ}/legacy/build/pdf.worker.min.mjs`, `${out}/vendor/pdfjs/pdf.worker.min.mjs`);
+cpSync(`${PJ}/LICENSE`, `${out}/vendor/pdfjs/LICENSE`);
+const pdfjsExtra = [];
+for (const d of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+    // quickjs is pdf.js's sandbox for scripts inside PDFs; the app never runs those, so it is left out.
+  cpSync(`${PJ}/${d}`, `${out}/vendor/pdfjs/${d}`, { recursive: true, filter: f => !/quickjs/.test(f) });
+  for (const f of readdirSync(`${PJ}/${d}`)) if (!/LICENSE|quickjs/.test(f)) pdfjsExtra.push(`${d}/${f}`);
+}
+writeFileSync(`${out}/vendor/pdfjs/list.json`, JSON.stringify({ version: pdfjsVer, files: pdfjsExtra }));
+for (const [src, name] of [['mammoth/mammoth.browser.min.js', 'mammoth.browser.min.js'], ['qrcode-generator/dist/qrcode.js', 'qrcode.js'],
   // Unpacks compressed voice packs on older browsers that lack DecompressionStream (MIT, loaded only when needed).
   ['fflate/umd/index.js', 'fflate.js']])
   cpSync(`node_modules/${src}`, `${out}/vendor/${name}`);
@@ -60,7 +75,7 @@ const ver = `${new Date().toISOString().slice(0, 10)} (${id})`;
 writeFileSync(`${out}/index.html`, readFileSync(`${out}/index.html`, 'utf8').replaceAll('__APPVER__', ver));
 writeFileSync(`${out}/version.txt`, `Fanyi 73 version ${ver}\n`);
 const sw = `${out}/sw.js`;
-writeFileSync(sw, readFileSync(sw, 'utf8').replace('__BUILD__', id).replace('__FONTVER__', fontVer));
+writeFileSync(sw, readFileSync(sw, 'utf8').replace('__BUILD__', id).replace('__FONTVER__', fontVer).replace('__PDFJSVER__', pdfjsVer));
 // Ownership stamp (tools/stamp.mjs), signed when the owner key is available (the GitHub build); hidden in every app file.
 const STAMP = makeStamp({ ownerKey: process.env.HUB_OWNER_KEY, build: id, commit: process.env.BUILD_SHA || process.env.GITHUB_SHA || '', date: new Date().toISOString() });
 console.log('Ownership stamp', process.env.HUB_OWNER_KEY ? 'signed, public key ' + publicKey(process.env.HUB_OWNER_KEY).pub.toString('hex') : 'unsigned (no HUB_OWNER_KEY)');

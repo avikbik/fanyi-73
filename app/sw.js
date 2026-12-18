@@ -7,7 +7,11 @@
 const P='fanyi-app-',V=P+'__BUILD__';
 // The Chinese font's pieces live in their own cache, kept across app updates (only replaced when the font changes).
 const FP='fanyi-fonts-',FONTS=FP+'__FONTVER__';
-const CORE=['./','index.html','pleco.js','analyse.js','audio.js','books.js','writepad.js','strokes.js','drills.js','drills-data.js','review.js','wordex.js','state-merge.js','progress.js','hub-config.js','guard.js','hub.js','edition.js','builtin-voice.js','licence.js','sayit.js','tones.js','camera.js','voice/store.js','voice/packs.js','voice/pipeline.js','voice/asr-worker.js','voice/mt-worker.mjs','voice/tr-worker.js','voice/tr-text.js','voice/bergamot-glue.js','voice/sherpa-asr-wasm.js','voice/sherpa-onnx-asr.js','voice/sherpa-onnx-vad.js','voice/sherpa-onnx-punctuation.js','voice/sherpa-onnx-tts.js','voice/tts-worker.js','voice/transformers.min.js','voice/ort-wasm-simd-threaded.asyncify.mjs','voice/test-zh-en.wav','voice/ocr-worker.mjs','voice/ocr-core.mjs','voice/ort.webgpu.min.mjs','voice/test-page.jpg','vendor/claude.js','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/mammoth.browser.min.js','vendor/hanzi-writer.min.js','vendor/qrcode.js','vendor/ed25519.js','manifest.webmanifest','fonts/noto-serif-sc.css','fonts/noto-sans-devanagari.css','hindi.js','hindi-ui.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
+// The PDF reader's helper files (Chinese character tables, standard fonts, image decoders) also have their own cache,
+// kept across app updates and only replaced when the PDF reader (pdf.js) itself changes.
+const PP='fanyi-pdfjs-',PDFX=PP+'__PDFJSVER__';
+const isPdfx=u=>/\/vendor\/pdfjs\/(cmaps|standard_fonts|wasm|iccs)\//.test(u.pathname);
+const CORE=['./','index.html','pleco.js','analyse.js','audio.js','books.js','writepad.js','strokes.js','drills.js','drills-data.js','review.js','wordex.js','state-merge.js','progress.js','hub-config.js','guard.js','hub.js','edition.js','builtin-voice.js','licence.js','sayit.js','tones.js','camera.js','voice/store.js','voice/packs.js','voice/pipeline.js','voice/asr-worker.js','voice/mt-worker.mjs','voice/tr-worker.js','voice/tr-text.js','voice/bergamot-glue.js','voice/sherpa-asr-wasm.js','voice/sherpa-onnx-asr.js','voice/sherpa-onnx-vad.js','voice/sherpa-onnx-punctuation.js','voice/sherpa-onnx-tts.js','voice/tts-worker.js','voice/transformers.min.js','voice/ort-wasm-simd-threaded.asyncify.mjs','voice/test-zh-en.wav','voice/ocr-worker.mjs','voice/ocr-core.mjs','voice/ort.webgpu.min.mjs','voice/test-page.jpg','vendor/claude.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/mammoth.browser.min.js','vendor/hanzi-writer.min.js','vendor/qrcode.js','vendor/ed25519.js','manifest.webmanifest','fonts/noto-serif-sc.css','fonts/noto-sans-devanagari.css','hindi.js','hindi-ui.js','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 const CORE_URLS=new Set(CORE.map(u=>new URL(u,self.registration.scope).href));
 const EXT=/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;
 const WAIT_MS=4000,STYLE_MS=2500; // how long a file the app doesn't keep may take on a slow connection before the saved copy is used
@@ -23,6 +27,11 @@ async function heal(){
     const f=await caches.open(FONTS),list=await (await fetch('fonts/list.json',{cache:'no-cache'})).json();
     for(const n of list.files){const u='fonts/'+n;if(!(await f.match(u)))try{await f.put(u,await fresh(u))}catch(e){}}
   }catch(e){}
+  // The PDF reader's helper files (about 4 MB, once), so any book, also Chinese ones without their own fonts, opens offline.
+  try{
+    const x=await caches.open(PDFX),list=await (await fetch('vendor/pdfjs/list.json',{cache:'no-cache'})).json();
+    for(const n of list.files){const u='vendor/pdfjs/'+n;if(!(await x.match(u)))try{await x.put(u,await fresh(u))}catch(e){}}
+  }catch(e){}
 }
 function timeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('slow')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})})}
 
@@ -34,7 +43,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
 })())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V);
-  for(const k of (await caches.keys()).filter(k=>k.startsWith(FP)&&k!==FONTS))await caches.delete(k);
+  for(const k of (await caches.keys()).filter(k=>(k.startsWith(FP)&&k!==FONTS)||(k.startsWith(PP)&&k!==PDFX)))await caches.delete(k);
   for(const k of (await caches.keys()).filter(k=>k.startsWith(P)&&k!==V)){
     // Keep the fonts and file readers saved by the previous version, so they still work offline, then remove it.
     const old=await caches.open(k);
@@ -55,6 +64,10 @@ self.addEventListener('fetch',e=>{
     if(u.pathname.includes('/models/'))return;
     if(u.pathname.includes('/fonts/')&&u.pathname.endsWith('.woff2')){
       e.respondWith(caches.open(FONTS).then(async f=>{const m=await f.match(r,{ignoreSearch:true});if(m)return m;const res=await fetch(r);if(res.ok)f.put(r,res.clone());return res}));
+      return;
+    }
+    if(isPdfx(u)){
+      e.respondWith(caches.open(PDFX).then(async x=>{const m=await x.match(r,{ignoreSearch:true});if(m)return m;const res=await fetch(r);if(res.ok)x.put(r,res.clone());return res}));
       return;
     }
     if(r.mode==='navigate'||CORE_URLS.has(u.origin+u.pathname)){
