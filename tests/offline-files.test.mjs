@@ -54,11 +54,11 @@ test('PDF and Word readers load from the app itself, with no internet', async ()
   await ctx.setOffline(true);
   await page.reload(); await page.waitForSelector('#tab-cards');
   const r = await page.evaluate(async () => {
-    await loadScript(['vendor/pdf.min.js']); await loadScript(['vendor/mammoth.browser.min.js']);
+    const lib = await pdfLib(); await loadScript(['vendor/mammoth.browser.min.js']);
     // A one-page PDF made on the spot, read back with the app's own reader
     const pdf = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length 44>>stream\nBT /F1 18 Tf 20 50 Td (hello offline) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF';
     const text = await readPdf(new TextEncoder().encode(pdf).buffer);
-    return { pdf: !!window.pdfjsLib, mammoth: !!window.mammoth, text };
+    return { pdf: typeof lib.getDocument === 'function' && /^6\./.test(lib.version), mammoth: !!window.mammoth, text };
   });
   assert.ok(r.pdf && r.mammoth);
   assert.match(r.text, /hello offline/);
