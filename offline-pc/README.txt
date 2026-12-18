@@ -3,17 +3,26 @@ Created by Bikash Thapa CH73
 Copyright (c) Bikash Thapa. All rights reserved. Do not copy, change or share this
 package; share the official link instead: https://avikbik.github.io/fanyi-73/
 
-This CD (or folder) holds the whole Fanyi 73 app, including the offline speech
-recognition and translation packs (about 640 MB). It needs no internet and
-installs nothing.
+This CD holds the whole Fanyi 73 app, including the offline speech
+recognition, translation and Chinese voice packs. It needs no internet.
 
-WINDOWS
-  1. Double-click "Start Fanyi 73.bat".
+WINDOWS 10 OR 11 (recommended): INSTALL IT
+  1. Double-click "Fanyi73-Setup.exe" and follow the steps. No administrator
+     password is needed. After installing, the CD is no longer needed.
+  2. Open Fanyi 73 from its icon on the Desktop or in the Start menu.
+     It opens in its own window. Close the window to stop it.
+  3. First start only: the app sets up its voice packs by itself (about a
+     minute; no internet is used). You can keep using the app meanwhile.
+  To remove it: Windows Settings -> Apps -> Fanyi 73 -> Uninstall. You are
+  asked whether to keep your progress.
+  Fanyi 73 uses Microsoft Edge (included in Windows 10 and 11) or Google
+  Chrome to show its window. If the PC has no Chinese voice of its own,
+  Fanyi 73 uses its built-in Chinese voice.
+
+WITHOUT INSTALLING (zip version from the download page)
+  1. Unzip Fanyi73-Offline.zip and double-click "Start Fanyi 73.bat".
   2. A small black window opens, then Fanyi 73 opens in Chrome or Edge.
      Keep the black window open while you use the app; close it to stop.
-  3. First time only: open the Settings tab -> Voice packs -> Download all.
-     This copies the packs from the CD into the browser (about 1 minute;
-     no internet is used). After that the Interpreter tab works.
   If Windows asks whether to allow the script, choose Run / Allow.
 
 PRODUCT CODE (first start only)
@@ -32,10 +41,9 @@ LINUX OR MAC
   (needs Python 3, which most Linux and Mac computers have).
 
 GOOD TO KNOW
-  - Your decks and progress are saved in the browser on this PC, separately
-    from the web version. Use Settings > Save & backup to back up or move them.
-  - You can copy this whole folder to the PC's disk and start it from there,
-    so the CD is not needed every time.
+  - Your decks and progress are saved on this PC, separately from the web
+    version (and the installed app keeps its own copy, apart from the zip
+    version). Use Settings > Save & backup to back up or move them.
   - Fanyi 73 always opens at http://localhost:7373/fanyi-73/ ; keep that
     address so your saved data is found again.
   - Pleco: export and import work. Opening the Pleco app only works on phones.

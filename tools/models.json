@@ -107,6 +107,33 @@
       "legacy": true
     },
     {
+      "id": "tts-zh",
+      "name": "Built-in Chinese voice (PC/CD version, used only when the PC has no Chinese voice)",
+      "license": "Apache-2.0",
+      "credit": "Matcha-TTS zh-baker (icefall, k2-fsa) with Vocos 22 kHz vocoder, via k2-fsa sherpa-onnx",
+      "archive": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-baker.tar.bz2",
+      "files": [
+        "model-steps-3.onnx",
+        "lexicon.txt",
+        "tokens.txt",
+        "date.fst",
+        "number.fst",
+        "phone.fst",
+        "dict/hmm_model.utf8",
+        "dict/idf.utf8",
+        "dict/jieba.dict.utf8",
+        "dict/stop_words.utf8",
+        "dict/user.dict.utf8",
+        "dict/pos_dict/char_state_tab.utf8",
+        "dict/pos_dict/prob_emit.utf8",
+        "dict/pos_dict/prob_start.utf8",
+        "dict/pos_dict/prob_trans.utf8"
+      ],
+      "urls": {
+        "vocos-22khz-univ.onnx": "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-22khz-univ.onnx"
+      }
+    },
+    {
       "id": "ocr-v5",
       "name": "Camera reading (Chinese + English text in photos)",
       "license": "Apache-2.0",

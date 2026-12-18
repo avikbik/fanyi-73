@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the offline PC package from a built site (_site): a folder, a .zip and a CD image (.iso).
+# Builds the offline PC package from a built site (_site): a folder and a .zip (the installer and CD image are made from it).
 # Usage (from the repository root, after npm run build): sh offline-pc/build.sh [outdir]
 set -e
 OUT=${1:-dist/offline}
@@ -24,7 +24,6 @@ cp -R offline-pc/tools offline-pc/README.txt "offline-pc/Start Fanyi 73.bat" off
 { echo; cat _site/version.txt; } >> "$PKG/README.txt"
 du -sh "$PKG"
 (cd "$OUT" && zip -qr -0 Fanyi73-Offline.zip Fanyi73-Offline)
-if command -v genisoimage >/dev/null; then
-  genisoimage -quiet -V FANYI73 -J -joliet-long -R -iso-level 3 -udf -o "$OUT/Fanyi73-Offline.iso" "$PKG"
-fi
+# The CD image (Fanyi73-Offline.iso) holds the Windows installer, made from this folder on GitHub's Windows machine
+# (offline-pc/installer, .github/workflows/offline.yml).
 ls -l "$OUT"
