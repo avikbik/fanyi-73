@@ -9,5 +9,5 @@ const d1Store = db => ({
 });
 
 export default {
-  async fetch(req, env) { return handle(req, d1Store(env.DB), env); }
+  async fetch(req, env, ctx) { return handle(req, d1Store(env.DB), { HUB_OWNER_KEY: env.HUB_OWNER_KEY, waitUntil: p => ctx.waitUntil(p) }); }
 };

@@ -6,7 +6,7 @@ import { findStamps, readStamp } from './stamp.mjs';
 import { appendFileSync } from 'node:fs';
 
 const OFFICIAL = process.argv[3] || 'https://avikbik.github.io/fanyi-73/';
-const NAMES = ['hub.js', 'guard.js', 'hub-config.js', 'review.js', 'drills.js', 'drills-data.js', 'progress.js', 'sw.js', 'licence.js', 'edition.js'];
+const NAMES = ['hub.js', 'guard.js', 'hub-config.js', 'review.js', 'drills.js', 'drills-data.js', 'progress.js', 'sw.js', 'licence.js', 'edition.js', 'access.js'];
 
 async function get(u) {
   try { const r = await fetch(u, { redirect: 'follow', headers: { 'User-Agent': 'Fanyi73-copy-check' } }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }
