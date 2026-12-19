@@ -14,6 +14,16 @@
 //   POST /api/seen    a copy of the app opened at another address reports that address (from app/guard.js).
 //   GET  /api/copies  the addresses where copies were opened, for Settings → Owner → Copies seen (owner key).
 //
+// Invite-only website (app/access.js): a NEW device must be let in by Bikash. Devices that used the app before stay in.
+//   POST /api/join     a new device asks for access (name + WhatsApp/phone or email). Bikash's phone gets an alert.
+//   POST /api/enter    the device sends the 4-digit code Bikash gave it. Right code = this device is in.
+//   GET  /api/access   ?dev=…  where this device stands: none / waiting / approved / in / refused / removed.
+//   GET  /api/requests the requests list (owner key). ?after=<time> answers {same:true} when nothing changed.
+//   POST /api/approve  makes a 4-digit code for one request (owner key). It works once, on that device, for 24 hours,
+//                      and stops after 5 wrong tries.
+//   POST /api/refuse, /api/remove   say no to a request / take access away again (owner key).
+//   GET  /api/push-key, POST /api/push-sub, /api/push-off, /api/push-test   phone alerts for new requests (Web Push).
+//
 // Address check: a browser always says which website a request comes from (the Origin header) and a page can't
 // change it. Requests from any website other than Fānyì 73's own addresses are refused (except /api/seen).
 //
@@ -146,7 +156,7 @@ export async function productCode(ownerKey, n, req) {
   return 'F73-' + rows.join('-');
 }
 const COPIES = '~copies-seen';
-const isDevice = r => r && !r.codes && !r.copies;
+const isDevice = r => r && !r.codes && !r.copies && !r.acc && !r.push;
 
 /** A short stable tag for a record, so the app can join the two hubs' lists without seeing device ids. */
 export function tag(id) { let h = 2166136261; for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
@@ -185,7 +195,131 @@ export function ownerView(all, now) {
   };
 }
 
-/** Handles one request. store: { get(id), put(id, rec), del(id), all() }; env: { HUB_OWNER_KEY }. */
+
+// ---------- Invite-only access (same rules as app/access.js) ----------
+const ACC = '~acc-', ACCSUM = '~acc-sum', PUSH = '~push';
+const CODE_MS = DAY, TRIES = 5;
+const STATUSES = ['waiting', 'approved', 'in', 'refused', 'removed'];
+const digits = s => String(s == null ? '' : s).replace(/\D/g, '');
+/** A fresh 4-digit code (0000-9999), from the secure random generator. */
+export function fourDigits() {
+  const a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= 4294960000); // no bias towards small numbers
+  return String(a[0] % 10000).padStart(4, '0');
+}
+/** What the owner sees of a request. */
+const reqView = (r, now) => ({ dev: r.dev, name: r.name, contact: r.contact, dt: r.dt, lang: r.lang, status: r.status, asked: r.asked, first: r.first, code: r.status === 'approved' && now < r.exp ? r.code : undefined, exp: r.status === 'approved' ? r.exp : undefined, tries: r.tries || 0, inAt: r.inAt, at: r.last });
+async function touchSum(store, now) { const s = (await store.get(ACCSUM)) || { acc: true }; s.last = now; await store.put(ACCSUM, s); }
+
+const b64u = bytes => { let t = ''; for (const x of new Uint8Array(bytes)) t += String.fromCharCode(x); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+/** The hub's own Web Push key pair (made once, kept in the hub's store). Only the public half ever leaves the hub. */
+async function pushRec(store, now) {
+  let p = await store.get(PUSH);
+  if (!p) p = { push: true, subs: [] };
+  if (!p.jwk) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    p.jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+    p.pub = b64u(await crypto.subtle.exportKey('raw', k.publicKey));
+    p.last = now; await store.put(PUSH, p);
+  }
+  return p;
+}
+/** Wakes every owner device that asked for alerts. The alert carries no data: the phone shows "New access request". */
+export async function pushAll(store, now) {
+  const p = await store.get(PUSH);
+  if (!p || !p.jwk || !p.subs || !p.subs.length) return 0;
+  const key = await crypto.subtle.importKey('jwk', { kty: p.jwk.kty, crv: p.jwk.crv, x: p.jwk.x, y: p.jwk.y, d: p.jwk.d }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const head = b64u(enc(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  let sent = 0, gone = [];
+  await Promise.all(p.subs.map(async s => {
+    try {
+      const claims = b64u(enc(JSON.stringify({ aud: new URL(s.endpoint).origin, exp: Math.floor(now / 1000) + 12 * 3600, sub: 'https://avikbik.github.io/fanyi-73/' })));
+      const sig = b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc(head + '.' + claims)));
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(s.endpoint, { method: 'POST', signal: ctl.signal, headers: { Authorization: `vapid t=${head}.${claims}.${sig}, k=${p.pub}`, TTL: '86400', Urgency: 'high' } }).finally(() => clearTimeout(t));
+      if (r.status === 404 || r.status === 410) gone.push(s.endpoint); else if (r.ok) sent++;
+    } catch (e) { /* this phone is offline or its alert address is broken; it is tried again next time */ }
+  }));
+  if (gone.length) { p.subs = p.subs.filter(s => !gone.includes(s.endpoint)); p.last = now; await store.put(PUSH, p); }
+  return sent;
+}
+const pushUrlOk = u => { try { const x = new URL(u); return x.protocol === 'https:' || (x.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(x.hostname)); } catch (e) { return false; } };
+
+async function access(path, req, url, store, env, now) {
+  const body = async () => { const t = await req.text(); if (t.length > 4000) throw new Error('too big'); try { return JSON.parse(t) || {}; } catch (e) { return {}; } };
+  if (path.endsWith('/api/join') && req.method === 'POST') {
+    const b = await body();
+    if (!validId(b.dev)) return json({ error: 'bad device' }, 400);
+    const name = clean(b.name, 40), contact = clean(b.contact, 80);
+    if (!name || !contact) return json({ error: 'Please type your name and your WhatsApp number or email.' }, 400);
+    const old = await store.get(ACC + b.dev);
+    if (old && old.status === 'in') return json({ ok: true, status: 'in' });
+    if (old && old.status === 'approved' && now < old.exp) return json({ ok: true, status: 'approved' });
+    const fresh = !old || old.status !== 'waiting' || now - (old.asked || 0) > 60e3;
+    const rec = { acc: true, dev: b.dev, name, contact, dt: DEVS.includes(b.dt) ? b.dt : 'other', lang: b.lang === 'hi' ? 'hi' : 'en', status: 'waiting', asked: now, first: (old && old.first) || now, last: now, tries: 0 };
+    await store.put(ACC + b.dev, rec);
+    await touchSum(store, now);
+    if (fresh) { const p = pushAll(store, now).catch(() => 0); if (env.waitUntil) env.waitUntil(p); else await p; }
+    return json({ ok: true, status: 'waiting' });
+  }
+  if (path.endsWith('/api/enter') && req.method === 'POST') {
+    const b = await body();
+    if (!validId(b.dev)) return json({ error: 'bad device' }, 400);
+    const r = await store.get(ACC + b.dev);
+    if (!r) return json({ error: 'none', status: 'none' }, 404);
+    if (r.status === 'in') return json({ ok: true, status: 'in' });
+    if (r.status !== 'approved') return json({ error: r.status, status: r.status }, 403);
+    if (now >= r.exp) return json({ error: 'expired', status: 'approved' }, 403);
+    if ((r.tries || 0) >= TRIES) return json({ error: 'tries', status: 'approved', left: 0 }, 403);
+    if (digits(b.code) !== r.code) {
+      r.tries = (r.tries || 0) + 1; r.last = now; await store.put(ACC + b.dev, r);
+      return json({ error: 'wrong', status: 'approved', left: TRIES - r.tries }, 403);
+    }
+    r.status = 'in'; r.inAt = now; r.code = null; r.last = now;
+    await store.put(ACC + b.dev, r); await touchSum(store, now);
+    return json({ ok: true, status: 'in' });
+  }
+  if (path.endsWith('/api/access') && req.method === 'GET') {
+    const dev = url.searchParams.get('dev');
+    if (!validId(dev)) return json({ error: 'bad device' }, 400);
+    const r = await store.get(ACC + dev);
+    return json({ status: r ? (r.status === 'approved' && now >= r.exp ? 'waiting' : r.status) : 'none' });
+  }
+  if (path.endsWith('/api/push-key') && req.method === 'GET') return json({ key: (await pushRec(store, now)).pub });
+  if (!(await ownerOk(req, env))) return json({ error: 'owner key needed' }, 401);
+  if (path.endsWith('/api/requests') && req.method === 'GET') {
+    const sum = await store.get(ACCSUM), last = (sum && sum.last) || 0, after = Number(url.searchParams.get('after')) || 0;
+    if (after && last <= after) return json({ same: true, last, at: now });
+    const list = (await store.all()).filter(r => r && r.acc && r.dev).map(r => reqView(r, now)).sort((a, b) => b.asked - a.asked);
+    return json({ last, at: now, list });
+  }
+  if (/\/api\/(approve|refuse|remove)$/.test(path) && req.method === 'POST') {
+    const b = await body(), r = validId(b.dev) && await store.get(ACC + b.dev);
+    if (!r) return json({ error: 'No such request' }, 404);
+    if (path.endsWith('/approve')) { r.status = 'approved'; r.code = fourDigits(); r.exp = now + CODE_MS; r.tries = 0; r.okAt = now; }
+    else if (path.endsWith('/refuse')) { r.status = 'refused'; r.code = null; }
+    else { r.status = 'removed'; r.code = null; r.offAt = now; }
+    r.last = now; await store.put(ACC + b.dev, r); await touchSum(store, now);
+    return json(reqView(r, now));
+  }
+  if (path.endsWith('/api/push-sub') && req.method === 'POST') {
+    const b = await body(), s = b.sub;
+    if (!s || !pushUrlOk(s.endpoint)) return json({ error: 'bad alert address' }, 400);
+    const p = await pushRec(store, now);
+    p.subs = [{ endpoint: String(s.endpoint).slice(0, 1000), name: clean(b.name, 40), at: now }, ...p.subs.filter(x => x.endpoint !== s.endpoint)].slice(0, 10);
+    p.last = now; await store.put(PUSH, p);
+    return json({ ok: true, n: p.subs.length });
+  }
+  if (path.endsWith('/api/push-off') && req.method === 'POST') {
+    const b = await body(), p = await store.get(PUSH);
+    if (p && p.subs) { p.subs = p.subs.filter(x => x.endpoint !== b.endpoint); p.last = now; await store.put(PUSH, p); }
+    return json({ ok: true });
+  }
+  if (path.endsWith('/api/push-test') && req.method === 'POST') return json({ ok: true, sent: await pushAll(store, now) });
+  return null;
+}
+
+/** Handles one request. store: { get(id), put(id, rec), del(id), all() }; env: { HUB_OWNER_KEY, waitUntil? }. */
 export async function handle(req, store, env = {}, now = Date.now()) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, '');
@@ -211,6 +345,10 @@ export async function handle(req, store, env = {}, now = Date.now()) {
       return json({ ok: true });
     }
     if (!originOk(req.headers.get('Origin'))) return json({ error: 'This is not the official Fānyì 73. Use https://avikbik.github.io/fanyi-73/' }, 403);
+    if (/\/api\/(join|enter|access|requests|approve|refuse|remove|push-key|push-sub|push-off|push-test)$/.test(path)) {
+      const r = await access(path, req, url, store, env, now);
+      if (r) return r;
+    }
     if (path.endsWith('/api/copies') && req.method === 'GET') {
       if (!(await ownerOk(req, env))) return json({ error: 'owner key needed' }, 401);
       const reg = await store.get(COPIES);

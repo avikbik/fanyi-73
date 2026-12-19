@@ -155,7 +155,30 @@
     return [...by.values()].sort((a, b) => b.last - a.last);
   }
 
-  const api = { enabled, urls, deviceId, recordId, deviceType, send, learners, owner, ownerKey, setOwnerKey, forget, pcDownloads, mergeClass, mergeOwner, codes, makeCode, copies };
+  /** Invite-only access (app/access.js and Settings → Owner → Requests). These live on the main hub only, so a code
+   *  is always checked where it was made. Each resolves { ok, status, ...answer }; ok false with status 0 = no answer. */
+  async function call(path, body, key) {
+    const u = urls(); if (!u.length) return { ok: false, status: 0 };
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    const headers = {}; if (body) headers['Content-Type'] = 'application/json'; if (key) headers['X-Owner-Key'] = key;
+    try {
+      const r = await fetch(u[0] + path, { method: body ? 'POST' : 'GET', signal: ctl.signal, cache: 'no-store', mode: 'cors', headers, body: body ? JSON.stringify(body) : undefined });
+      const j = await r.json().catch(() => ({}));
+      return Object.assign({}, j, { ok: r.ok, http: r.status });
+    } catch (e) { return { ok: false, http: 0 }; } finally { clearTimeout(t); }
+  }
+  const ok_ = k => k || get(LS.owner) || '';
+  const join = (name, contact, lang) => call('/api/join', { dev: deviceId(), name, contact, dt: deviceType(), lang });
+  const enter = code => call('/api/enter', { dev: deviceId(), code });
+  const access = () => call('/api/access?dev=' + encodeURIComponent(deviceId()));
+  const requests = (after, key) => call('/api/requests' + (after ? '?after=' + after : ''), null, ok_(key));
+  const decide = (what, dev, key) => call('/api/' + what, { dev }, ok_(key));
+  const pushKey = () => call('/api/push-key');
+  const pushSub = (sub, name, key) => call('/api/push-sub', { sub, name }, ok_(key));
+  const pushOff = (endpoint, key) => call('/api/push-off', { endpoint }, ok_(key));
+  const pushTest = key => call('/api/push-test', {}, ok_(key));
+
+  const api = { join, enter, access, requests, decide, pushKey, pushSub, pushOff, pushTest, enabled, urls, deviceId, recordId, deviceType, send, learners, owner, ownerKey, setOwnerKey, forget, pcDownloads, mergeClass, mergeOwner, codes, makeCode, copies };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Hub = api;
 })(typeof window !== 'undefined' ? window : globalThis);

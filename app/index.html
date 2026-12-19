@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fānyì 73">
 <style>.tabs button{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){div.tabs{gap:2px}div.tabs>button{flex:1 1 auto;padding:9px 3px}}@media (max-width:380px){div.tabs>button{font-size:.8rem!important;padding:9px 2px}}</style>
-<script>window.__PWA=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="wordex.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="sayit.js"></script><script src="tones.js"></script><script src="hindi.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>window.__PWA=true;/* Invite-only (access.js): note once whether this browser already used Fānyì 73 (kept as it is) or is new (must ask Bikash). */try{if(!localStorage.getItem('fanyi-access')){let had=false;for(let i=0;i<localStorage.length;i++)if(/^fanyi-/.test(localStorage.key(i)||'')){had=true;break}localStorage.setItem('fanyi-access',JSON.stringify({s:had?'old':'new',at:Date.now()}))}}catch(e){}if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script><script src="pleco.js"></script><script src="analyse.js"></script><script src="audio.js"></script><script src="books.js"></script><script src="writepad.js"></script><script src="strokes.js"></script><script src="drills.js"></script><script src="review.js"></script><script src="wordex.js"></script><script src="state-merge.js"></script><script src="progress.js"></script><script src="hub-config.js"></script><script src="guard.js"></script><script src="hub.js"></script><script src="edition.js"></script><script src="builtin-voice.js"></script><script src="licence.js"></script><script src="access.js"></script><script src="sayit.js"></script><script src="tones.js"></script><script src="hindi.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Fānyì 73</title>
 <link href="fonts/noto-serif-sc.css" rel="stylesheet">
 <link href="fonts/noto-sans-devanagari.css" rel="stylesheet">
@@ -235,6 +235,7 @@ html.hindi .hz{font-family:"Noto Serif SC","Noto Serif CJK SC","Songti SC","STSo
 .hdlist{display:flex;flex-direction:column;margin-top:8px}.hdrow{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;color:var(--ink);font:inherit;cursor:pointer}.hdrow .hz{font-size:1.25rem}.hdrow .py{font-size:.85rem;color:var(--mute)}.hdrow .hm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mtag{font-size:.7rem;color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
 .defs{margin:6px 0 0;padding-left:18px}a.btn{text-decoration:none;display:inline-flex;align-items:center}.defs li{margin:3px 0}
+.reqdot{position:relative}.reqdot::after{content:'';position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#d93025;box-shadow:0 0 0 2px #fff}.reqn{display:inline-block;min-width:22px;padding:0 7px;border-radius:11px;background:#d93025;color:#fff;font-size:.85rem;text-align:center;vertical-align:middle}.reqalert{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.reqalert small{color:var(--mute)}.reqrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.reqrow small{display:block;color:var(--mute)}.reqbtns{display:flex;flex-wrap:wrap;gap:6px}.reqbtns .btn{min-height:0;padding:7px 12px}.reqcode{font:700 1.9rem/1.2 monospace;letter-spacing:.25em;color:#16876f;margin:4px 0 0}
 </style>
 <main>
 <header>
@@ -335,7 +336,7 @@ const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 let DEFER=null,INSTMSG='';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;refreshInstall()});
 addEventListener('appinstalled',()=>{DEFER=null;INSTMSG='Installed. Open Fānyì 73 from your home screen from now on.';refreshInstall()});
-function refreshInstall(){if(ready&&S.ui.tab==='acct')render();else if(!ready&&PWA&&$('authForm'))authView()}
+function refreshInstall(){if(window.Access)Access.refresh();if(ready&&S.ui.tab==='acct')render();else if(!ready&&PWA&&$('authForm'))authView()}
 async function installApp(){
   if(!DEFER)return;
   DEFER.prompt();
@@ -2761,9 +2762,95 @@ function hubOwnerLoad(force){
   HUBS.ownBusy=true;HUBS.omsg='';
   Promise.all([Hub.owner(),HUBS.pc==null||force?Hub.pcDownloads():HUBS.pc]).then(([o,pc])=>{HUBS.ownBusy=false;HUBS.ownAt=Date.now();if(pc!=null)HUBS.pc=pc;if(o)HUBS.own=o;else HUBS.omsg=navigator.onLine?'Couldn’t reach the hubs, or the owner key is wrong.':'Connect to the internet to see who uses the app.';if(S.ui.tab==='owner')render()});
 }
+/* ---------- Owner → Access requests (invite-only website, access.js + hub /api/requests) ---------- */
+const REQ={list:null,last:0,busy:false,msg:'',pmsg:'',seen:null,timer:0,tick:0,copied:''};
+const reqPushOn=()=>{try{return localStorage.getItem('fanyi-req-push')==='1'&&window.Notification&&Notification.permission==='granted'}catch(e){return false}};
+const reqWaiting=()=>(REQ.list||[]).filter(r=>r.status==='waiting');
+function reqBeep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.5);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.55);setTimeout(()=>c.close(),900)}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
+function reqDot(){const n=reqWaiting().length;for(const id of['tab-lib']){const b=$(id);if(b){b.classList.toggle('reqdot',n>0);b.title=n?n+' access request'+(n>1?'s':'')+' waiting':''}}const s=document.querySelector('[data-a="owner-sub"]');if(s)s.classList.toggle('reqdot',n>0)}
+/** Loads the requests (only the changes after the first time). New waiting requests beep and show a red dot. */
+function reqLoad(force){
+  if(REQ.busy||!window.Hub||!Hub.enabled()||!Hub.ownerKey()||!navigator.onLine)return Promise.resolve();
+  REQ.busy=true;
+  return Hub.requests(force||!REQ.list?0:REQ.last).then(r=>{
+    REQ.busy=false;
+    if(!r.ok){if(!REQ.list)REQ.msg=r.http===401?'The owner key didn’t work.':'Couldn’t reach the hub.';if(S.ui.tab==='owner')render();return}
+    REQ.msg='';REQ.at=r.at;
+    if(r.same){if(S.ui.tab==='owner'){const u=$('reqAt');if(u)u.textContent='Checked '+hubAgo(r.at)}return}
+    REQ.list=r.list||[];REQ.last=r.last||0;
+    const w=reqWaiting().map(x=>x.dev+'@'+x.asked);
+    if(REQ.seen&&w.some(k=>!REQ.seen.has(k))&&!document.hidden)reqBeep();
+    REQ.seen=new Set(w);reqDot();
+    if(S.ui.tab==='owner')render();
+  });
+}
+/** While the app is open on Bikash's device: checks for new requests every 10 seconds (only when the screen is on). */
+function reqWatch(){if(REQ.timer)return;reqLoad(true);REQ.timer=setInterval(()=>{if(!document.hidden)reqLoad(false)},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reqLoad(false)})}
+const reqDev=d=>hubDev[d]||d||'device';
+/** A WhatsApp link for a phone number (10-digit Indian mobiles get +91), or an email link, with the code message. */
+function reqSend(r){
+  const msg=`Hello ${r.name}, your Fānyì 73 code is ${r.code}. Open ${APP_URL} on the same phone or computer you asked from and type it in the 4 boxes. It works once, within 24 hours.`;
+  const c=String(r.contact||'').trim();
+  if(/@/.test(c))return{href:'mailto:'+encodeURIComponent(c)+'?subject='+encodeURIComponent('Your Fānyì 73 code')+'&body='+encodeURIComponent(msg),label:'✉ Send by email',msg};
+  let d=c.replace(/\D/g,'');if(/^0?[6-9]\d{9}$/.test(d))d='91'+d.slice(-10);
+  return d.length>=8?{href:'https://wa.me/'+d+'?text='+encodeURIComponent(msg),label:'Send on WhatsApp',msg}:{href:'',label:'',msg};
+}
+function reqHTML(){
+  if(!window.Hub||!Hub.enabled())return'';
+  if(!REQ.list&&!REQ.busy)reqLoad(true);
+  const L=REQ.list||[],w=L.filter(r=>r.status==='waiting'),ap=L.filter(r=>r.status==='approved'),inn=L.filter(r=>r.status==='in'),no=L.filter(r=>r.status==='refused'||r.status==='removed');
+  let h=`<div class="panel" id="reqPanel"><h2>Access requests${w.length?` <span class="reqn">${w.length}</span>`:''}</h2><p class="sub">New people can only use the website after you let them in. People who used it before are not affected. <span id="reqAt">${REQ.at?'Checked '+hubAgo(REQ.at):REQ.busy?'Loading…':''}</span> · <button class="link" data-a="hub-req-refresh">Refresh</button></p>`;
+  if(REQ.msg)h+=`<p class="sub" role="status">${esc(REQ.msg)}</p>`;
+  h+=`<div class="reqalert">${reqPushOn()?`<span>🔔 Phone alerts are on for this device.</span> <button class="link" data-a="hub-req-test">Send a test alert</button> · <button class="link" data-a="hub-req-pushoff">Turn off</button>`:`<button class="btn" data-a="hub-req-push">🔔 Alert me on this device</button><small>Get a notification for each new request, also when the app is closed.</small>`}</div>`;
+  if(REQ.pmsg)h+=`<p class="sub" role="status" id="reqPmsg">${esc(REQ.pmsg)}</p>`;
+  const row=(r,btns,extra)=>`<div class="reqrow" data-dev="${esc(r.dev)}"><div><b>${esc(r.name)}</b> <span class="sub">${esc(r.contact)}</span><small>${esc(reqDev(r.dt))}${r.lang==='hi'?' · हिन्दी':''} · asked ${hubAgo(r.asked)}${r.status==='in'?' · in since '+hubAgo(r.inAt):''}</small>${extra||''}</div><div class="reqbtns">${btns}</div></div>`;
+  const b=(a,l,r,cls)=>`<button class="btn${cls?' '+cls:''}" data-a="hub-req-${a}" data-dev="${esc(r.dev)}">${l}</button>`;
+  if(!L.length&&REQ.list)h+=`<p class="sub">No requests yet.</p>`;
+  if(w.length){h+=`<h3>Waiting for you</h3>`;for(const r of w)h+=row(r,b('approve','Approve',r,'primary')+b('refuse','Refuse',r))}
+  if(ap.length){h+=`<h3>Approved, code not used yet</h3>`;for(const r of ap){const s=r.code?reqSend(r):null;h+=row(r,(s&&s.href?`<a class="btn primary" href="${esc(s.href)}" target="_blank" rel="noopener">${s.label}</a>`:'')+(r.code?b('copy',REQ.copied===r.dev?'✓ Copied':'Copy message',r):'')+b('approve','New code',r)+b('refuse','Refuse',r),r.code?`<div class="reqcode" aria-label="Code">${esc(r.code)}</div><small>Works once on their device until ${new Date(r.exp).toLocaleString(undefined,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}${r.tries?' · '+r.tries+' wrong '+(r.tries>1?'tries':'try'):''}</small>`:`<small>The code has expired. Make a new one.</small>`)}}
+  if(inn.length){h+=`<h3>Let in (${inn.length})</h3>`;for(const r of inn)h+=row(r,b('remove','Remove access',r))}
+  if(no.length){h+=`<details><summary class="sub">Refused or removed (${no.length})</summary>`;for(const r of no)h+=row(r,b('approve','Let in after all',r),`<small>${r.status==='removed'?'Access removed':'Refused'}</small>`);h+=`</details>`}
+  return h+'</div>';
+}
+const b64uBytes=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function reqPushOnNow(){
+  const fail=m=>{REQ.pmsg=m;render()};
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!window.Notification)return fail('This browser can’t show alerts. Use Chrome on Android or on a computer.');
+  REQ.pmsg='Turning alerts on…';render();
+  let p='default';try{p=await Notification.requestPermission()}catch(e){}
+  if(p!=='granted')return fail('Notifications are blocked for Fānyì 73. Allow them in the browser’s site settings, then try again.');
+  const k=await Hub.pushKey();if(!k.ok||!k.key)return fail('Couldn’t reach the hub. Try again when online.');
+  try{
+    const reg=await navigator.serviceWorker.ready,key=b64uBytes(k.key);
+    let sub=await reg.pushManager.getSubscription();
+    if(sub){const old=sub.options&&sub.options.applicationServerKey;if(old&&new Uint8Array(old).join()!==key.join()){await sub.unsubscribe();sub=null}}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const r=await Hub.pushSub(sub.toJSON(),reqDev(Hub.deviceType()));
+    if(!r.ok)return fail('The hub didn’t accept the alert. Check the owner key.');
+    try{localStorage.setItem('fanyi-req-push','1')}catch(e){}
+    REQ.pmsg='Alerts are on for this device. Tap “Send a test alert” to try it.';render();
+  }catch(e){fail('Couldn’t turn on alerts on this device ('+(e&&e.message||e)+').')}
+}
+async function reqPushOffNow(){
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await Hub.pushOff(sub.endpoint);await sub.unsubscribe()}}catch(e){}
+  try{localStorage.removeItem('fanyi-req-push')}catch(e){}
+  REQ.pmsg='Alerts are off for this device.';render();
+}
+function reqAct(a,b){
+  const dev=b&&b.dataset&&b.dataset.dev,r=(REQ.list||[]).find(x=>x.dev===dev);
+  if(a==='hub-req-refresh'){reqLoad(true);return}
+  if(a==='hub-req-push'){reqPushOnNow();return}
+  if(a==='hub-req-pushoff'){reqPushOffNow();return}
+  if(a==='hub-req-test'){REQ.pmsg='Sending…';render();Hub.pushTest().then(x=>{REQ.pmsg=x.ok?(x.sent?'Test alert sent to '+x.sent+' device'+(x.sent>1?'s':'')+'.':'No device took the alert. Turn alerts off and on again here.'):'Couldn’t reach the hub.';render()});return}
+  if(a==='hub-req-copy'&&r&&r.code){const s=reqSend(r);(navigator.clipboard?navigator.clipboard.writeText(s.msg):Promise.reject()).then(()=>{REQ.copied=r.dev;render();setTimeout(()=>{REQ.copied='';if(S.ui.tab==='owner')render()},2500)},()=>{REQ.pmsg=s.msg;render()});return}
+  if(a==='hub-req-remove'&&r&&!confirm('Remove '+r.name+'’s access? Fānyì 73 will lock on their device the next time it is online.'))return;
+  const m={'hub-req-approve':'approve','hub-req-refuse':'refuse','hub-req-remove':'remove'}[a];
+  if(m&&dev){b.disabled=true;Hub.decide(m,dev).then(x=>{if(!x.ok){REQ.msg=x.error||'Couldn’t reach the hub.';render();return}reqLoad(true)})}
+}
 function ownerHubView(){
   let h=setSubs();
   if(!Hub.ownerKey())return h+`<div class="panel"><p class="sub" style="margin:0">Enter the owner key in Settings → Sharing first.</p></div>`;
+  reqWatch();h+=reqHTML();
   hubOwnerLoad(false);
   const o=HUBS.own;
   h+=`<div class="panel ow"><h2>Who uses Fānyì 73</h2><p class="sub">Only you see this. ${o?'Updated '+hubAgo(o.at)+(o.hubs<2&&Hub.urls().length>1?' (one hub didn’t answer)':''):HUBS.ownBusy?'Loading…':''} · <button class="link" data-a="hub-owner-refresh">Refresh</button></p>`;
@@ -3003,6 +3090,7 @@ view.addEventListener('click',e=>{
   if(a==='set-sub'){setTab('lib');return}
   if(a==='save-sub'){setTab('save');return}
   if(a==='owner-sub'){setTab('owner');return}
+  if(a.startsWith('hub-req-')){reqAct(a,b);return}
   if(a.startsWith('hub-')){hubAct(a,b);return}
   if(a.startsWith('code-')||a==='copies-refresh'){codesAct(a);return}
   if(a.startsWith('pg-')){pgAct(a,b);return}
@@ -3189,6 +3277,11 @@ async function boot(){
   setTimeout(dictPrefetch,4000);
   if(window.Hub&&Hub.enabled())setTimeout(()=>hubSync(true),3000);
   if(window.Licence&&Licence.info()&&window.Hub&&Hub.enabled())setTimeout(()=>Licence.report(Hub.urls()[0]),5000);
+  if(window.Access){setTimeout(()=>Access.watch(),6000);addEventListener('online',()=>Access.watch())}
+  if(window.Hub&&Hub.enabled()&&Hub.ownerKey()){reqWatch();
+    /* A tapped request alert opens Settings → Owner (sw.js adds #requests, or tells an open page). */
+    if(location.hash==='#requests'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTab('owner')}
+    if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='requests'){reqLoad(true);setTab('owner')}})}
 }
 (async()=>{
   /* Address check (guard.js): a copy published anywhere else shows only a notice. Without guard.js the app doesn't start either. */
@@ -3198,6 +3291,8 @@ async function boot(){
   const go=async()=>{if(u){UID=u.id;UNAME=u.name}else if(PWA){authView();return}await boot()};
   // The PC/CD version asks for a product code once (see licence.js); the website never does.
   if(window.Licence&&Licence.isPC()&&!(await Licence.ok()))return Licence.lock(go);
+  // The website is by invitation: a new device asks Bikash for a 4-digit code (access.js). Devices that used it before are unchanged.
+  if(window.Access){Access.use({canInstall:()=>!!DEFER,install:installApp,installed:()=>/^Install/.test(INSTMSG),standalone:()=>STANDALONE,ios:()=>IOS});if(Access.needed())return Access.lock(go)}
   await go();
 })();
 </script>
