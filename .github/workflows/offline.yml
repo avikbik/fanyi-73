@@ -74,7 +74,7 @@ jobs:
           if [ -n "$HAS_KEY" ]; then E=dist/offline/Fanyi73-Offline/site/fanyi-73/edition.js; grep -Eq 'pc:true,pub:"[0-9a-f]{64}"' $E; ! grep -q 'k:' $E; fi
           curl -fsSI http://localhost:7373/fanyi-73/voice/mt-worker.mjs | grep -qi 'content-type: text/javascript'
           test -f dist/offline/Fanyi73-Offline/site/fanyi-73/models/tts-zh/model-steps-3.onnx.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: offline-zip
           path: |
@@ -151,7 +151,7 @@ jobs:
           foreach ($l in $lnk) { if (Test-Path -LiteralPath $l) { throw "uninstall left a shortcut: $l" } }
           if (Test-Path "$env:LOCALAPPDATA\Fanyi73\Browser") { Write-Host 'note: browser data still there (in use)' }
           Write-Host 'Uninstalled cleanly'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: setup
           path: out/Fanyi73-Setup.exe
